@@ -216,9 +216,9 @@ position.AddScaled(toTarget,1-distance/range);
 				position=pose.target.operatorSubtract(front.operatorMultiply(distance));
 			}
 			if(resetSelection===selection){const camera=distances.get(selection);position=targetCenter.operatorAdd(camera.creationOffset);front=targetCenter.operatorSubtract(position).Normalized();distance=camera.creationOffset.Length();camera.distance=distance;surface=null;held.clear();fast=false;resetSelection=null;updateMode();}
-			            const inputRate=.25*(fast?10:1);let movementTime=Math.min(duration,.05)*inputRate;
+			            const forward=Number(held.has("KeyW"))-Number(held.has("KeyS")),sideways=Number(held.has("KeyD"))-Number(held.has("KeyA")),vertical=Number(held.has("Space")||held.has("KeyQ"))-Number(held.has("KeyC")||held.has("KeyZ"));
+            const inputRate=.25*(fast?10:1);let movementTime=Math.min(duration,.05)*inputRate*(forward||sideways?.2:1);
             const step=Math.max(minimum,distance*.25)*movementTime,planarStep=step*.5;
-            const forward=Number(held.has("KeyW"))-Number(held.has("KeyS")),sideways=Number(held.has("KeyD"))-Number(held.has("KeyA")),vertical=Number(held.has("Space")||held.has("KeyQ"))-Number(held.has("KeyC")||held.has("KeyZ"));
             if(!surface&&forward>0){const radius=landingBodyRadius();distance=targetCenter.operatorSubtract(position).Length();if(radius&&distance-planarStep<=radius*approachRadius){if(distance>radius*approachRadius){const inbound=distance-radius*approachRadius;position.AddScaled(targetCenter.operatorSubtract(position),inbound/distance);movementTime*=1-inbound/planarStep;distance=radius*approachRadius;}enterApproach(radius);}}
             if(surface)updateSurface(movementTime,forward,sideways,vertical,inputRate);
             else{right=(Math.abs(front.y)<.98?worldUp:new llc.n3(1,0,0)).Cross(front).Normalized();position.AddScaled(front,planarStep*forward);position.AddScaled(right,planarStep*sideways);position.AddScaled(worldUp,step*vertical);const toTarget=pose.target.operatorSubtract(position);distance=toTarget.Length();if(tracking&&distance>1e-12)front=toTarget.Normalized();right=(Math.abs(front.y)<.98?worldUp:new llc.n3(1,0,0)).Cross(front).Normalized();up=front.Cross(right).Normalized();}
