@@ -358,15 +358,14 @@ activateViewport(viewportNodes.get("website"));
   }
   function showInformation(record,hash="") {
     if(record.kind==="home"){const viewport=viewportNodes.get("website");viewport.classList.remove("is-closed","is-minimized");activateViewport(viewport);readerBack.click();return;}
+    if(record.path==='documentation.md'||record.path==='documentation/gallery.md') {
+      const frame=document.createElement('iframe');frame.title=record.title;
+      frame.src=(record.path==='documentation.md'?'./documentation.html':'./documentation/index.html')+hash;
+      return showDetailViewport("document-"+contentRecords.indexOf(record),record.title,frame);
+    }
     const documentReader=element("article","information-reader");documentReader.dataset.source=record.path;
     if(record.kind==="article")renderArticle(JSON.parse(record.text),documentReader);
     else renderMarkdown(record.text,documentReader);
-    if(record.path==='documentation/gallery.md') {
-      documentReader.classList.add('website-documentation');
-      documentReader.querySelectorAll('p').forEach(group=>group.classList.add('grid'));
-      documentReader.querySelectorAll('a').forEach(card=>{card.className='card';const image=element('img');image.loading='lazy';image.alt=card.textContent;image.setAttribute('src',card.getAttribute('href'));card.prepend(image);});
-    }
-    if(record.path==='documentation.md'||record.path==='documentation/gallery.md')documentReader.querySelector(':scope > h1')?.remove();
     documentReader.querySelectorAll("img[src]").forEach(picture=>{const url=new URL(picture.getAttribute("src"),new URL(record.path,document.baseURI)).href;picture.src=contentAssets.get(url)||url;});
     const viewport=showDetailViewport("document-"+contentRecords.indexOf(record),record.title,documentReader),visibleReader=viewport.querySelector(".information-reader");
     viewport.querySelector(".window-client").scrollTop=0;
