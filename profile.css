@@ -380,7 +380,7 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .articles { border:0; }
 .profile-home .article-group ul { gap:6px; padding:4px 6px 10px 23px; font-size:16px; }
 .profile-home [data-window-id="website"] { top:12px; left:12px; width:640px; min-height:160px; height:calc(100% - 24px); }
-.profile-home [data-window-id="cube"] { top:12px; right:12px; width:160px; min-width:128px; min-height:160px; height:220px; }
+.profile-home .planet-viewport { top:12px; right:12px; width:300px; min-width:180px; min-height:250px; height:420px; }
 .profile-home [data-window-id="camera"] { top:auto; right:12px; bottom:12px; width:440px; height:430px; }
 .profile-home [data-window-id="game-controls"] { top:12px; right:184px; width:320px; height:380px; min-width:220px; }
 .profile-home [data-window-id="game-controls"] .window-client { display:grid; grid-template-rows:minmax(0,1fr); overflow:hidden; }
@@ -403,10 +403,16 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .camera-inspector details .camera-table { font-size:14px; }
 .profile-home .camera-inspector #camera-utc { overflow-wrap:anywhere; }
 .profile-home [data-window-id="browser"] { top:12px; right:12px; width:70%; height:calc(100% - 24px); }
-.profile-home [data-window-id="cube"] .window-client { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden; }
-.profile-home [data-window-id="cube"] .hero-cube { display:grid; grid-template-rows:minmax(0,1fr) auto; width:100%; height:100%; min-width:0; min-height:0; justify-self:stretch; }
-.profile-home [data-window-id="cube"] canvas { width:100%; height:100%; min-width:0; min-height:0; aspect-ratio:auto; }
-.profile-home [data-window-id="cube"] .cube-tooltip { max-width:100%; white-space:normal; }
+.profile-home .planet-viewport .window-client { display:grid; grid-template-rows:minmax(0,1fr); padding:0; overflow:hidden; }
+.profile-home .planet-content { display:grid; grid-template-rows:minmax(64px,1fr) auto auto; min-width:0; min-height:0; }
+.profile-home .planet-surface { display:block; width:100%; height:100%; min-width:0; min-height:0; touch-action:none; background:#000; }
+.profile-home .planet-surface:focus-visible { outline:1px solid var(--accent); outline-offset:-1px; }
+.profile-home .planet-keypad { display:grid; grid-template-columns:repeat(3,36px); justify-content:center; gap:3px; padding:6px; background:rgb(9,20,18); }
+.profile-home .planet-keypad button { width:36px; height:32px; padding:0; color:var(--accent); background:var(--panel); border:1px solid var(--line); font:20px/1 "Segoe UI Symbol",sans-serif; touch-action:none; }
+.profile-home .planet-keypad button:active { border-color:var(--accent); background:#254b37; }
+.profile-home .planet-facts { max-height:35dvh; padding:4px 8px; overflow:auto; background:rgb(9,20,18); }
+.profile-home .planet-facts summary { color:var(--accent); cursor:pointer; }
+.profile-home .planet-facts .camera-table { font-size:13px; }
 .profile-home .sgui-window.is-minimized { height:34px !important; min-height:34px; resize:none; }
 .profile-home .sgui-window.is-minimized .window-client { display:none !important; }
 .profile-home .sgui-window.is-maximized { inset:0 !important; width:auto !important; height:auto !important; max-width:none; max-height:none; border-radius:0; resize:none; }
