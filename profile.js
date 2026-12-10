@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1101305, count: 111, types: {html: 13954, js: 1045980, css: 41371}};
+const homepageSourceSnapshot = {bytes: 1104565, count: 111, types: {html: 13950, js: 1049244, css: 41371}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -813,6 +813,11 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     const moon=body.type==='moon',nearest=(moon?body.distance_from_sun:Math.min(...trafficPlanets.filter(([other])=>other!==name).map(([,other])=>Math.abs(other.distance_from_sun-body.distance_from_sun))))*1000000*world.Engine.KilometersToScene,scale=Math.min(world.WebShipScale*(moon?.25:1),nearest*.4/18),node=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[world.SolarSystem.PlanetarySystem.Body.Keys.indexOf(name)]),radius=world.Engine.Scene.RenderNodes.BaseTransforms[node].NodeSize.x*.5,giant=body.subtype==='gas_giant',groups=2*(giant?4:moon?2:1),clearance=radius*1.05+(giant||moon?3.5:18)*scale,phase=Math.random()*llc.math_2pi;
     return Array.from({length:groups},(_value,index)=>({name,node,radius,scale,phase:phase+index*llc.math_2pi/groups,height:giant||moon?(index===groups/2?-clearance:index%2===0?clearance:-clearance):0,side:giant?(index<2?-9:9)*scale:moon?0:clearance,chase:index===0?0:index===groups/2?1:-1}));
   });
+  // GTerrain's X/Z tile neighborhood, using the existing LLC grid. Planets keep their own range.
+  const trafficGrid=new llc.grid(Array.from({length:9},()=>[]),3,3),trafficCellSize=5000*world.WebShipScale*spaceTraffic.HullUnit*1.2;
+  const trafficRadius=Math.max(...spaceTraffic.Traffic.map(ship=>ship.Radius*Math.max(1,ship.Aspect)))+.01554;
+  let trafficSeconds=0;Object.assign(spaceTraffic,{WebAreaGrid:trafficGrid,WebAreas:trafficLocations,WebAreaCellSize:trafficCellSize});
+  spaceChases.forEach(chase=>{const ambient=chase.Game,cache=ambient.DrawCache;cache.LightPointsWorld.clear();cache.LightColorsWorld.clear();ghg.getLightArrays(ambient.ShipState,ambient.DecoState,cache.LightPointsWorld,cache.LightColorsWorld,ghg.DEBRIS_COLORS);chase.AreaRadius=cache.LightPointsWorld.reduce((radius,point)=>Math.max(radius,point.Length()),0)+.01554/chase.HullUnit;});
   const updateCelestial=llc.createPlanetaryMotion(world.Engine,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,renderer.PlanetaryFacts);
   const updateCamera=llc.createCameraControls(canvas,world,cameraSelect,renderer.PlanetaryFacts,renderer.PlanetaryReadoutLabels);
   world.ReadoutRenderer=renderer;
@@ -884,17 +889,37 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     if(llc.drawPlanetaryHalos(renderer,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,world.Engine,world.Camera.NearFar.Max)<0) throw new Error("Atmosphere draw failed");canvas.dataset.atmospheres=String(renderer.PlanetaryHaloCount);
     if(llc.drawSpaceshipPlumes(renderer,world)<0)throw new Error("Spaceship plume draw failed");canvas.dataset.plumes=String(renderer.WebPlumes?.VisibleCount||0);
     drawPlanetReadouts(nearFar.Min,width,height,selectedBody>=0?world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[selectedBody]):llc.EID_INVALID);canvas.dataset.planetReadouts=String(renderer.PlanetaryReadoutCount);canvas.dataset.planetNames=String(renderer.PlanetaryReadoutBodies);
-    spaceTraffic.Update(secondsTotal);if(spaceTraffic.WebHullModels)spaceTraffic.WebHullModels.length=0;spaceChases.forEach(chase=>{chase.Update(Math.max(0,seconds));if(chase.Game.ShipState.WebHullModels)chase.Game.ShipState.WebHullModels.length=0;});let trafficNodes=0,trafficPlumes=0,trafficGroups=0,chaseShips=0,chaseShots=0;
+    // Select the camera tile and its eight neighbors before any local simulation or draw preparation.
+    const trafficCell=new llc.n2(Math.floor(position.x/trafficCellSize),Math.floor(position.z/trafficCellSize),llc.s2_t);
+    trafficGrid.Data.forEach(area=>area.length=0);
+    trafficLocations.forEach(function(location){
+      const center=world.Engine.Scene.RenderNodes.Transforms[location.node].Model.GetTranslation();
+      const size=location.scale*spaceTraffic.HullUnit,scale=new llc.m4(null,llc.f3_t),rotation=new llc.m4(null,llc.f3_t);scale.Scale(new llc.n3(size,size,size,llc.f3_t),true);rotation.SetOrientation(new llc.quat(0,0,0,1,llc.f3_t).CreateFromAxisAngle(trafficAxis,location.phase));const domain=scale.operatorMultiply(rotation),offset=new llc.n3(location.side,location.height,0,llc.f3_t);if(!location.height)offset.RotateY(location.phase);domain.SetTranslation(center.operatorAdd(offset),false);
+      const radius=Math.max(trafficRadius*location.scale,location.chase>=0?4.7*location.scale+spaceChases[location.chase].AreaRadius*size:0),origin=domain.GetTranslation().operatorAdd(world.WebSceneOrigin);
+      location.Center=center;location.Domain=domain;location.AreaOrigin=origin;location.Active=false;location.Size=size;location.AreaRadius=radius;location.Distance=domain.GetTranslation().Length();location.RenderFar=Math.min(nearFar.Max,5000*size);
+      const minimum=new llc.n2(Math.floor((origin.x-radius)/trafficCellSize),Math.floor((origin.z-radius)/trafficCellSize),llc.s2_t),maximum=new llc.n2(Math.floor((origin.x+radius)/trafficCellSize),Math.floor((origin.z+radius)/trafficCellSize),llc.s2_t);
+      trafficGrid.Data.forEach((area,index)=>{const x=trafficCell.x+index%3-1,z=trafficCell.y+Math.floor(index/3)-1;if(x>=minimum.x&&x<=maximum.x&&z>=minimum.y&&z<=maximum.y)area.push(location);});
+    });
+    const activeLocations=Array.from(new Set(trafficGrid.Data.flat())).filter(location=>location.Active=location.Distance<=location.AreaRadius+location.RenderFar*1.2);
+    if(activeLocations.length){trafficSeconds+=Math.max(0,seconds);spaceTraffic.Update(trafficSeconds);if(spaceTraffic.WebHullModels)spaceTraffic.WebHullModels.length=0;}
+    spaceChases.forEach((chase,index)=>{
+      chase.Active=activeLocations.some(location=>location.chase===index);if(!chase.Active)return;
+      chase.Update(Math.max(0,seconds));const ambient=chase.Game,cache=ambient.DrawCache;if(ambient.ShipState.WebHullModels)ambient.ShipState.WebHullModels.length=0;
+      cache.LightPointsWorld.clear();cache.LightColorsWorld.clear();ghg.getLightArrays(ambient.ShipState,ambient.DecoState,cache.LightPointsWorld,cache.LightColorsWorld,ghg.DEBRIS_COLORS);
+      const radius=cache.LightPointsWorld.reduce((value,point)=>Math.max(value,point.Length()),0)+.01554/chase.HullUnit;chase.AreaRadius=Math.max(radius,chase.PreviousAreaRadius||0);chase.PreviousAreaRadius=radius;
+    });
+    let trafficNodes=0,trafficPlumes=0,trafficGroups=0,chaseShips=0,chaseShots=0;
+    canvas.dataset.activeAreas=String(activeLocations.length);canvas.dataset.activeChases=String(spaceChases.filter(chase=>chase.Active).length);canvas.dataset.areaCell=JSON.stringify([trafficCell.x,trafficCell.y]);
     if(gameRenderer.VertexBuffer.length===game.ShipState.Engine.Scene.Graphics.Meshes.size&&gameRenderer.PixelShader.length){
-      trafficLocations.forEach(function(location){
-        const center=world.Engine.Scene.RenderNodes.Transforms[location.node].Model.GetTranslation();
-        const size=location.scale*spaceTraffic.HullUnit,scale=new llc.m4(null,llc.f3_t),rotation=new llc.m4(null,llc.f3_t);scale.Scale(new llc.n3(size,size,size,llc.f3_t),true);rotation.SetOrientation(new llc.quat(0,0,0,1,llc.f3_t).CreateFromAxisAngle(trafficAxis,location.phase));const domain=scale.operatorMultiply(rotation),offset=new llc.n3(location.side,location.height,0,llc.f3_t);if(!location.height)offset.RotateY(location.phase);domain.SetTranslation(center.operatorAdd(offset),false);
+      activeLocations.forEach(function(location){
+        const center=location.Center,size=location.Size,domain=location.Domain,radius=Math.max(trafficRadius*location.scale,location.chase>=0?4.7*location.scale+spaceChases[location.chase].AreaRadius*size:0);
+        if(location.Distance>radius+location.RenderFar)return;
         gameRenderer.WebClipNearFar=new llc.minmax(nearFar.Min,Math.min(nearFar.Max,5000*size),llc.f3_t);if(llc.drawSpaceTraffic(gameRenderer,spaceTraffic,domain,renderer.ConstantBufferScene)<0)throw new Error('Civilian ship draw failed');trafficNodes+=spaceTraffic.VisibleNodes.length;
         if(llc.drawSpaceshipPlumes(gameRenderer,spaceTraffic,domain,renderer.ConstantBufferScene)<0)throw new Error('Civilian plume draw failed');trafficPlumes+=(gameRenderer.WebPlumes?.VisibleCount||0);++trafficGroups;
         if(location.chase>=0){
           const chase=spaceChases[location.chase],ambient=chase.Game,shipRenderer=chase.Renderer,player=chase.Player,metrics=new llc.n2(width,height,llc.u1_t),scene=renderer.ConstantBufferScene;domain.SetTranslation(domain.Transform(chase.Offset),false);const projection=domain.operatorMultiply(scene.VPS),inverse=domain.GetInverse();
           gameRenderer.WebClipView=domain.operatorMultiply(scene.View);gameRenderer.WebClipPerspective=scene.Perspective;gameRenderer.WebCameraFront=inverse.TransformDirection(scene.CameraFront).Normalized();gameRenderer.WebShotCamera=inverse.Transform(scene.CameraPosition);gameRenderer.WebSunPosition=inverse.Transform(scene.LightPosition);gameRenderer.WebSunDirection=gameRenderer.WebSunPosition.Normalized();gameRenderer.WebSunBlocker={Position:inverse.Transform(center),Radius:location.radius/size};gameRenderer.WebShotProjection=domain.operatorMultiply(scene.VP);gameRenderer.WebShowPilotLabels=false;gameRenderer.WebShotCount=0;
-          ambient.DrawCache.LightPointsWorld.clear();ambient.DrawCache.LightColorsWorld.clear();ghg.getLightArrays(ambient.ShipState,ambient.DecoState,ambient.DrawCache.LightPointsWorld,ambient.DrawCache.LightColorsWorld,ghg.DEBRIS_COLORS);
+          // The active native simulation already collected its unchanged light arrays once this frame.
           if(ghg.drawShipsGPU(gameRenderer,ambient,ambient.DrawCache,projection,metrics,0)<0)throw new Error('Chase ship draw failed');
           if(llc.drawSpaceshipPlumes(gameRenderer,ambient.ShipState,domain,scene)<0)throw new Error('Chase plume draw failed');
           const playerScale=new llc.m4(null,llc.f3_t);playerScale.Scale(new llc.n3(1/chase.HullUnit,1/chase.HullUnit,1/chase.HullUnit,llc.f3_t),true);player.WebShipDomain=playerScale.operatorMultiply(domain);player.WebShipScale=location.scale;player.WebSceneOrigin=new llc.n3(0,0,0,llc.f3_t);shipRenderer.WebClipNearFar=gameRenderer.WebClipNearFar;shipRenderer.WebPresentation.DetailFar=gameRenderer.WebClipNearFar.Max;chase.UpdatePresentation(secondsTotal,ambient.ShipState.SpaceshipManager.ShipParts[0].map(part=>ambient.ShipState.SpaceshipManager.Orbiters[part]),frameCount);shipRenderer.WebPresentation.CameraUp=cameraPose.up;
