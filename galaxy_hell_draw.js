@@ -95,17 +95,44 @@ const matrixTransform = new llc.m4(null,llc.f2_t); matrixTransform.Identity(); m
 				const layout=device.createVertexArray(),buffer=device.createBuffer();device.bindVertexArray(layout);device.bindBuffer(device.ARRAY_BUFFER,buffer);device.enableVertexAttribArray(0);device.vertexAttribPointer(0,3,device.FLOAT,false,28,0);device.enableVertexAttribArray(1);device.vertexAttribPointer(1,3,device.FLOAT,false,28,12);device.enableVertexAttribArray(2);device.vertexAttribPointer(2,1,device.FLOAT,false,28,24);device.vertexAttribDivisor(0,1);device.vertexAttribDivisor(1,1);device.vertexAttribDivisor(2,1);
 				renderer.WebShotTrail={program,layout,buffer,data:new Float32Array(0),projection:device.getUniformLocation(program,"ShotProjection"),viewport:device.getUniformLocation(program,"ShotViewport"),color:device.getUniformLocation(program,"ShotColor"),width:device.getUniformLocation(program,"ShotWidth"),intensity:device.getUniformLocation(program,"ShotIntensity"),line:device.getUniformLocation(program,"ShotLine")};
 			}
-			const trail=renderer.WebShotTrail,count=shots.Brightness.length;
-			if(trail.data.length<count*7)trail.data=new Float32Array(count*7);
+			const trail=renderer.WebShotTrail,total=shots.Brightness.length;
+            let count=0;
+			if(trail.data.length<total*7)trail.data=new Float32Array(total*7);
 			// Live drawShot: (shipScale * modelSizeFactor) / hullScale = 2; its strip spans 0..2.
-			for(let iShot=0;iShot<count;++iShot){const position=shots.Particles.Position[iShot],previous=shots.PositionDraw[iShot];trail.data.set([position.x,position.y,position.z,previous.x,previous.y,previous.z,shots.Brightness[iShot]],iShot*7);if(guided){const axis=shots.Particles.Direction[iShot].Normalized().operatorMultiply(4);renderer.WebGuidedShots.data.set([position.x+axis.x,position.y+axis.y,position.z+axis.z,.44,axis.x,axis.y,axis.z],iShot*7);}}
+			const width=(webShotWidths[weapon.Shot.Type]||webShotWidths[llc.WEAPON_LOAD.Bullet])*webShotScale*(line?1:.125),projection=renderer.WebShotProjection.Value,metrics=renderer.ShotSourceTarget.Metrics;
+            const pixelsPerUnit=Math.hypot(projection[0],projection[4],projection[8])*metrics.x*.5;
+            const headRadius=guided?4.44:line?0:(renderer.VertexBuffer.Bounds?.[shipState.GetModelMesh(llc.SHIP_GEOMETRY.Sphere)]?.Radius||1)*.075*webShotWidths[llc.WEAPON_LOAD.Cannonball]*webShotScale/.5;
+            const visibilityRadius=Math.max(width/(1.1/.24),headRadius)*pixelsPerUnit;
+            const clip=trail.Clip||(trail.Clip=new llc.tri3()),nearFar=renderer.WebClipNearFar,view=renderer.WebClipView;
+            const limits=trail.Limits||(trail.Limits=new llc.minmax());
+            const headDepth=view?headRadius*Math.hypot(view.Value[2],view.Value[6],view.Value[10]):0;
+            for(let iShot=0;iShot<total;++iShot){
+                const position=shots.Particles.Position[iShot],previous=shots.PositionDraw[iShot];
+                if(view&&nearFar){
+                    const a=view.Transform(position),b=view.Transform(previous),closest=Math.max(nearFar.Min,Math.min(a.z,b.z));
+                    clip.A=a;clip.B=clip.C=b;
+                    limits.Min=nearFar.Min-headDepth;limits.Max=nearFar.Max+headDepth;
+                    if(clip.CulledZ(limits)||visibilityRadius/closest<1/255)continue;
+                    if(a.z>nearFar.Min&&b.z>nearFar.Min){
+                        clip.A=renderer.WebShotProjection.Transform(position);clip.B=clip.C=renderer.WebShotProjection.Transform(previous);
+                        const halo=Math.max(Math.max(width,headRadius)*pixelsPerUnit/closest,1.1/.24);
+                        limits.Min=-1-2*halo/metrics.x;limits.Max=1+2*halo/metrics.x;if(clip.CulledX(limits))continue;
+                        limits.Min=-1-2*halo/metrics.y;limits.Max=1+2*halo/metrics.y;if(clip.CulledY(limits))continue;
+                    }
+                }
+                trail.data.set([position.x,position.y,position.z,previous.x,previous.y,previous.z,shots.Brightness[iShot]],count*7);
+                if(guided){const axis=shots.Particles.Direction[iShot].Normalized().operatorMultiply(4);renderer.WebGuidedShots.data.set([position.x+axis.x,position.y+axis.y,position.z+axis.z,.44,axis.x,axis.y,axis.z],count*7);}
+                ++count;
+            }
+            trail.Count=count;trail.Culled=total-count;
+            if(!count)return 0;
 			if(guided){const stream=renderer.WebGuidedShots;device.bindFramebuffer(device.FRAMEBUFFER,renderer.ShotSourceTarget.Target);device.viewport(0,0,renderer.ShotSourceTarget.Metrics.x,renderer.ShotSourceTarget.Metrics.y);device.useProgram(stream.program);device.bindVertexArray(stream.layout);device.bindBuffer(device.ARRAY_BUFFER,stream.buffer);device.bufferSubData(device.ARRAY_BUFFER,0,stream.data.subarray(0,count*7));device.uniformMatrix4fv(stream.projection,false,renderer.WebShotProjection.Value);device.uniform2f(stream.viewport,renderer.ShotSourceTarget.Metrics.x,renderer.ShotSourceTarget.Metrics.y);device.uniform4f(stream.color,colorShot.r,colorShot.g,colorShot.b,colorShot.a);device.enable(device.DEPTH_TEST);device.depthFunc(device.LEQUAL);device.depthMask(false);device.disable(device.CULL_FACE);device.disable(device.SCISSOR_TEST);device.enable(device.BLEND);device.blendEquation(device.FUNC_ADD);device.blendFunc(device.SRC_ALPHA,device.ONE);device.drawArraysInstanced(device.TRIANGLE_STRIP,0,8,count);}
 			device.bindFramebuffer(device.FRAMEBUFFER,renderer.ShotSourceTarget.Target);device.viewport(0,0,renderer.ShotSourceTarget.Metrics.x,renderer.ShotSourceTarget.Metrics.y);device.useProgram(trail.program);device.bindVertexArray(trail.layout);device.bindBuffer(device.ARRAY_BUFFER,trail.buffer);device.bufferData(device.ARRAY_BUFFER,trail.data.subarray(0,count*7),device.DYNAMIC_DRAW);
             if(!guided&&!line) {
                 if(ghg.drawCannonball(renderer,shipState,shots.Particles.Position[0],shots.PositionDraw[0],shots.Particles.Direction[0],colorShot,animationTime,matrixVPV,drawCache,{Buffer:trail.buffer,Stride:28,Count:count})<0)return -1;
                 device.useProgram(trail.program);device.bindVertexArray(trail.layout);
             }
-			device.uniformMatrix4fv(trail.projection,false,renderer.WebShotProjection.Value);device.uniform2f(trail.viewport,renderer.ShotSourceTarget.Metrics.x,renderer.ShotSourceTarget.Metrics.y);device.uniform4f(trail.color,colorShot.r,colorShot.g,colorShot.b,colorShot.a);device.uniform1f(trail.intensity,intensity);device.uniform1i(trail.line,line?1:0);device.uniform1f(trail.width,(webShotWidths[weapon.Shot.Type]||webShotWidths[llc.WEAPON_LOAD.Bullet])*webShotScale*(line?1:.125));device.enable(device.DEPTH_TEST);device.depthFunc(device.LEQUAL);device.depthMask(false);device.disable(device.CULL_FACE);device.disable(device.SCISSOR_TEST);device.enable(device.BLEND);device.blendEquation(device.FUNC_ADD);device.blendFunc(device.SRC_ALPHA,device.ONE);device.drawArraysInstanced(device.TRIANGLES,0,6,count);device.disable(device.BLEND);device.depthMask(true);device.depthFunc(device.LESS);
+			device.uniformMatrix4fv(trail.projection,false,renderer.WebShotProjection.Value);device.uniform2f(trail.viewport,renderer.ShotSourceTarget.Metrics.x,renderer.ShotSourceTarget.Metrics.y);device.uniform4f(trail.color,colorShot.r,colorShot.g,colorShot.b,colorShot.a);device.uniform1f(trail.intensity,intensity);device.uniform1i(trail.line,line?1:0);device.uniform1f(trail.width,width);device.enable(device.DEPTH_TEST);device.depthFunc(device.LEQUAL);device.depthMask(false);device.disable(device.CULL_FACE);device.disable(device.SCISSOR_TEST);device.enable(device.BLEND);device.blendEquation(device.FUNC_ADD);device.blendFunc(device.SRC_ALPHA,device.ONE);device.drawArraysInstanced(device.TRIANGLES,0,6,count);device.disable(device.BLEND);device.depthMask(true);device.depthFunc(device.LESS);
 			renderer.WebShotCount=(renderer.WebShotCount||0)+count;
 			return 0;
 		}
