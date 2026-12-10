@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1095528, count: 111};
+const homepageSourceSnapshot = {bytes: 1100465, count: 111, types: {html: 13917, js: 1045211, css: 41337}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -109,12 +109,15 @@ const homepageSourceSize = async () => {
   const sourceURLs = new Set([normalizeURL(location.href)]);
   for(const resource of document.querySelectorAll('link[rel~="stylesheet"][href], script[src]'))
     sourceURLs.add(normalizeURL(resource.href || resource.src));
-  const measuredSizes = new Map();
+  const measuredSizes = new Map(), encodedSizes = new Map();
   const navigation = performance.getEntriesByType("navigation")[0];
   const resources = performance.getEntriesByType("resource");
-  for(const entry of navigation ? [navigation, ...resources] : resources)
+  for(const entry of navigation ? [navigation, ...resources] : resources) {
     if(entry.decodedBodySize > 0)
       measuredSizes.set(normalizeURL(entry.name), entry.decodedBodySize);
+    if(entry.encodedBodySize > 0)
+      encodedSizes.set(normalizeURL(entry.name), entry.encodedBodySize);
+  }
   const missingURLs = [...sourceURLs].filter(url => !measuredSizes.has(url));
   const responses = await Promise.all(missingURLs.map(url => fetch(url, {cache: "force-cache"})));
   if(responses.some(response => !response.ok))
@@ -123,7 +126,13 @@ const homepageSourceSize = async () => {
   for(let iBody = 0; iBody < bodies.length; ++iBody)
     measuredSizes.set(missingURLs[iBody], bodies[iBody].byteLength);
   const bytes = [...sourceURLs].reduce((total, url) => total + measuredSizes.get(url), 0);
-  return {bytes, count: sourceURLs.size, live: true};
+  const types = {}, encoded = {};
+  ["html", "js", "css"].forEach(type => {
+    const urls = [...sourceURLs].filter(url => type === "html" ? url === normalizeURL(location.href) : new URL(url).pathname.endsWith("." + type));
+    types[type] = urls.reduce((total, url) => total + measuredSizes.get(url), 0);
+    encoded[type] = urls.every(url => encodedSizes.has(url)) ? urls.reduce((total, url) => total + encodedSizes.get(url), 0) : null;
+  });
+  return {bytes, count: sourceURLs.size, types, encoded, live: true};
 };
 
 const formatSmallerPercentage = value => {
@@ -277,6 +286,11 @@ document.addEventListener("DOMContentLoaded", () => {
     return viewport;
   };
   [["website","Factor Nine",information],["cube","Cube",cubeFigure],["browser","Browser",browser],["camera","Camera",cameraReadout],['game-controls','Game',gamePanel]].forEach(([id,title,content])=>addViewport(id,title,content));
+  const benchmarks=element('div','camera-inspector benchmark-inspector'),benchmarkTable=element('table','camera-table'),benchmarkHead=element('thead'),benchmarkBody=element('tbody'),benchmarkHeading=element('tr'),benchmarkCells=new Map();
+  ['Measurement','Value','Reference','Comparison'].forEach(title=>benchmarkHeading.append(element('th','',title)));benchmarkHead.append(benchmarkHeading);benchmarkTable.append(benchmarkHead,benchmarkBody);benchmarks.append(benchmarkTable);
+  [['navigation','Website loading','250 ms first / 150 ms reload','Navigation start to profile DOM ready'],['webgl','WebGL scene','35 ms / 30 FPS','Running main scene frame interval, including update and WebGL submission; separate from the DOM construction meter'],['source','Source','1,000 KB target','Initial HTML + JavaScript + CSS, uncompressed; excludes separately loaded images and deferred documents'],['html','HTML','22 KiB median','2025 HTTP Archive desktop home-page HTML encoded body bytes'],['js','JavaScript','697 KiB median','2025 HTTP Archive desktop home-page JavaScript encoded body bytes'],['css','CSS','82 KiB median','2025 HTTP Archive desktop home-page CSS encoded body bytes']].forEach(([id,title,reference,basis])=>{const row=element('tr'),label=element('th','',title),value=element('td','','Pending'),comparison=element('td','','No median reference');label.scope='row';row.title=basis;value.id='benchmark-'+id;row.append(label,value,element('td','',reference),comparison);benchmarkBody.append(row);benchmarkCells.set(id,{value,comparison});});
+  const benchmarkNotes=element('details','benchmark-notes'),benchmarkSummary=element('summary','','Measurement basis');benchmarkNotes.append(benchmarkSummary,element('p','','Source uses uncompressed initial files. Type comparisons use encoded body bytes only when the browser exposes every initial file size; local-file sizes are shown without a transfer comparison. No combined-source or WebGL scene median has been established.'),link('HTTP Archive 2025 desktop type medians','https://almanac.httparchive.org/en/2025/page-weight#median-page-by-the-bytes'));benchmarks.append(benchmarkNotes);
+  addViewport('benchmarks','Benchmarks',benchmarks);
   const entityPanel=element('div','entity-inspector'),entityToolbar=element('div','entity-toolbar'),entityOwner=element('select'),entityIndex=element('select'),entityState=element('button','','JS state'),entityJSON=element('button','','JSON'),entityTable=element('div'),entitySerialized=element('pre','entity-json');
   entityOwner.id='entity-owner';entityOwner.setAttribute('aria-label','Entity manager');entityIndex.id='entity-index';entityIndex.setAttribute('aria-label','Entity');entityState.type=entityJSON.type='button';entitySerialized.hidden=true;
   entityToolbar.append(entityOwner,entityIndex,entityState,entityJSON);entityPanel.append(entityToolbar,entityTable,entitySerialized);
@@ -575,6 +589,8 @@ activateViewport(viewportNodes.get("website"));
   const renderDuration = renderFinished - renderStarted;
   metricValues.navigation_time.textContent = `${renderFinished.toFixed(2)} ms`;
   metricValues.render_time.textContent = `${renderDuration.toFixed(2)} ms`;
+  benchmarkCells.get('navigation').value.textContent=renderFinished.toFixed(2)+' ms';
+  benchmarkCells.get('navigation').comparison.textContent=(renderFinished<=(performance.getEntriesByType('navigation')[0]?.type==='reload'?150:250)?'Within':'Above')+' target';
   const navigationDifference = (1.0 - renderFinished / desktopMedianDOMContentLoadedMs) * 100.0;
   const navigationPercentage = navigationDifference >= 0
     ? formatSmallerPercentage(navigationDifference)
@@ -599,6 +615,9 @@ activateViewport(viewportNodes.get("website"));
     sizeMetric.textContent = `${(source.bytes / 1024.0).toFixed(2)} KiB`;
     metricDescriptions.source_size.textContent = `${source.count} initial source files, uncompressed`;
     comparisonMetric.textContent = `${percentage}% ${difference >= 0 ? "smaller" : "larger"}`;
+    benchmarkCells.get('source').value.textContent=(source.bytes/1024).toFixed(2)+' KiB';
+    benchmarkCells.get('source').comparison.textContent=source.bytes<=1000000?'Within target':'Above target';
+    [['html',22],['js',697],['css',82]].forEach(([type,median])=>{const cells=benchmarkCells.get(type),encoded=source.encoded?.[type],bytes=encoded??source.types?.[type];cells.value.textContent=bytes===undefined?'Unavailable':(bytes/1024).toFixed(2)+' KiB';cells.value.dataset.basis=encoded===undefined||encoded===null?'uncompressed':'encoded';if(encoded===undefined||encoded===null){cells.comparison.textContent='Transfer size unavailable';return;}const difference=(1-encoded/(median*1024))*100;cells.comparison.textContent=(difference>=0?formatSmallerPercentage(difference):Math.abs(difference).toFixed(2))+'% '+(difference>=0?'less':'more')+' than median';});
   }, {once: true});
 
 
@@ -921,6 +940,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
      }
      distanceOutput.title=Array.from(distanceUnits,([unit,scale])=>{const value=distanceKm/scale;return (value>0&&value<.0001?value.toExponential(3):distanceFormat.format(value))+" "+unit;}).join(" · ");
      const fps = meterFrames * 1000 / (now - meterStart);
+     const sceneMeasurement=document.getElementById('benchmark-webgl');sceneMeasurement.textContent=(1000/fps).toFixed(2)+' ms / '+fps.toFixed(1)+' FPS';sceneMeasurement.parentElement.lastChild.textContent='Median unavailable';
      status.textContent = "SsiegE + Galaxy Hell · " + canvas.dataset.bodies + " bodies · " + canvas.dataset.gameShips + " ships · " + canvas.dataset.cranes + " cranes\n" + fps.toFixed(1) + " FPS · " + (1000 / fps).toFixed(2) + " ms";
      canvas.dataset.fps = fps.toFixed(2); meterStart = now; meterFrames = 0;
     }
