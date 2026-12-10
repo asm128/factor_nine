@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1338320, count: 110};
+const homepageSourceSnapshot = {bytes: 1124531, count: 110};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -469,7 +469,7 @@ activateViewport(viewportNodes.get("website"));
   document.getElementById('webgl-canvas').addEventListener('llc-entity-managers',event=>{planetWorld=event.detail.get('Solar system')();openPlanetViewport(3);});
   document.getElementById('webgl-canvas').addEventListener('llc-entity-select',event=>{if(event.detail.owner!=='Solar system'||!planetWorld)return;const body=planetWorld.SolarSystem.EntityMap.Bodies.indexOf(event.detail.id);if(body>=0)openPlanetViewport(body);});
   const contentDecoder=new TextDecoder(),decodeContent=value=>contentDecoder.decode(Uint8Array.from(atob(value),byte=>byte.charCodeAt(0)));
-  const contentIndex=globalThis.websiteIndex,contentRecords=contentIndex.records.map((fields,index)=>{const [path,,title,category,kind]=fields.map((value,index)=>index===1?value:decodeContent(value));let body;const record={path,get text(){return body??=decodeContent(contentIndex.records[index][1]);},title,category,kind};record.title=kind==="home"?profile.name:title;return record;}),indices=contentIndex.indices;let names;
+  const contentIndex=globalThis.websiteIndex,contentRecords=contentIndex.records.map((fields,index)=>{const [path,,title,category,kind]=fields.map((value,index)=>index===1?value:decodeContent(value));let body;const record={path,get text(){return body??=decodeContent(contentIndex.records[index][1]);},title,category,kind};record.title=kind==="home"?profile.name:title;return record;});let names;
   const contentByURL=new Map(contentRecords.map(record=>[new URL(record.path,document.baseURI).href,record])),contentAssets=new Map(contentIndex.assets.map(fields=>{const url=new URL(decodeContent(fields[0]),document.baseURI).href;return [url,url];}));
   [["./documentation.html","./documentation.md"],["./documentation/index.html","./documentation/gallery.md"]].forEach(([url,source])=>contentByURL.set(new URL(url,document.baseURI).href,contentByURL.get(new URL(source,document.baseURI).href)));
   [...new Set(contentRecords.map(record=>record.category))].forEach(name=>{const option=element("option","",name);option.value=name;category.append(option);});
@@ -492,18 +492,19 @@ activateViewport(viewportNodes.get("website"));
     }
     viewport.classList.remove("is-closed","is-minimized");activateViewport(viewport);return viewport;
   }
-  function showInformation(record,hash="") {
-    if(record.kind==="home"){const viewport=viewportNodes.get("website");viewport.classList.remove("is-closed","is-minimized");activateViewport(viewport);readerBack.click();return;}
-    if(record.path==='documentation.md'||record.path==='documentation/gallery.md') {
+  function showInformation(record=null,hash="") {
+    if(record?.kind==="home"){const viewport=viewportNodes.get("website");viewport.classList.remove("is-closed","is-minimized");activateViewport(viewport);readerBack.click();return;}
+    if(record?.path==='documentation.md'||record?.path==='documentation/gallery.md') {
       const frame=document.createElement('iframe');frame.title=record.title;
       frame.src=(record.path==='documentation.md'?'./documentation.html':'./documentation/index.html')+hash;
       return showDetailViewport("document-"+contentRecords.indexOf(record),record.title,frame);
     }
     if(!contentIndex.bodiesLoaded){
       let script=document.getElementById('website-bodies');
-      if(!script){script=document.createElement('script');script.id='website-bodies';script.src='./website-bodies.js?v=deferred-bodies-1';script.addEventListener('error',()=>{script.remove();console.error('Article bodies could not be loaded');},{once:true});}
+      if(!script){script=document.createElement('script');script.id='website-bodies';script.src='./website-bodies.js?v=deferred-search-1';script.addEventListener('error',()=>{script.remove();console.error('Article bodies could not be loaded');},{once:true});}
       script.addEventListener('load',()=>showInformation(record,hash),{once:true});if(!script.isConnected)document.head.append(script);return;
     }
+    if(!record)return obeSearch(search.value);
     const documentReader=element("article","information-reader");documentReader.dataset.source=record.path;
     if(record.kind==="article")renderArticle(JSON.parse(record.text),documentReader);
     else renderMarkdown(record.text,documentReader);
@@ -515,8 +516,9 @@ activateViewport(viewportNodes.get("website"));
   // Obelisco filter.js consumer: union matching word postings, then apply the category.
   function obeSearch(textToFind) {
     const wordsToFind=textToFind.toLowerCase().split(" ").filter(Boolean),matches=new Set();
+    if(wordsToFind.length&&!contentIndex.bodiesLoaded)return showInformation();
     if(!wordsToFind.length)contentRecords.forEach((_record,index)=>matches.add(index));
-    else (names??=contentIndex.names.map(decodeContent)).forEach((name,index)=>{if(wordsToFind.some(word=>name.includes(word)))indices[index].forEach(item=>matches.add(item));});
+    else (names??=contentIndex.names.map(decodeContent)).forEach((name,index)=>{if(wordsToFind.some(word=>name.includes(word)))contentIndex.indices[index].forEach(item=>matches.add(item));});
     results.replaceChildren();currentContent=null;reader.hidden=readerBack.hidden=true;
     overview.hidden=Boolean(textToFind||category.value);results.hidden=!overview.hidden;
     contentRecords.forEach((record,index)=>{if(!matches.has(index)||(category.value&&category.value!==record.category))return;const item=link(record.title,record.path,"information-result");item.append(element("span","information-category",record.category));results.append(item);});
