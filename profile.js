@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 31281638, count: 110};
+const homepageSourceSnapshot = {bytes: 31281672, count: 110};
 
 const homepageSourceSize = async () => {
   const normalizeURL = value => {
