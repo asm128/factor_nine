@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 31284205, count: 110};
+const homepageSourceSnapshot = {bytes: 3077512, count: 110};
 
 const homepageSourceSize = async () => {
   const normalizeURL = value => {
@@ -402,7 +402,7 @@ activateViewport(viewportNodes.get("website"));
 
   const contentDecoder=new TextDecoder(),decodeContent=value=>contentDecoder.decode(Uint8Array.from(atob(value),byte=>byte.charCodeAt(0)));
   const contentIndex=globalThis.websiteIndex,contentRecords=contentIndex.records.map(fields=>{const [path,text,title,category,kind]=fields.map(decodeContent);return {path,text,title:kind==="home"?profile.name:kind==="article"?JSON.parse(text).title:title,category,kind};}),names=contentIndex.names.map(decodeContent),indices=contentIndex.indices;
-  const contentByURL=new Map(contentRecords.map(record=>[new URL(record.path,document.baseURI).href,record])),contentAssets=new Map(contentIndex.assets.map(fields=>{const [path,bytes,,,kind]=fields;return [new URL(decodeContent(path),document.baseURI).href,"data:"+decodeContent(kind)+";base64,"+bytes];}));
+  const contentByURL=new Map(contentRecords.map(record=>[new URL(record.path,document.baseURI).href,record])),contentAssets=new Map(contentIndex.assets.map(fields=>{const url=new URL(decodeContent(fields[0]),document.baseURI).href;return [url,url];}));
   [["./documentation.html","./documentation.md"],["./documentation/index.html","./documentation/gallery.md"]].forEach(([url,source])=>contentByURL.set(new URL(url,document.baseURI).href,contentByURL.get(new URL(source,document.baseURI).href)));
   [...new Set(contentRecords.map(record=>record.category))].forEach(name=>{const option=element("option","",name);option.value=name;category.append(option);});
   const allDocuments=element("details","article-group"),allDocumentsTitle=element("summary"),allDocumentsList=element("div","information-results");allDocumentsTitle.append(element("h3","","All documents"),element("span","article-count",contentRecords.length+" documents"));allDocuments.append(allDocumentsTitle,allDocumentsList);articleColumns.append(allDocuments);

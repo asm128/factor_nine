@@ -8,7 +8,7 @@ From the website folder:
 
 The optional argument is the website folder. With no argument, the current folder is used. The command regenerates `website-index.js`; it does not change the original documents.
 
-The generated bundle contains the website's Markdown documents, the existing CV and case-study JSON articles, the homepage data, their illustrations, the website documentation and its screenshot collection, and a word-to-document index. Browser navigation and filtering consume this local bundle. Existing engine resources remain in their existing initial-load packages.
+The generated bundle contains the website's Markdown documents, the existing CV and case-study JSON articles, the homepage data, illustration paths, the website documentation and its screenshot collection, and a word-to-document index. Browser navigation and filtering consume this local bundle. Images load from their existing relative files when viewed, including with local-file browsing. Existing engine resources remain in their existing initial-load packages.
 
 The command calls LLC's existing `pathList`, `pathNodePath`, path-content `getWordDict`, Base64 and file I/O facilities. The browser filter retains the Obelisco consumer's union of matching word postings, followed by category filtering. No server is required.
 

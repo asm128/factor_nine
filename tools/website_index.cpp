@@ -34,7 +34,7 @@ int main(int argc, char **argv) {
         if_fail_fe(filename.slice(extension, stem.size()));
         const bool image = extension == ".png" || extension == ".svg";
         if(image != assets) return 0;
-        if_fail_fe(llc::fileToMemory(absolute, contents));
+        if(!image) { if_fail_fe(llc::fileToMemory(absolute, contents)); }
         llc::vcst_t body = contents, title, category = "Articles", kind = "markdown";
         if(image) kind = extension == ".png" ? llc::vcst_t{"image/png"} : llc::vcst_t{"image/svg+xml"};
         else if(extension == ".js") {
