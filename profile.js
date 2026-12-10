@@ -450,6 +450,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   world.Engine.WebTextureSources=JSON.parse(document.getElementById("planet-texture-data").textContent);
   llc.rasterFontDefaults(world.Engine.Scene.Graphics.Fonts);
   if (ssg.ssiegeGameSetup(world) < 0) throw new Error("ssiegeGameSetup failed");
+  world.Engine.SetColorDiffuse(world.SolarSystem.EntityMap.Bodies[3],new llc.SColorFloat(llc.WHITE));
   world.Engine.Update(0);
   const distanceControl=element("span","camera-distance"),distanceLabel=element("label","",world.SolarSystem.PlanetarySystem.Body.Keys[0]),distanceOutput=element("output"),distanceUnit=element("select");
   distanceOutput.id="camera-distance";distanceOutput.setAttribute("aria-label","Camera distance from "+distanceLabel.textContent);distanceUnit.id="camera-distance-unit";distanceUnit.setAttribute("aria-label","Camera distance unit");distanceLabel.htmlFor=distanceUnit.id;
