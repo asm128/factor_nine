@@ -27,8 +27,18 @@
 		}
 		operatorAddAssign(other) { this.x = this.cast(this.x + other.x); this.y = this.cast(this.y + other.y); this.z = this.cast(this.z + other.z); return this; }
 		operatorSubtractAssign(other) { this.x = this.cast(this.x - other.x); this.y = this.cast(this.y - other.y); this.z = this.cast(this.z - other.z); return this; }
-		operatorMultiplyAssign(scalar) { const result = this.operatorMultiply(scalar); this.x = result.x; this.y = result.y; this.z = result.z; return this; }
-		operatorDivideAssign(scalar) { const result = this.operatorDivide(scalar); this.x = result.x; this.y = result.y; this.z = result.z; return this; }
+		operatorMultiplyAssign(scalar) {
+			if (typeof scalar === "number" && (this.cast === llc.f2_t || this.cast === llc.f3_t)) {
+				this.x = this.cast(Number(this.x) * scalar); this.y = this.cast(Number(this.y) * scalar); this.z = this.cast(Number(this.z) * scalar); return this;
+			}
+			const result = this.operatorMultiply(scalar); this.x = result.x; this.y = result.y; this.z = result.z; return this;
+		}
+		operatorDivideAssign(scalar) {
+			if (typeof scalar === "number" && (this.cast === llc.f2_t || this.cast === llc.f3_t)) {
+				this.x = this.cast(Number(this.x) / scalar); this.y = this.cast(Number(this.y) / scalar); this.z = this.cast(Number(this.z) / scalar); return this;
+			}
+			const result = this.operatorDivide(scalar); this.x = result.x; this.y = result.y; this.z = result.z; return this;
+		}
 		operatorNegative() { const negativeOne = typeof this.x === "bigint" ? -1n : -1; return new llc.n3(this.cast(this.x * negativeOne), this.cast(this.y * negativeOne), this.cast(this.z * negativeOne), this.cast); }
 
 		xx() { return new llc.n2(this.x, this.x, this.cast); }
