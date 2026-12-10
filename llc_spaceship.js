@@ -38,7 +38,7 @@
             const servo={crane,wheel,bar,grip,base:new llc.gaugeminmax(new llc.minmax(0,jointTravel,llc.f2_t),0,llc.f2_t),elbow:new llc.gaugeminmax(new llc.minmax(-jointTravel,0,llc.f2_t),0,llc.f2_t),baseRate:wheelRate,elbowRate:gripRate.z,rollRate:gripRate.y,roll:0,rest:new llc.quat(rest.x,rest.y,rest.z,rest.w,llc.f2_t)};
             world.Engine.SetRotation(wheel,new llc.n3(0,0,0,llc.f2_t));world.Engine.SetRotation(grip,new llc.n3(0,0,0,llc.f2_t));return servo;
         });
-        let previousPoseSeconds=0;
+        let previousPoseSeconds=0,presentationFrame,nativeModels;
         let craneNodes;
         // Native gravity-center meshes are diagnostic spheres, not planetary rings.
         // psGravityCenter already suppresses them in the web presentation.
@@ -47,7 +47,8 @@
         function skyRandom(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
         const bolts=Array.from({length:3},()=>({bearing:skyRandom()*2*Math.PI,drift:(skyRandom()-.5)*.9,rate:3.1+4.6*skyRandom(),offset:80*skyRandom(),salt:49*skyRandom()}));
         renderer.WebPresentation={NodeKinds,DetailNodes:world.WebShipNodes,Light:new Float32Array(4),Axis:new Float32Array(3),BoltState:new Float32Array(12),Phase:0};
-        return function(seconds,parts){
+        return function(seconds,parts,frame){
+            if(frame===undefined||frame!==presentationFrame){
             const duration=seconds-previousPoseSeconds;previousPoseSeconds=seconds;
             world.CraneControllers.forEach(function(servo){
                 servo.base.SetClamp(servo.base.Value+servo.baseRate*duration);
@@ -58,12 +59,14 @@
                 world.Engine.SetOrientation(servo.grip,new llc.quat(0,0,0,1,llc.f2_t).CreateFromAxisAngle(axisZ,servo.elbow.Value).operatorMultiply(new llc.quat(0,0,0,1,llc.f2_t).CreateFromAxisAngle(axisY,servo.roll)));
             });
             world.Engine.Update(0);
+            nativeModels=world.Engine.Scene.RenderNodes.Transforms.map(transform=>new llc.m4(transform.Model.Value,transform.Model.cast));presentationFrame=frame;
+            }
             if(parts){if(!craneNodes)craneNodes=cranes.map((crane,index)=>world.Engine.Entities.Entities.slice(crane,cranes[index+1]===undefined?world.Engine.Entities.size:cranes[index+1]).map(entity=>entity.RenderNode).filter(node=>world.WebShipNodes.has(node)));const dead=parts.every(part=>part.Health.Value<=0);world.WebShipNodes.forEach(node=>world.Engine.Scene.RenderNodes.Flags[node].NoDraw=dead);craneNodes.forEach((nodes,index)=>nodes.forEach(node=>world.Engine.Scene.RenderNodes.Flags[node].NoDraw=parts[index].Health.Value<=0));}
             if(world.WebShipDomain){
                 const nodes=world.Engine.Scene.RenderNodes;
-                const hull=new llc.m4(null,llc.f3_t),hullScale=world.WebHullScale||1;hull.Scale(new llc.n3(hullScale,hullScale,hullScale,llc.f3_t),true);hull.SetTranslation(nodes.Transforms[world.Engine.GetRenderNode(world.ShipCore)].Model.GetTranslation().f3().operatorMultiply(1-hullScale),false);
+                const hull=new llc.m4(null,llc.f3_t),hullScale=world.WebHullScale||1;hull.Scale(new llc.n3(hullScale,hullScale,hullScale,llc.f3_t),true);hull.SetTranslation(nativeModels[world.Engine.GetRenderNode(world.ShipCore)].GetTranslation().f3().operatorMultiply(1-hullScale),false);
                 nodes.Transforms.forEach(function(transform,index){
-                    let model=new llc.m4(transform.Model.Value,llc.f3_t);
+                    let model=new llc.m4(nativeModels[index].Value,llc.f3_t);
                     if(world.WebShipNodes.has(index))model=model.operatorMultiply(hull).operatorMultiply(world.WebShipDomain);
                     model.SetTranslation(model.GetTranslation().operatorSubtract(world.WebSceneOrigin),false);
                     transform.Model=model;
@@ -156,14 +159,15 @@
         scene.View=domain.operatorMultiply(viewScene.View);scene.Perspective=viewScene.Perspective;scene.Screen=viewScene.Screen;scene.VP=scene.View.operatorMultiply(scene.Perspective);scene.VPS=scene.VP.operatorMultiply(scene.Screen);scene.CameraPosition=inverse.Transform(viewScene.CameraPosition);scene.CameraFront=inverse.TransformDirection(viewScene.CameraFront).Normalized();scene.LightPosition=inverse.Transform(viewScene.LightPosition);scene.LightDirection=scene.LightPosition.Normalized();scene.Time=viewScene.Time;
         renderer.ConstantBufferScene=scene;renderer.WebSunPosition=scene.LightPosition;renderer.WebSunBlocker=null;renderer.RenderCache.LightsWorld.clear();traffic.VisibleNodes.length=0;
         const scale=domain.TransformDirection(new llc.n3(1,0,0,llc.f2_t)).Length(),radius=.01554*scale/traffic.HullUnit*.5*(renderer.WebHullScale||1),projection=viewScene.Perspective.Value,height=renderer.DeviceResources.drawingBufferHeight,models=traffic.WebHullModels||(traffic.WebHullModels=[]);
-        traffic.Traffic.forEach(function(ship){const center=traffic.Engine.GetBodyCenter(ship.Entity).Position.f3(),position=viewScene.View.Transform(domain.Transform(center)),depth=position.z,distance=position.Length(),visible=depth+radius>0&&Math.abs(position.x)*projection[0]<depth+radius*Math.hypot(projection[0],1)&&Math.abs(position.y)*projection[5]<depth+radius*Math.hypot(projection[5],1)&&radius*projection[5]*height*.5>=distance-radius,hull=new llc.m4(null,llc.f3_t),hullScale=renderer.WebHullScale||1;hull.Scale(new llc.n3(hullScale,hullScale,hullScale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply(1-hullScale),false);ship.Nodes.forEach(function(id){models[id]=new llc.m4(nodes.BaseTransforms[id].Model.operatorMultiply(nodes.Transforms[id].Model).Value,llc.f3_t).operatorMultiply(hull);nodes.Flags[id].NoDraw=!visible;if(visible)traffic.VisibleNodes.push(id);});});
+        traffic.Traffic.forEach(function(ship){const center=traffic.Engine.GetBodyCenter(ship.Entity).Position.f3(),position=viewScene.View.Transform(domain.Transform(center)),depth=position.z,distance=position.Length(),visible=depth+radius>(renderer.WebClipNearFar?.Min||0)&&depth-radius<(renderer.WebClipNearFar?.Max??Infinity)&&Math.abs(position.x)*projection[0]<depth+radius*Math.hypot(projection[0],1)&&Math.abs(position.y)*projection[5]<depth+radius*Math.hypot(projection[5],1)&&radius*projection[5]*height*.5>=distance-radius,hull=new llc.m4(null,llc.f3_t),hullScale=renderer.WebHullScale||1;hull.Scale(new llc.n3(hullScale,hullScale,hullScale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply(1-hullScale),false);ship.Nodes.forEach(function(id){if(!renderer.WebReuseHullModels||!models[id])models[id]=new llc.m4(nodes.BaseTransforms[id].Model.operatorMultiply(nodes.Transforms[id].Model).Value,llc.f3_t).operatorMultiply(hull);if(visible)traffic.VisibleNodes.push(id);});});
         const order=renderer.RenderCache.ShipOrder||(renderer.RenderCache.ShipOrder=new llc.SRenderNodeList());
-        if(traffic.Engine.Scene.BuildRenderList(scene.CameraPosition,scene.CameraFront,order,true,{Nodes:traffic.VisibleNodes,View:scene.View,Perspective:scene.Perspective,Bounds:renderer.VertexBuffer.Bounds,Models:models})<0)return -1;
+        if(traffic.Engine.Scene.BuildRenderList(scene.CameraPosition,scene.CameraFront,order,true,{Nodes:traffic.VisibleNodes,View:scene.View,Perspective:scene.Perspective,Bounds:renderer.VertexBuffer.Bounds,Models:models,NearFar:renderer.WebClipNearFar})<0)return -1;
         let result=0;order.Solid.concat(order.Alpha).forEach(function(id){if(llc.d3dDrawEngineNode(renderer,traffic.Engine.Scene,id,renderer.RenderCache.LightsWorld,undefined,0,models[id])<0)result=-1;});
         return result;
     };
     llc.drawSpaceshipPlumes=function(renderer,world,domain=null,viewScene=renderer.ConstantBufferScene){
         const gl=renderer.DeviceResources;
+        if(renderer.WebClipNearFar&&renderer.WebClipNearFar.Min>=renderer.WebClipNearFar.Max){if(renderer.WebPlumes)renderer.WebPlumes.VisibleCount=0;return 0;}
         if(!renderer.WebPlumes){
             const bytes=[];if(llc.fileToMemory(new URL("llc_spaceship.glsl",spaceshipShaderURI).href,bytes)<0)return -1;
             const source=bytes.map(value=>String.fromCharCode(value)).join(""),vertex=gl.createShader(gl.VERTEX_SHADER),fragment=gl.createShader(gl.FRAGMENT_SHADER),program=gl.createProgram();
@@ -175,14 +179,23 @@
         }
         const plumes=renderer.WebPlumes,scene=viewScene,nodes=world.Engine.Scene.RenderNodes;
         if(domain){plumes.grips.length=0;if(world.PlumeNodes)world.PlumeNodes.forEach(id=>{if(!nodes.Flags[id].NoDraw)plumes.grips.push(id);});else world.SpaceshipManager.ShipParts.forEach(function(parts,ship){if(!ship||world.SpaceshipManager.ShipCores[ship].Health<=0)return;parts.forEach(function(part){if(world.SpaceshipManager.Orbiters[part].Health.Value<=0)return;world.Engine.GetChildren(world.ShipPartEntity[part]).forEach(function(entity){const node=world.Engine.GetRenderNode(entity);if(!nodes.Flags[node].NoDraw)plumes.grips.push(node);});});});}
-        const grips=plumes.grips.filter(id=>!nodes.Flags[id].NoDraw);plumes.VisibleCount=grips.length;
+        const grips=plumes.grips.filter(id=>!nodes.Flags[id].NoDraw);
         if(plumes.data.length<grips.length*7){plumes.data=new Float32Array(grips.length*7);gl.bindBuffer(gl.ARRAY_BUFFER,plumes.buffer);gl.bufferData(gl.ARRAY_BUFFER,plumes.data.byteLength,gl.DYNAMIC_DRAW);}
-        if(domain){
-            grips.forEach(function(id,index){const model=(world.WebHullModels?.[id]||nodes.BaseTransforms[id].Model.operatorMultiply(nodes.Transforms[id].Model)).operatorMultiply(domain).operatorMultiply(scene.View),m=model.Value;plumes.data.set([m[12]-1.1*m[4],m[13]-1.1*m[5],m[14]-1.1*m[6],.24*Math.hypot(m[4],m[5],m[6]),1.75*m[4],1.75*m[5],1.75*m[6]],index*7);});
-        }else{
-            const coreUnit=world.Engine.Integrator.BoundingVolumes[world.Engine.GetRigidBody(world.ShipCore)].HalfSizes.x*2,gripHeight=coreUnit*2.5,gripMin=coreUnit*(3-.125)*.5,offset=-gripHeight/2,length=1.6*gripHeight,radius=.7*gripMin*(world.WebShipScale||1)*(world.WebHullScale||1);
-            grips.forEach(function(id,index){const model=nodes.Transforms[id].Model.operatorMultiply(scene.View),m=model.Value;plumes.data.set([m[12]+offset*m[4],m[13]+offset*m[5],m[14]+offset*m[6],radius,length*m[4],length*m[5],length*m[6]],index*7);});
+        let offset=-1.1,length=1.75,radius=0,count=0;
+        if(!domain){
+            const coreUnit=world.Engine.Integrator.BoundingVolumes[world.Engine.GetRigidBody(world.ShipCore)].HalfSizes.x*2,gripHeight=coreUnit*2.5,gripMin=coreUnit*(3-.125)*.5;offset=-gripHeight/2;length=1.6*gripHeight;radius=.7*gripMin*(world.WebShipScale||1)*(world.WebHullScale||1);
         }
-        gl.useProgram(plumes.program);gl.uniformMatrix4fv(plumes.projection,false,scene.Perspective.Value);gl.uniform2f(plumes.viewport,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.bindVertexArray(plumes.layout);gl.bindBuffer(gl.ARRAY_BUFFER,plumes.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,plumes.data.subarray(0,grips.length*7));gl.enable(gl.DEPTH_TEST);gl.depthMask(false);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,8,grips.length);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);return 0;
+        const clip=plumes.Clip||(plumes.Clip=new llc.tri3()),limits=plumes.Limits||(plumes.Limits=new llc.minmax()),range=renderer.WebClipNearFar,view64=new llc.m4(scene.View.Value,llc.f3_t),domain64=domain?new llc.m4(domain.Value,llc.f3_t):null;
+        grips.forEach(function(id){const model=domain?(world.WebHullModels?.[id]||nodes.BaseTransforms[id].Model.operatorMultiply(nodes.Transforms[id].Model)):nodes.Transforms[id].Model;let origin,vertical;
+            if(model.cast===llc.f3_t){origin=model.GetTranslation();vertical=new llc.n3(model.Value[4],model.Value[5],model.Value[6],llc.f3_t);if(domain64){origin=domain64.Transform(origin);vertical=domain64.TransformDirection(vertical);}origin=view64.Transform(origin);vertical=view64.TransformDirection(vertical);}
+            else{const m=(domain?model.operatorMultiply(domain):model).operatorMultiply(scene.View).Value;origin=new llc.n3(m[12],m[13],m[14],llc.f3_t);vertical=new llc.n3(m[4],m[5],m[6],llc.f3_t);}
+            const nozzle=origin.operatorAdd(vertical.operatorMultiply(offset)),axis=vertical.operatorMultiply(length),width=domain?.24*Math.hypot(vertical.x,vertical.y,vertical.z):radius;
+            if(range){clip.A=nozzle;clip.B=clip.C=nozzle.operatorSubtract(axis);limits.Min=range.Min-width;limits.Max=range.Max+width;if(clip.CulledZ(limits))return;
+                if(clip.A.z>range.Min&&clip.B.z>range.Min){const depth=Math.min(clip.A.z,clip.B.z),halo=Math.max(1.1,width*scene.Perspective.Value[5]*gl.drawingBufferHeight*.5/depth);clip.A=scene.Perspective.Transform(clip.A);clip.B=clip.C=scene.Perspective.Transform(clip.B);limits.Min=-1-2*halo/gl.drawingBufferWidth;limits.Max=1+2*halo/gl.drawingBufferWidth;if(clip.CulledX(limits))return;limits.Min=-1-2*halo/gl.drawingBufferHeight;limits.Max=1+2*halo/gl.drawingBufferHeight;if(clip.CulledY(limits))return;}
+            }
+            plumes.data.set([nozzle.x,nozzle.y,nozzle.z,width,axis.x,axis.y,axis.z],count++*7);
+        });
+        plumes.VisibleCount=count;if(!count)return 0;
+        gl.useProgram(plumes.program);gl.uniformMatrix4fv(plumes.projection,false,scene.Perspective.Value);gl.uniform2f(plumes.viewport,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.bindVertexArray(plumes.layout);gl.bindBuffer(gl.ARRAY_BUFFER,plumes.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,plumes.data.subarray(0,count*7));gl.enable(gl.DEPTH_TEST);gl.depthMask(false);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,8,count);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);return 0;
     };
 })(globalThis.llc || (globalThis.llc = {}));

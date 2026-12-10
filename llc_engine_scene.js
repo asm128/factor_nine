@@ -146,6 +146,7 @@
 					// A conservative transformed sphere; nonuniform parent scales stay inside this bound.
 					const radius=bounds.Radius*Math.hypot(m[0],m[1],m[2],m[4],m[5],m[6],m[8],m[9],m[10]);
 					if(position.z+radius<(visibility.NearFar?.Min||0)||position.z-radius>(visibility.NearFar?.Max??Infinity)||Math.abs(position.x)*projection[0]>position.z+radius*Math.hypot(projection[0],1)||Math.abs(position.y)*projection[5]>position.z+radius*Math.hypot(projection[5],1))continue;
+					if(visibility.DetailNodes?.has(iNode)&&position.z-radius>visibility.DetailFar)continue;
 					// The live scene's projected-detail test applies only to hull meshes; lights keep their own bounds.
 					const detailRadius=visibility.DetailRadius?Math.max(radius,visibility.DetailRadius*Math.hypot(visibility.View.Value[0],visibility.View.Value[1],visibility.View.Value[2])):radius;
 					if(visibility.PixelHeight&&(!visibility.DetailNodes||visibility.DetailNodes.has(iNode))&&detailRadius*projection[5]*visibility.PixelHeight*.5<position.z-radius)continue;

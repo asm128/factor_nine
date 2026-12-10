@@ -58,7 +58,7 @@ if (llc.lightFilter(model.GetTranslation(),lights,renderer.RenderCache.LightsNod
 		constants.Screen.ViewportLH(targetMetrics); constants.VP = constants.View.operatorMultiply(constants.Perspective); constants.VPS = constants.VP.operatorMultiply(constants.Screen);
 		if(d3dScene.WebPresentation&&d3dScene.WebPresentation.Background)d3dScene.WebPresentation.Background();
 		const renderList = d3dScene.RenderCache.RenderList || (d3dScene.RenderCache.RenderList = new llc.SRenderNodeList());
-		if (engineScene.BuildRenderList(cameraPosition, cameraFront, renderList,Boolean(d3dScene.WebPresentation),d3dScene.WebPresentation?{View:constants.View,Perspective:constants.Perspective,NearFar:nearFar,Bounds:d3dScene.VertexBuffer.Bounds,PixelHeight:d3dScene.WebPresentation.DetailNodes?targetMetrics.y:0,DetailNodes:d3dScene.WebPresentation.DetailNodes,DetailRadius:d3dScene.WebPresentation.DetailRadius}:null) < 0) return -1;
+		if (engineScene.BuildRenderList(cameraPosition, cameraFront, renderList,Boolean(d3dScene.WebPresentation),d3dScene.WebPresentation?{View:constants.View,Perspective:constants.Perspective,NearFar:nearFar,Bounds:d3dScene.VertexBuffer.Bounds,PixelHeight:d3dScene.WebPresentation.DetailNodes?targetMetrics.y:0,DetailNodes:d3dScene.WebPresentation.DetailNodes,DetailRadius:d3dScene.WebPresentation.DetailRadius,DetailFar:d3dScene.WebPresentation.DetailFar}:null) < 0) return -1;
 		const solid = renderList.Solid, alpha = renderList.Alpha;
 		for (let iSolid = 0; iSolid < solid.length; ++iSolid) {
 			const iNode = solid[iSolid], nodeConstants = new llc.SRenderNodeConstants(); getNodeTransform(engineScene.RenderNodes, iNode, constants, nodeConstants);
