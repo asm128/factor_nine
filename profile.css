@@ -382,7 +382,33 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .article-group ul { gap:6px; padding:4px 6px 10px 23px; font-size:16px; }
 .profile-home [data-window-id="website"] { top:12px; left:12px; width:640px; min-height:160px; height:calc(100% - 24px); }
 .profile-home [data-window-id="cube"] { top:12px; right:12px; width:160px; min-width:128px; min-height:160px; height:220px; }
-.profile-home [data-window-id="camera"] { top:auto; right:12px; bottom:12px; width:440px; height:430px; }
+.profile-home [data-window-id="camera"] { top:auto; right:12px; bottom:12px; width:360px; height:330px; }
+.profile-home [data-window-id="entities"] { top:12px; right:clamp(8px,calc(100% - 488px),184px); width:480px; height:460px; }
+.profile-home .entity-inspector { min-width:0; font:12px/1.45 "Segoe UI",sans-serif; }
+.profile-home .entity-toolbar { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto auto; gap:4px; margin-bottom:6px; padding-bottom:4px; background:rgb(9,20,18); }
+.profile-home .entity-toolbar select,.profile-home .entity-toolbar button { min-width:0; height:26px; padding:2px 5px; font:inherit; }
+.profile-home .entity-toolbar select,.profile-home .entity-toolbar button,.profile-home .entity-value input,.profile-home .entity-value button { color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:2px; }
+.profile-home .entity-toolbar button[aria-pressed="true"] { color:var(--accent); border-color:var(--accent); }
+.profile-home .entity-value { display:flex; align-items:start; gap:4px; min-width:0; }
+.profile-home .entity-value input { min-width:0; width:100%; height:22px; padding:1px 4px; font:11px/1.5 Consolas,monospace; }
+.profile-home .entity-value input[type="checkbox"] { flex:0 0 14px; width:14px; height:14px; margin:3px 0; accent-color:var(--accent); }
+.profile-home .entity-value details { flex:1; min-width:0; }
+.profile-home .entity-value button { flex-shrink:0; }
+.profile-home .entity-value input:not([hidden]) + input[hidden] ~ details:not([hidden]) { flex:0 0 auto; }
+.profile-home .detail-viewport:has(.entity-inspector) { width:480px; height:460px; }
+.profile-home .entity-properties { width:100%; table-layout:fixed; border-collapse:collapse; }
+.profile-home .entity-properties th,.profile-home .entity-properties td { padding:2px 4px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; text-align:left; font-weight:400; }
+.profile-home .entity-properties thead th:first-child { width:31%; }
+.profile-home .entity-properties thead th:nth-child(2) { width:23%; }
+.profile-home .entity-type,.profile-home .entity-properties thead { color:var(--muted); }
+.profile-home .entity-type { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.profile-home .entity-properties summary { display:inline list-item; padding:0; color:var(--accent); cursor:pointer; }
+.profile-home .entity-properties td > span { font:11px/1.5 Consolas,monospace; }
+.profile-home .entity-json-button,.profile-home .entity-more { padding:1px 4px; font:11px/1.4 "Segoe UI",sans-serif; }
+.profile-home .entity-json-button { float:right; margin-left:4px; }
+.profile-home .entity-children > td { padding:3px 0 5px 6px; border-left:1px solid var(--line); }
+.profile-home .entity-json,.profile-home .entity-children pre { max-height:300px; overflow:auto; margin:0; font:11px/1.5 Consolas,monospace; }
+.profile-home .entity-image { display:block; max-width:160px; max-height:100px; object-fit:contain; margin:4px 0; background:#000; }
 .profile-home [data-window-id="game-controls"] { top:12px; right:184px; width:320px; height:380px; min-width:220px; }
 .profile-home [data-window-id="game-controls"] .window-client { display:grid; grid-template-rows:minmax(0,1fr); overflow:hidden; }
 .profile-home .game-viewport { display:grid; grid-template-rows:auto minmax(0,1fr); gap:8px; min-width:0; min-height:0; }
@@ -394,14 +420,18 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .game-viewport-controls #scene-pause { width:36px; height:32px; color:var(--accent); background:var(--panel); border:1px solid var(--line); }
 .profile-home .game-viewport .game-options-menu { top:calc(100% + 8px); bottom:auto; left:0; right:auto; max-height:260px; z-index:5; }
 .profile-home #game-gauges { display:block; width:100%; height:100%; min-width:0; min-height:0; }
-.profile-home .camera-inspector h2 { margin:0 0 10px; font-size:20px; }
+.profile-home .camera-inspector { font:12px/1.5 "Segoe UI",sans-serif; }
+.profile-home .camera-inspector h2 { margin:0 0 6px; font-size:15px; }
 .profile-home .camera-table { width:100%; margin:0 0 12px; border-collapse:collapse; font:inherit; font-variant-numeric:tabular-nums; }
 .profile-home .camera-table caption { padding:0 0 4px; color:var(--muted); font-size:14px; text-align:left; }
 .profile-home .camera-table th,.profile-home .camera-table td { padding:5px 7px; border-bottom:1px solid var(--line); }
 .profile-home .camera-table th { color:var(--muted); font-weight:400; text-align:left; }
 .profile-home .camera-table td,.profile-home .camera-table thead th:not(:first-child) { text-align:right; }
-.profile-home .camera-inspector summary { padding:6px 0; color:var(--accent); cursor:pointer; }
-.profile-home .camera-inspector details .camera-table { font-size:14px; }
+.profile-home .camera-inspector .camera-table { margin-bottom:8px; }
+.profile-home .camera-inspector .camera-table caption { padding-bottom:2px; font-size:11px; }
+.profile-home .camera-inspector .camera-table th,.profile-home .camera-inspector .camera-table td { padding:3px 5px; }
+.profile-home .camera-inspector summary { padding:4px 0; color:var(--accent); cursor:pointer; }
+.profile-home .camera-inspector details .camera-table { font-size:12px; }
 .profile-home .camera-inspector #camera-utc { overflow-wrap:anywhere; }
 .profile-home [data-window-id="browser"] { top:12px; right:12px; width:70%; height:calc(100% - 24px); }
 .profile-home [data-window-id="cube"] .window-client { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden; }
