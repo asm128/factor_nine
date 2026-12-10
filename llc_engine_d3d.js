@@ -53,7 +53,8 @@
 			device.bindTexture(device.TEXTURE_2D, texture);
 			const rgba = new Uint8Array(surface.Data.length);
 			for (let iByte = 0; iByte < surface.Data.length; iByte += 4) { rgba[iByte] = surface.Data[iByte + 2]; rgba[iByte + 1] = surface.Data[iByte + 1]; rgba[iByte + 2] = surface.Data[iByte]; rgba[iByte + 3] = surface.Data[iByte + 3]; }
-			device.texImage2D(device.TEXTURE_2D, 0, device.RGBA, surface.Desc.Dimensions.x, surface.Desc.Dimensions.y, 0, device.RGBA, device.UNSIGNED_BYTE, rgba);
+			const dimensions=surface.Desc.Dimensions,sourceOnly=surface.Source&&rgba.byteLength!==dimensions.x*dimensions.y*4;
+            device.texImage2D(device.TEXTURE_2D, 0, device.RGBA, sourceOnly?1:dimensions.x, sourceOnly?1:dimensions.y, 0, device.RGBA, device.UNSIGNED_BYTE, sourceOnly?(rgba.length>=4?rgba.subarray(0,4):null):rgba);
 			device.texParameteri(device.TEXTURE_2D, device.TEXTURE_MAX_LEVEL, 0);
 			if (device.getError() !== device.NO_ERROR) return -1;
 			shaderResourceViews.push(texture);
