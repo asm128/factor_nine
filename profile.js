@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1815976, count: 110};
+const homepageSourceSnapshot = {bytes: 1833100, count: 110};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -277,6 +277,61 @@ document.addEventListener("DOMContentLoaded", () => {
     return viewport;
   };
   [["website","Factor Nine",information],["cube","Cube",cubeFigure],["browser","Browser",browser],["camera","Camera",cameraReadout],['game-controls','Game',gamePanel]].forEach(([id,title,content])=>addViewport(id,title,content));
+  const entityPanel=element('div','entity-inspector'),entityToolbar=element('div','entity-toolbar'),entityOwner=element('select'),entityIndex=element('select'),entityState=element('button','','JS state'),entityJSON=element('button','','JSON'),entityTable=element('div'),entitySerialized=element('pre','entity-json');
+  entityOwner.id='entity-owner';entityOwner.setAttribute('aria-label','Entity manager');entityIndex.id='entity-index';entityIndex.setAttribute('aria-label','Entity');entityState.type=entityJSON.type='button';entitySerialized.hidden=true;
+  entityToolbar.append(entityOwner,entityIndex,entityState,entityJSON);entityPanel.append(entityToolbar,entityTable,entitySerialized);
+  const entityViewport=addViewport('entities','Entity',entityPanel);entityViewport.classList.add('is-closed');
+  let entityOwners=new Map(),entityRows=new Set(),entityJSONRead=()=>null,entityJSONPath='Entity',entityFrame=0,entityCount=-1,entityIdentity=null;
+  const entityEngine=()=>entityOwners.get(entityOwner.value)?.().Engine;
+  const entityValue=()=>entityEngine()?.Entities.Entities[Number(entityIndex.value)];
+  function entityReference(id,engine){return {Id:id,get Name(){return engine().Entities.Names[id];},get Entity(){return engine().Entities.Entities[id];},get Children(){return engine().Entities.GetChildren(id).map(child=>entityReference(child,engine));}};}
+  function entityFieldReference(container,key,id,context){
+    if(typeof id!=='number'||id===llc.EID_INVALID)return null;
+    let kind=context.referenceKind;
+    if(container instanceof llc.SEntity)kind={RenderNode:'RenderNode',RigidBody:'RigidBody',Parent:'Entity'}[key];
+    else if(container instanceof llc.SRenderNode)kind={Mesh:'Mesh',Skin:'Skin',Shader:'Shader',Slice:'Slice'}[key];
+    else if(key.endsWith('Id'))kind={EntityId:'Entity',RenderNodeId:'RenderNode',RigidBodyId:'RigidBody',MeshId:'Mesh',SkinId:'Skin',ShaderId:'Shader',SliceId:'Slice'}[key]||kind;
+    if(key==='Id'&&container?.Entity instanceof llc.SEntity)kind='Entity';
+    if(container instanceof llc.SLight&&key==='Index')kind=['DirectionalLight','PointLight','SpotLight'][container.Type];
+    if(!kind)return null;
+    const owner=context.engine,mesh=container instanceof llc.SRenderNode?container.Mesh:context.mesh;
+    const readers={Entity:()=>owner().Entities.Entities[id],RenderNode:()=>owner().Scene.RenderNodes.RenderNodes[id],RigidBody:()=>Object.fromEntries(Object.entries(owner().Integrator).map(([name,array])=>[name,array?.[id]])),Mesh:()=>owner().Scene.Graphics.Meshes.Elements[id],Skin:()=>owner().Scene.Graphics.Skins.Elements[id],Shader:()=>owner().Scene.Graphics.Shaders.Elements[id],Buffer:()=>owner().Scene.Graphics.Buffers.Elements[id],Image:()=>owner().Scene.Graphics.Surfaces.Elements[id],Slice:()=>owner().Scene.Graphics.Meshes.Elements[mesh]?.GeometrySlices[id],DirectionalLight:()=>owner().Scene.RenderNodes.LightsDirectional[id],PointLight:()=>owner().Scene.RenderNodes.LightsPoint[id],SpotLight:()=>owner().Scene.RenderNodes.LightsSpot[id]};
+    return readers[kind]?{label:kind+' '+id,read:readers[kind],context:{engine:owner,mesh,owner:context.owner,path:kind+' '+id+(kind==='Slice'?' mesh '+mesh:'')}}:null;
+  }
+  function entityPropertyTable(parent,read,context={engine:entityEngine}){
+    const table=element('table','entity-properties'),head=element('thead'),header=element('tr'),body=element('tbody');['Field','Type','Value'].forEach(name=>header.append(element('th','',name)));head.append(header);table.append(head,body);parent.append(table);
+    let offset=0;const more=element('button','entity-more','More fields');more.type='button';
+    function appendPage(){
+      const source=read();if(source===null||source===undefined)return;
+      const array=Array.isArray(source)||ArrayBuffer.isView(source),keys=array?Array.from({length:Math.min(128,Math.max(0,source.length-offset))},(_,i)=>String(offset+i)):Object.keys(source).slice(offset,offset+128);
+      keys.forEach(key=>{
+        const row=element('tr'),name=element('th','',key),type=element('td','entity-type'),value=element('td'),controls=element('div','entity-value'),scalar=element('span'),number=element('input'),text=element('input'),boolean=element('input'),details=element('details'),summary=element('summary'),json=element('button','entity-json-button','JSON'),separate=element('button','entity-open-reference','↗'),childRow=element('tr','entity-children'),childCell=element('td');row.dataset.field=key;number.type='number';number.step='any';number.readOnly=text.readOnly=true;text.type='text';boolean.type='checkbox';boolean.disabled=true;[number,text,boolean].forEach(control=>control.setAttribute('aria-label',key));json.type=separate.type='button';separate.title='Open referenced object in a viewport';details.append(summary);controls.append(number,text,boolean,scalar,details,json,separate);value.append(controls);row.append(name,type,value);childCell.colSpan=3;childRow.hidden=true;childRow.append(childCell);body.append(row,childRow);
+        const current=()=>read()?.[key];let expanded=false,connected=false;
+        const reference=()=>entityFieldReference(read(),key,current(),context),target=()=>reference()?.read()??current();
+        const update=()=>{if(!row.isConnected){if(connected)entityRows.delete(update);return;}connected=true;if(row.closest('[hidden]')||row.closest('.sgui-window')?.matches('.is-closed,.is-minimized'))return;const item=current(),object=item!==null&&(typeof item==='object'||typeof item==='function'),ref=reference(),numeric=typeof item==='number'&&Number.isFinite(item);type.textContent=item===null?'null':item?.constructor?.name||typeof item;type.title=type.textContent;number.hidden=!numeric;text.hidden=typeof item!=='string'&&!(typeof item==='number'&&!numeric);boolean.hidden=typeof item!=='boolean';scalar.hidden=object||numeric||!text.hidden||!boolean.hidden;details.hidden=!(object||ref);json.hidden=separate.hidden=!(object||ref);childRow.hidden=details.hidden||!details.open;if(numeric&&number.value!==String(item))number.value=String(item);if(!text.hidden&&text.value!==String(item))text.value=String(item);if(!boolean.hidden)boolean.checked=item;if(object)summary.textContent=typeof item.length==='number'?'['+item.length+']':typeof item==='function'?'Source':'Fields';else if(ref)summary.textContent='Open';else if(!scalar.hidden)scalar.textContent=String(item);};
+        details.addEventListener('toggle',()=>{childRow.hidden=!details.open;if(details.open&&!expanded){expanded=true;const item=target();if(typeof item==='function')childCell.append(element('pre','',item.toString()));if(item instanceof llc.SSurface&&item.Source){const preview=element('img','entity-image');preview.loading='lazy';preview.alt='Texture image';preview.src=item.Source;childCell.append(preview);}const namedReferences={Textures:'Image',GeometryBuffers:'Buffer',ConstantBuffers:'Buffer',Children:'Entity',ShipCoreEntity:'Entity',ShipPartEntity:'Entity',ShipEngines:'Entity',ShipWeapons:'Entity'};const nested={...context,path:context.path+'.'+key,field:key,referenceKind:namedReferences[key]||(context.field==='EntityMap'&&Array.isArray(item)?'Entity':context.field==='ModelNodes'&&key==='Values'?'RenderNode':Array.isArray(read())?context.referenceKind:undefined)};entityPropertyTable(childCell,target,reference()?.context||nested);}});
+        separate.addEventListener('click',()=>{const ref=reference(),owner=context.engine,content=element('div','entity-inspector');const getter=ref?.read||current;entityPropertyTable(content,getter,ref?.context||{...context,engine:owner});const viewport=showDetailViewport('entity-reference-'+context.owner+'-'+(ref?.label?(ref.label+'-'+(ref.label.startsWith('Slice ')?context.mesh:'')):context.path+'.'+key),ref?.label||key,content);viewport.style.width='480px';});
+        json.addEventListener('click',()=>{entityJSONRead=target;entityJSONPath=reference()?.label||key;entityTable.hidden=true;entitySerialized.hidden=false;entityViewport.classList.remove('is-closed','is-minimized');activateViewport(entityViewport);entityJSON.setAttribute('aria-pressed','true');entityState.setAttribute('aria-pressed','false');});entityRows.add(update);update();
+      });
+      offset+=keys.length;more.hidden=offset>=(array?source.length:Object.keys(source).length);if(!more.isConnected)parent.append(more);
+    }
+    more.addEventListener('click',appendPage);appendPage();
+  }
+  function entitySelection(owner,id){
+    const engine=owner().Engine,value=engine.Entities.Entities[id];if(!value)return {};
+    const nodes=engine.Scene.RenderNodes,graphics=engine.Scene.Graphics,node=nodes.RenderNodes[value.RenderNode],mesh=graphics.Meshes.Elements[node?.Mesh],skin=graphics.Skins.Elements[node?.Skin];
+    return {EntityId:id,Name:engine.Entities.Names[id],Entity:value,Children:engine.Entities.GetChildren(id).map(child=>entityReference(child,()=>owner().Engine)),RenderNodeId:value.RenderNode,RenderNode:node,RenderFlags:nodes.Flags[value.RenderNode],Transform:nodes.Transforms[value.RenderNode],BaseTransform:nodes.BaseTransforms[value.RenderNode],Lights:nodes.Lights[value.RenderNode],Camera:nodes.Cameras[value.RenderNode],RigidBodyId:value.RigidBody,RigidBody:Object.fromEntries(Object.entries(engine.Integrator).map(([name,array])=>[name,array?.[value.RigidBody]])),SkinId:node?.Skin,SkinName:graphics.Skins.Names[node?.Skin],Skin:skin,MeshId:node?.Mesh,MeshName:graphics.Meshes.Names[node?.Mesh],Mesh:mesh,SliceId:node?.Slice,Slice:mesh?.GeometrySlices[node?.Slice],GeometryBuffers:mesh?.GeometryBuffers.map(index=>({Id:index,Name:graphics.Buffers.Names[index],Value:graphics.Buffers.Elements[index]})),Textures:skin?.Textures.map(index=>({Id:index,Name:graphics.Surfaces.Names[index],Image:graphics.Surfaces.Elements[index]})),ShaderId:node?.Shader,ShaderName:graphics.Shaders.Names[node?.Shader],Shader:graphics.Shaders.Elements[node?.Shader],Owner:owner()};
+  }
+  function selectEntity(){entityTable.replaceChildren();entityIdentity=entityValue();entityJSONRead=entityValue;entityJSONPath='Entity';const owner=entityOwners.get(entityOwner.value),id=Number(entityIndex.value);entityPropertyTable(entityTable,()=>entitySelection(owner,id),{engine:()=>owner().Engine,owner:entityOwner.value,path:'Entity '+id,mesh:entityEngine()?.Scene.RenderNodes.RenderNodes[entityValue()?.RenderNode]?.Mesh});entityViewport.querySelector('.window-title').textContent='Entity '+entityIndex.value+' · '+(entityEngine()?.Entities.Names[Number(entityIndex.value)]||'');}
+  function listEntities(){const manager=entityEngine()?.Entities;if(!manager)return;const selected=entityIndex.value;entityIndex.replaceChildren();manager.Names.forEach((name,index)=>{const option=element('option','',index+' · '+name);option.value=String(index);entityIndex.append(option);});if(manager.Entities[Number(selected)])entityIndex.value=selected;entityCount=manager.size;selectEntity();}
+  entityOwner.addEventListener('change',listEntities);entityIndex.addEventListener('change',selectEntity);
+  entityState.addEventListener('click',()=>{entityTable.hidden=false;entitySerialized.hidden=true;entityState.setAttribute('aria-pressed','true');entityJSON.setAttribute('aria-pressed','false');});
+  entityJSON.addEventListener('click',()=>{entityJSONRead=entityValue;entityJSONPath='Entity';entityTable.hidden=true;entitySerialized.hidden=false;entityJSON.setAttribute('aria-pressed','true');entityState.setAttribute('aria-pressed','false');});entityState.setAttribute('aria-pressed','true');
+  const entityViewsVisible=()=>!!main.querySelector('.sgui-window:not(.is-closed):not(.is-minimized) .entity-inspector');
+  function updateEntityViewer(){entityFrame=0;if(!entityViewsVisible())return;if(entityEngine()){if(entityEngine().Entities.size!==entityCount)listEntities();else if(entityValue()!==entityIdentity)selectEntity();if(!entitySerialized.hidden&&!entityViewport.matches('.is-closed,.is-minimized')){try{const text=JSON.stringify(entityJSONRead(),(_key,value)=>typeof value==='bigint'?value.toString():value,2)??String(entityJSONRead());entitySerialized.dataset.field=entityJSONPath;if(entitySerialized.textContent!==text)entitySerialized.textContent=text;}catch(error){entitySerialized.textContent=error.message;}}[...entityRows].forEach(update=>update());}entityFrame=requestAnimationFrame(updateEntityViewer);}
+  new MutationObserver(()=>{if(entityViewsVisible()&&!entityFrame)entityFrame=requestAnimationFrame(updateEntityViewer);}).observe(main,{attributes:true,subtree:true,attributeFilter:['class']});
+  document.getElementById('webgl-canvas').addEventListener('llc-entity-managers',event=>{entityOwners=event.detail;entityOwner.replaceChildren();entityOwners.forEach((_value,name)=>{const option=element('option','',name);option.value=name;entityOwner.append(option);});listEntities();});
+  document.getElementById('webgl-canvas').addEventListener('llc-entity-select',event=>{if(!entityOwners.has(event.detail.owner))return;entityOwner.value=event.detail.owner;listEntities();entityIndex.value=String(event.detail.id);selectEntity();if(event.detail.open){entityViewport.classList.remove('is-closed','is-minimized');activateViewport(entityViewport);}});
   taskbar.append(document.querySelector(".solar-camera-controls"));document.body.append(taskbar);
 const desktop = document.querySelector(".sgui-workspace");
 const viewportNodes = new Map([...document.querySelectorAll(".sgui-window")].map(node => [node.dataset.windowId, node]));
@@ -718,6 +773,8 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   });
   const updateCelestial=llc.createPlanetaryMotion(world.Engine,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,renderer.PlanetaryFacts);
   const updateCamera=llc.createCameraControls(canvas,world,cameraSelect,renderer.PlanetaryFacts,renderer.PlanetaryReadoutLabels);
+  canvas.dispatchEvent(new CustomEvent('llc-entity-managers',{detail:new Map([['Solar system',()=>world],['Galaxy Hell',()=>game.ShipState],['Civilian traffic',()=>spaceTraffic],...spaceChases.flatMap((chase,index)=>[['Chase '+(index+1),()=>chase.Game.ShipState],['Chase '+(index+1)+' SsiegE',()=>chase.Player]])])}));
+  cameraSelect.addEventListener('change',()=>{const selected=cameraSelect.value,index=selected==='earth'?3:selected.startsWith('body-')?Number(selected.slice(5)):selected==='original'?0:-1;if(index>=0)canvas.dispatchEvent(new CustomEvent('llc-entity-select',{detail:{owner:'Solar system',id:world.SolarSystem.EntityMap.Bodies[index]}}));});
   const cameraCells=new Map(Array.from(document.querySelectorAll(".camera-inspector [id]"),cell=>[cell.id,cell])),cameraNumber=new Intl.NumberFormat(undefined,{maximumSignificantDigits:9}),cameraNumberText=value=>value!==0&&Math.abs(value)<.00001?value.toExponential(4):cameraNumber.format(value);
   const cameraReadoutViewport=document.querySelector('[data-window-id="camera"]');
   renderer.WebPresentation.FieldOfView=llc.math_pi/3;
