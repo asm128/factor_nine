@@ -87,27 +87,28 @@ int main(int argc, char **argv) {
     if(!recordCount) { std::puts("No website documents found; index was not written."); return 6; }
     if(0 > llc::append_strings(output, "],assets:[")) return 4;
     if(0 > tree.Tree.for_each([&](const llc::pobj<llc::SPathNode> &node) { return appendFile(node, true); })) return 4;
-    if(0 > llc::append_strings(output, "],names:[")) return 4;
+    if(0 > llc::append_strings(output, "]};\n")) return 4;
+    if(0 > llc::append_strings(bodies, "Object.assign(globalThis.websiteIndex,{names:[")) return 4;
     llc::u2_t word = 0;
     if(0 > dictionary.for_each([&](const llc::SWordIndices &entry) -> llc::err_t {
         llc::string encoded;
         if_fail_fe(llc::base64Encode(llc::vcst_t{entry.Text}.as<llc::u0_c>(), encoded));
-        if(word++) if_fail_fe(output.push_back(','));
-        return llc::append_strings(output, '"', encoded, '"');
+        if(word++) if_fail_fe(bodies.push_back(','));
+        return llc::append_strings(bodies, '"', encoded, '"');
     })) return 4;
-    if(0 > llc::append_strings(output, "],indices:[")) return 4;
+    if(0 > llc::append_strings(bodies, "],indices:[")) return 4;
     word = 0;
     if(0 > dictionary.for_each([&](const llc::SWordIndices &entry) -> llc::err_t {
-        if(word++) if_fail_fe(output.push_back(','));
-        if_fail_fe(output.push_back('['));
+        if(word++) if_fail_fe(bodies.push_back(','));
+        if_fail_fe(bodies.push_back('['));
         llc::u2_t index = 0;
         if_fail_fe(entry.Indices.for_each([&](llc::u2_c &value) -> llc::err_t {
-            if(index++) if_fail_fe(output.push_back(','));
-            return llc::append_strings(output, llc::str(value));
+            if(index++) if_fail_fe(bodies.push_back(','));
+            return llc::append_strings(bodies, llc::str(value));
         }));
-        return output.push_back(']');
+        return bodies.push_back(']');
     })) return 4;
-    if(0 > llc::append_strings(output, "]};\n")) return 4;
+    if(0 > llc::append_strings(bodies, "]});\n")) return 4;
     if(0 > llc::append_strings(bodies, "globalThis.websiteIndex.bodiesLoaded=true;\n")) return 4;
     llc::string target;
     if(0 > llc::pathNameCompose(root, "website-bodies.js", target)) return 5;
