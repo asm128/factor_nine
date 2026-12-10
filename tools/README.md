@@ -25,3 +25,11 @@ The homepage's `scene-files.js` contains the original GLSL and planetary JSON te
 ```
 
 The generator defaults to its repository folder. Other selected fixture pages retain their standalone embedded resources; the homepage retains its existing external texture URLs.
+
+After changing initial HTML, JavaScript or CSS, refresh the existing local-file source snapshot:
+
+```powershell
+.\tools\Update-Homepage-Source-Size.ps1
+```
+
+This existing updater measures the homepage and its directly referenced scripts/styles, including separate HTML, JavaScript and CSS totals. It checks that writing the snapshot leaves the measured size stable; if the numeric field grows, run it again. Optional `-Output` saves the measured file/hash manifest. Hosted measurements use the browser's actual decoded sizes; the benchmark type comparisons require complete encoded body sizes. The WebGL scene row reports the existing main-frame interval/FPS, including simulation and submission, separately from DOM construction. Target values are not medians; missing source/scene references stay explicit.

@@ -443,6 +443,13 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .camera-inspector .camera-table th,.profile-home .camera-inspector .camera-table td { padding:3px 5px; }
 .profile-home .camera-inspector summary { padding:4px 0; color:var(--accent); cursor:pointer; }
 .profile-home .camera-inspector details .camera-table { font-size:12px; }
+.profile-home [data-window-id="benchmarks"] { top:12px; left:max(8px,min(660px,calc(100% - 440px))); width:420px; height:350px; background:var(--background); }
+.profile-home .benchmark-inspector .camera-table { width:100%; table-layout:fixed; font-size:11px; }
+.profile-home .benchmark-inspector .camera-table th,.profile-home .benchmark-inspector .camera-table td { padding:4px; overflow-wrap:anywhere; vertical-align:top; }
+.profile-home .benchmark-inspector .camera-table th:first-child { width:24%; }
+.profile-home .benchmark-inspector .camera-table td:nth-child(2) { font-family:Consolas,monospace; color:var(--evidence); }
+.profile-home .benchmark-notes { font-size:11px; line-height:1.4; }
+.profile-home .benchmark-notes p { margin:5px 0; }
 .profile-home .camera-inspector #camera-utc { overflow-wrap:anywhere; }
 .profile-home [data-window-id="browser"] { top:12px; right:12px; width:70%; height:calc(100% - 24px); }
 .profile-home [data-window-id="cube"] .window-client { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden; }
