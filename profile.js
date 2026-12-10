@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 31284121, count: 110};
+const homepageSourceSnapshot = {bytes: 31284205, count: 110};
 
 const homepageSourceSize = async () => {
   const normalizeURL = value => {
@@ -561,8 +561,8 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   const nativeCoreUnit=world.Engine.Integrator.BoundingVolumes[world.Engine.GetRigidBody(world.ShipCore)].HalfSizes.x*2;
   const earthNode=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[3]);
   const earthDiameter=world.Engine.Scene.RenderNodes.BaseTransforms[earthNode].NodeSize.x;
-  // Preserve the website's Earth-relative fleet calibration in a render domain.
-  world.WebShipScale=earthDiameter*.01/.01554;
+  // Convert the complete fleet domain to the solar-system scale.
+  world.WebShipScale=earthDiameter*.001/.01554;
   world.WebHullScale=.1;
   world.WebShipDomain=new llc.m4(null,llc.f3_t);world.WebShipDomain.Scale(new llc.n3(world.WebShipScale,world.WebShipScale,world.WebShipScale,llc.f3_t),true);
   world.WebShipNodes=new Set(world.Engine.Entities.Entities.slice(world.ShipCore).map(entity=>entity.RenderNode).filter(node=>node!==llc.EID_INVALID));
@@ -705,8 +705,8 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   const drawPlanetReadouts=llc.createPlanetReadouts(renderer,canvas,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,world.Engine);
   const spaceTraffic=llc.createSpaceTraffic(game.ShipState),trafficPlanets=Array.from(renderer.PlanetaryFacts).filter(([name,body])=>body.type==='planet'),trafficAxis=new llc.n3(0,1,0,llc.f2_t);
   const trafficLocations=Array.from(renderer.PlanetaryFacts).filter(([name,body])=>body.type==='planet'||name==='Io').flatMap(function([name,body]){
-    const moon=body.type==='moon',nearest=(moon?body.distance_from_sun:Math.min(...trafficPlanets.filter(([other])=>other!==name).map(([,other])=>Math.abs(other.distance_from_sun-body.distance_from_sun))))*1000000*world.Engine.KilometersToScene,scale=Math.min(world.WebShipScale*(moon?.25:1),nearest*.4/18),node=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[world.SolarSystem.PlanetarySystem.Body.Keys.indexOf(name)]),radius=world.Engine.Scene.RenderNodes.BaseTransforms[node].NodeSize.x*.5,giant=body.subtype==='gas_giant',groups=2*(giant?4:moon?2:1),clearance=giant||moon?radius*1.05+3.5*scale:0,phase=Math.random()*llc.math_2pi;
-    return Array.from({length:groups},(_value,index)=>({name,node,radius,scale,phase:phase+index*llc.math_2pi/groups,height:index%2===0?clearance:-clearance,side:giant?(index<2?-9:9)*scale:0,range:2*radius*(30-15*index/groups),chase:index===0?0:index===groups-1?1:-1}));
+    const moon=body.type==='moon',nearest=(moon?body.distance_from_sun:Math.min(...trafficPlanets.filter(([other])=>other!==name).map(([,other])=>Math.abs(other.distance_from_sun-body.distance_from_sun))))*1000000*world.Engine.KilometersToScene,scale=Math.min(world.WebShipScale*(moon?.25:1),nearest*.4/18),node=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[world.SolarSystem.PlanetarySystem.Body.Keys.indexOf(name)]),radius=world.Engine.Scene.RenderNodes.BaseTransforms[node].NodeSize.x*.5,giant=body.subtype==='gas_giant',groups=2*(giant?4:moon?2:1),clearance=radius*1.05+(giant||moon?3.5:18)*scale,phase=Math.random()*llc.math_2pi;
+    return Array.from({length:groups},(_value,index)=>({name,node,radius,scale,phase:phase+index*llc.math_2pi/groups,height:giant||moon?(index%2===0?clearance:-clearance):0,side:giant?(index<2?-9:9)*scale:moon?0:clearance,range:2*radius*(30-15*index/groups),chase:index===0?0:index===groups-1?1:-1}));
   });
   const updateCelestial=llc.createPlanetaryMotion(world.Engine,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,renderer.PlanetaryFacts);
   const updateCamera=llc.createCameraControls(canvas,world,cameraSelect,renderer.PlanetaryFacts,renderer.PlanetaryReadoutLabels);
@@ -779,7 +779,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     if(gameRenderer.VertexBuffer.length===game.ShipState.Engine.Scene.Graphics.Meshes.size&&gameRenderer.PixelShader.length){
       trafficLocations.forEach(function(location){
         const center=world.Engine.Scene.RenderNodes.Transforms[location.node].Model.GetTranslation();if(center.operatorSubtract(renderer.ConstantBufferScene.CameraPosition).Length()>location.range)return;
-        const size=location.scale*spaceTraffic.HullUnit,scale=new llc.m4(null,llc.f3_t),rotation=new llc.m4(null,llc.f3_t);scale.Scale(new llc.n3(size,size,size,llc.f3_t),true);rotation.SetOrientation(new llc.quat(0,0,0,1,llc.f3_t).CreateFromAxisAngle(trafficAxis,location.phase));const domain=scale.operatorMultiply(rotation);domain.SetTranslation(center.operatorAdd(new llc.n3(location.side,location.height,0,llc.f3_t)),false);
+        const size=location.scale*spaceTraffic.HullUnit,scale=new llc.m4(null,llc.f3_t),rotation=new llc.m4(null,llc.f3_t);scale.Scale(new llc.n3(size,size,size,llc.f3_t),true);rotation.SetOrientation(new llc.quat(0,0,0,1,llc.f3_t).CreateFromAxisAngle(trafficAxis,location.phase));const domain=scale.operatorMultiply(rotation),offset=new llc.n3(location.side,location.height,0,llc.f3_t);if(!location.height)offset.RotateY(location.phase);domain.SetTranslation(center.operatorAdd(offset),false);
         if(llc.drawSpaceTraffic(gameRenderer,spaceTraffic,domain,renderer.ConstantBufferScene)<0)throw new Error('Civilian ship draw failed');trafficNodes+=spaceTraffic.VisibleNodes.length;
         if(llc.drawSpaceshipPlumes(gameRenderer,spaceTraffic,domain,renderer.ConstantBufferScene)<0)throw new Error('Civilian plume draw failed');trafficPlumes+=gameRenderer.WebPlumes.VisibleCount;++trafficGroups;
         if(location.chase>=0){
