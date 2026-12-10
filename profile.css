@@ -459,7 +459,7 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .sgui-window.is-minimized { height:34px !important; min-height:34px; resize:none; }
 .profile-home .sgui-window.is-minimized .window-client { display:none !important; }
 .profile-home .sgui-window.is-maximized { inset:0 !important; width:auto !important; height:auto !important; max-width:none; max-height:none; border-radius:0; resize:none; }
-.profile-home .sgui-window.is-closed { display:none; }
+.profile-home .sgui-window.is-closed,.profile-home [data-window-id="website"].is-minimized { display:none; }
 .profile-home .desktop-taskbar {
   position:fixed; inset:auto 0 0; z-index:1200; display:grid; align-items:center;
   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
