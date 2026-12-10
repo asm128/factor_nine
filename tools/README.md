@@ -6,9 +6,9 @@ From the website folder:
 .\tools\build\x64\Release\website-index.exe .
 ```
 
-The optional argument is the website folder. With no argument, the current folder is used. The command regenerates `website-index.js`; it does not change the original documents.
+The optional argument is the website folder. With no argument, the current folder is used. The command regenerates `website-index.js` and `website-bodies.js`; it does not change the original documents.
 
-The generated bundle contains the website's Markdown documents, the existing CV and case-study JSON articles, the homepage data, illustration paths, the website documentation and its screenshot collection, and a word-to-document index. Browser navigation and filtering consume this local bundle. The documentation and gallery open their existing standalone HTML in an iframe when selected. Their images and planetary textures load concurrently from the original GitHub repository assets. WebGL image uploads use anonymous CORS, including when the page itself is opened as a local file. The initial HTML contains texture URLs rather than image bytes.
+The initial index contains document metadata, illustration paths and the full word-to-document search index. Article titles come from LLC's existing JSON reader. Original Markdown/JSON bodies remain in `website-bodies.js`, which the browser loads once when an article is opened; search and the collapsed document list do not load it. The existing article renderer and cached text getters consume those bodies. The documentation and gallery open their existing standalone HTML in an iframe without loading article bodies. Their images and planetary textures load concurrently from the original GitHub repository assets. WebGL image uploads use anonymous CORS, including when the page itself is opened as a local file. The initial HTML contains texture URLs rather than image bytes.
 
 The command calls LLC's existing `pathList`, `pathNodePath`, path-content `getWordDict`, Base64 and file I/O facilities. The browser filter retains the Obelisco consumer's union of matching word postings, followed by category filtering. No server is required.
 

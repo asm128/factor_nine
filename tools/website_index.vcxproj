@@ -24,6 +24,8 @@
     <ClCompile Include="$(LLCSourceDir)\llc_debug.cpp" />
     <ClCompile Include="$(LLCSourceDir)\llc_chrono.cpp" />
     <ClCompile Include="$(LLCSourceDir)\llc_expression.cpp" />
+    <ClCompile Include="$(LLCSourceDir)\llc_json.cpp" />
+    <ClCompile Include="$(LLCSourceDir)\llc_reader.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="RequireLLC" BeforeTargets="PrepareForBuild"><Error Condition="!Exists('$(LLCSourceDir)\llc_index.h')" Text="Set LLCSourceDir to the existing LLC source directory." /></Target>
