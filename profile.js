@@ -97,9 +97,10 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1815515, count: 110};
+const homepageSourceSnapshot = {bytes: 1815961, count: 110};
 
 const homepageSourceSize = async () => {
+  if(location.protocol === "file:")return homepageSourceSnapshot;
   const normalizeURL = value => {
     const result = new URL(value, document.baseURI);
     result.hash = "";
@@ -114,9 +115,15 @@ const homepageSourceSize = async () => {
   for(const entry of navigation ? [navigation, ...resources] : resources)
     if(entry.decodedBodySize > 0)
       measuredSizes.set(normalizeURL(entry.name), entry.decodedBodySize);
-  if([...sourceURLs].some(url=>!measuredSizes.has(url)))return homepageSourceSnapshot;
-  const bytes=[...sourceURLs].reduce((total,url)=>total+measuredSizes.get(url),0);
-  return {bytes,count:sourceURLs.size,live:true};
+  const missingURLs = [...sourceURLs].filter(url => !measuredSizes.has(url));
+  const responses = await Promise.all(missingURLs.map(url => fetch(url, {cache: "force-cache"})));
+  if(responses.some(response => !response.ok))
+    return;
+  const bodies = await Promise.all(responses.map(response => response.arrayBuffer()));
+  for(let iBody = 0; iBody < bodies.length; ++iBody)
+    measuredSizes.set(missingURLs[iBody], bodies[iBody].byteLength);
+  const bytes = [...sourceURLs].reduce((total, url) => total + measuredSizes.get(url), 0);
+  return {bytes, count: sourceURLs.size, live: true};
 };
 
 const formatSmallerPercentage = value => {
