@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1840527, count: 110};
+const homepageSourceSnapshot = {bytes: 1835270, count: 110};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -755,7 +755,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   gameRenderer.WebProjectilePresentation=true;
   gameRenderer.WebHullScale=world.WebHullScale;gameRenderer.WebReuseHullModels=true;
   const sceneTarget = new llc.SD3DRenderTarget();
-  const spaceChases=llc.createSpaceChases(game.ShipState,world,new llc.n2(canvas.width,canvas.height,llc.u1_t));
+  const spaceChases=llc.createSpaceChases(game.ShipState,world,new llc.n2(canvas.width,canvas.height,llc.u1_t),game.DecoState.FontManager);
   const graphics = world.Engine.Scene.Graphics;
   const updateSpaceshipPresentation=llc.createSpaceshipPresentation(renderer,world);
   if (llc.d3dCreateBuffersFromEngineMeshes(device, graphics.Meshes, graphics.Buffers, renderer.IndexBuffer, renderer.VertexBuffer) < 0) throw new Error("Mesh upload failed");
@@ -770,7 +770,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   const spaceTraffic=llc.createSpaceTraffic(game.ShipState),trafficPlanets=Array.from(renderer.PlanetaryFacts).filter(([name,body])=>body.type==='planet'),trafficAxis=new llc.n3(0,1,0,llc.f2_t);
   const trafficLocations=Array.from(renderer.PlanetaryFacts).filter(([name,body])=>body.type==='planet'||name==='Io').flatMap(function([name,body]){
     const moon=body.type==='moon',nearest=(moon?body.distance_from_sun:Math.min(...trafficPlanets.filter(([other])=>other!==name).map(([,other])=>Math.abs(other.distance_from_sun-body.distance_from_sun))))*1000000*world.Engine.KilometersToScene,scale=Math.min(world.WebShipScale*(moon?.25:1),nearest*.4/18),node=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[world.SolarSystem.PlanetarySystem.Body.Keys.indexOf(name)]),radius=world.Engine.Scene.RenderNodes.BaseTransforms[node].NodeSize.x*.5,giant=body.subtype==='gas_giant',groups=2*(giant?4:moon?2:1),clearance=radius*1.05+(giant||moon?3.5:18)*scale,phase=Math.random()*llc.math_2pi;
-    return Array.from({length:groups},(_value,index)=>({name,node,radius,scale,phase:phase+index*llc.math_2pi/groups,height:giant||moon?(index%2===0?clearance:-clearance):0,side:giant?(index<2?-9:9)*scale:moon?0:clearance,chase:index===0?0:index===groups-1?1:-1}));
+    return Array.from({length:groups},(_value,index)=>({name,node,radius,scale,phase:phase+index*llc.math_2pi/groups,height:giant||moon?(index===groups/2?-clearance:index%2===0?clearance:-clearance):0,side:giant?(index<2?-9:9)*scale:moon?0:clearance,chase:index===0?0:index===groups/2?1:-1}));
   });
   const updateCelestial=llc.createPlanetaryMotion(world.Engine,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,renderer.PlanetaryFacts);
   const updateCamera=llc.createCameraControls(canvas,world,cameraSelect,renderer.PlanetaryFacts,renderer.PlanetaryReadoutLabels);
@@ -849,7 +849,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
         gameRenderer.WebClipNearFar=new llc.minmax(nearFar.Min,Math.min(nearFar.Max,5000*size),llc.f3_t);if(llc.drawSpaceTraffic(gameRenderer,spaceTraffic,domain,renderer.ConstantBufferScene)<0)throw new Error('Civilian ship draw failed');trafficNodes+=spaceTraffic.VisibleNodes.length;
         if(llc.drawSpaceshipPlumes(gameRenderer,spaceTraffic,domain,renderer.ConstantBufferScene)<0)throw new Error('Civilian plume draw failed');trafficPlumes+=(gameRenderer.WebPlumes?.VisibleCount||0);++trafficGroups;
         if(location.chase>=0){
-          const chase=spaceChases[location.chase],ambient=chase.Game,shipRenderer=chase.Renderer,player=chase.Player,metrics=new llc.n2(width,height,llc.u1_t),scene=renderer.ConstantBufferScene,projection=domain.operatorMultiply(scene.VPS),inverse=domain.GetInverse();
+          const chase=spaceChases[location.chase],ambient=chase.Game,shipRenderer=chase.Renderer,player=chase.Player,metrics=new llc.n2(width,height,llc.u1_t),scene=renderer.ConstantBufferScene;domain.SetTranslation(domain.Transform(chase.Offset),false);const projection=domain.operatorMultiply(scene.VPS),inverse=domain.GetInverse();
           gameRenderer.WebClipView=domain.operatorMultiply(scene.View);gameRenderer.WebClipPerspective=scene.Perspective;gameRenderer.WebCameraFront=inverse.TransformDirection(scene.CameraFront).Normalized();gameRenderer.WebShotCamera=inverse.Transform(scene.CameraPosition);gameRenderer.WebSunPosition=inverse.Transform(scene.LightPosition);gameRenderer.WebSunDirection=gameRenderer.WebSunPosition.Normalized();gameRenderer.WebSunBlocker={Position:inverse.Transform(center),Radius:location.radius/size};gameRenderer.WebShotProjection=domain.operatorMultiply(scene.VP);gameRenderer.WebShowPilotLabels=false;gameRenderer.WebShotCount=0;
           ambient.DrawCache.LightPointsWorld.clear();ambient.DrawCache.LightColorsWorld.clear();ghg.getLightArrays(ambient.ShipState,ambient.DecoState,ambient.DrawCache.LightPointsWorld,ambient.DrawCache.LightColorsWorld,ghg.DEBRIS_COLORS);
           if(ghg.drawShipsGPU(gameRenderer,ambient,ambient.DrawCache,projection,metrics,0)<0)throw new Error('Chase ship draw failed');
