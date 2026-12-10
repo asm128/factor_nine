@@ -146,16 +146,33 @@ const active=()=>select.value!=="game"&&select.value!=="ship";
 		window.addEventListener("keyup",event=>{held.delete(event.code);heldTimeKeys.delete(event.code);fast=event.shiftKey;});
 		window.addEventListener("blur",()=>{held.clear();heldTimeKeys.clear();fast=false;});
 		document.addEventListener("visibilitychange",()=>{if(document.hidden){held.clear();heldTimeKeys.clear();fast=false;}});
+		function zoomCamera(ratio){
+			if(surface){if(ratio<1)return;surface=null;updateMode();}
+			const toTarget=targetCenter.operatorSubtract(position),range=toTarget.Length();if(!range)return;
+			distance=Math.min(200,Math.max(minimum,range*ratio));
+			const radius=landingBodyRadius();if(radius&&distance<range&&range>=approachRadius*radius&&distance<=approachRadius*radius){distance=approachRadius*radius;position=targetCenter.operatorSubtract(toTarget.operatorMultiply(distance/range));enterApproach(radius);return;}
+position.AddScaled(toTarget,1-distance/range);
+		}
 		window.addEventListener("wheel",event=>{
 			if(!active()||!position||!event.shiftKey||event.ctrlKey||event.deltaY===0||!event.cancelable)return;
 			event.preventDefault();
-			if(surface){if(event.deltaY<0)return;surface=null;updateMode();}
-const unit=event.deltaMode===1?3:event.deltaMode===2?1:100;
-			const toTarget=targetCenter.operatorSubtract(position),range=toTarget.Length();if(!range)return;
-			distance=Math.min(200,Math.max(minimum,range*Math.pow(.85,-event.deltaY/unit)));
-			const radius=landingBodyRadius();if(radius&&distance<range&&range>=approachRadius*radius&&distance<=approachRadius*radius){distance=approachRadius*radius;position=targetCenter.operatorSubtract(toTarget.operatorMultiply(distance/range));enterApproach(radius);return;}
-position.AddScaled(toTarget,1-distance/range);
+			const unit=event.deltaMode===1?3:event.deltaMode===2?1:100;
+			zoomCamera(Math.pow(.85,-event.deltaY/unit));
 		},{passive:false});
+		let pinchDistance=0;
+		window.addEventListener("touchstart",event=>{
+			pinchDistance=0;
+			if(!active()||!position||event.touches.length!==2||!Array.from(event.touches).every(touch=>touch.target===canvas||touch.target.matches?.('#site-main.sgui-workspace')))return;
+			event.preventDefault();held.clear();
+			pinchDistance=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);
+		},{passive:false});
+		window.addEventListener("touchmove",event=>{
+			if(!pinchDistance||!active()||event.touches.length!==2){pinchDistance=0;return;}
+			event.preventDefault();
+			const span=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);
+			if(span>0){zoomCamera(pinchDistance/span);pinchDistance=span;}
+		},{passive:false});
+		["touchend","touchcancel","blur"].forEach(type=>window.addEventListener(type,()=>{pinchDistance=0;}));
 		const updateCamera=function(duration,pose){
 			mode.disabled=!active();
 			if(!active()){held.clear();canvas.dataset.cameraMode="Follow";return pose;}
