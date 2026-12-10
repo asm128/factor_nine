@@ -20,7 +20,7 @@
 		const timeControl=document.getElementById("time"),timeRate=document.getElementById("time-value"),heldTimeKeys=new Map();
 		let timeScale=llc.f2_t(Number(timeControl?.value??1));
 		timeControl?.addEventListener("input",()=>{heldTimeKeys.clear();timeScale=llc.f2_t(Number(timeControl.value));});
-		if(timeControl)timeControl.title="Hold + to accelerate solar time; hold - to slow it down. The slider sets 0 to 2.5x.";
+		if(timeControl)timeControl.title="Hold + to accelerate solar time; hold - to slow it down. The slider sets 0 to 86400x (one Earth day per second).";
 		let tracking=true,fast=false,selection=null,position=null,front=null,targetCenter=null,distance=0,minimum=.01,selectedPlanet="earth",resetSelection=null;
 		        const nodes=world.Engine.Scene.RenderNodes,earth=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[3]);
         const earthRadius=nodes.BaseTransforms[earth].NodeSize.x*.5,earthRadiusKm=earthRadius/world.Engine.KilometersToScene;

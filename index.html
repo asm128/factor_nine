@@ -94,7 +94,7 @@
 <div id="status" hidden></div>
 <div class="solar-camera-controls">
 <label for="camera">Camera</label><select id="camera"><option value="original" selected>Solar system</option><option value="earth">Earth</option><option value="game">Galaxy Hell</option><option value="ship">SsiegE ship</option></select>
-<input id="time" type="range" min="0" max="2.5" step="0.0001" value="1" aria-label="Time scale"><output id="time-value" for="time" title="1.00× advances one simulation second per real elapsed second">1.00×</output>
+<input id="time" type="range" min="0" max="86400" step="0.0001" value="1" aria-label="Time scale"><output id="time-value" for="time" title="1.00× advances one simulation second per real elapsed second">1.00×</output>
 <details id="game-menu" class="game-options">
 <summary aria-label="Game menu" title="Game menu">&#9881;</summary>
 <div class="game-options-menu">
@@ -148,7 +148,7 @@
 <script defer src="./llc_quat.js"></script>
 <script defer src="./llc_matrix.js?v=det3-1"></script>
 <script defer src="./llc_matrix3.js?v=identity-reuse-1"></script>
-<script defer src="./llc_camera.js"></script>
+<script defer src="./llc_camera.js?v=solar-day-range-1"></script>
 <script defer src="./llc_color.js"></script>
 <script defer src="./llc_ascii_color.js"></script>
 <script defer src="./rand.js"></script>
@@ -211,6 +211,6 @@
 <script defer src="./llc_gui_inputbox.js"></script>
 <script defer src="./website-index.js?v=deferred-search-1"></script>
 <script defer src="./article.js"></script>
-<script defer src="./profile.js?v=viewport-bounds-1"></script>
+<script defer src="./profile.js?v=solar-day-range-1"></script>
 </body>
 </html>
