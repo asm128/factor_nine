@@ -137,6 +137,7 @@
         });
     };
     llc.drawSpaceTraffic=function(renderer,traffic,domain,viewScene){
+        if(renderer.WebClipNearFar&&renderer.WebClipNearFar.Min>=renderer.WebClipNearFar.Max){traffic.VisibleNodes.length=0;return 0;}
         const inverse=domain.GetInverse(),scene=new llc.SEngineSceneConstants(),nodes=traffic.Engine.Scene.RenderNodes;
         scene.View=domain.operatorMultiply(viewScene.View);scene.Perspective=viewScene.Perspective;scene.Screen=viewScene.Screen;scene.VP=scene.View.operatorMultiply(scene.Perspective);scene.VPS=scene.VP.operatorMultiply(scene.Screen);scene.CameraPosition=inverse.Transform(viewScene.CameraPosition);scene.CameraFront=inverse.TransformDirection(viewScene.CameraFront).Normalized();scene.LightPosition=inverse.Transform(viewScene.LightPosition);scene.LightDirection=scene.LightPosition.Normalized();scene.Time=viewScene.Time;
         renderer.ConstantBufferScene=scene;renderer.WebSunPosition=scene.LightPosition;renderer.WebSunBlocker=null;renderer.RenderCache.LightsWorld.clear();traffic.VisibleNodes.length=0;
