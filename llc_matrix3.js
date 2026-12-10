@@ -126,7 +126,7 @@
 		GetInverse() { return llc.matrixInverse(4, this); }
 		GetDeterminant() { return llc.matrixDeterminant(4, this); }
 		GetTranslation() { return new llc.n3(this.MathElement(3, 0), this.MathElement(3, 1), this.MathElement(3, 2), this.cast); }
-		Identity() { return this.Assign(this.GetIdentity()); }
+		Identity() { return llc.matrixIdentity(4, llc.m4, this.cast, this.math, this.layout, this); }
 		SetTranspose(other) { return this.Assign(other.GetTranspose()); }
 		Transpose(other) { return this.Assign(other.GetTranspose()); }
 		SetInverse(other) { return this.Assign(other.GetInverse()); }
