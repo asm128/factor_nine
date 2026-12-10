@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1105224, count: 111, types: {html: 13954, js: 1049660, css: 41610}};
+const homepageSourceSnapshot = {bytes: 1106033, count: 111, types: {html: 13956, js: 1050467, css: 41610}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -491,9 +491,26 @@ viewportNodes.get("website").classList.add("is-minimized");
 activateViewport(viewportNodes.get("website"));
 
   const planetViewports=new Map();let planetWorld;
-  const openPlanetViewport=body=>{if(!planetWorld)return;let viewport=planetViewports.get(body);if(!viewport){const name=planetWorld.SolarSystem.PlanetarySystem.Body.Keys[body],figure=body===3?cubeFigure:cubeFigure.cloneNode(true);if(body===3)viewport=viewportNodes.get('cube');else{figure.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));figure.querySelectorAll('.planet-controls,.planet-facts').forEach(node=>node.remove());const stats=cubeFigure.querySelector('.cube-stats').cloneNode(true);stats.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));figure.querySelector('.cube-stats')?.remove();figure.append(stats);viewport=addViewport('planet-'+body,name,figure);viewport.style.left=Math.max(8,desktop.clientWidth-270-planetViewports.size*22)+'px';viewport.style.top=(12+planetViewports.size*22)+'px';viewport.style.width='240px';viewport.style.height='320px';}viewport.classList.add('planet-viewport');viewport.dataset.windowTitle=name;viewport.querySelector('.window-title').textContent=name;document.querySelector(`[data-taskbar-window="${viewport.dataset.windowId}"]`).textContent=name;planetViewports.set(body,viewport);initLogo(planetWorld,body,figure.querySelector('canvas'));}viewport.classList.remove('is-closed','is-minimized');activateViewport(viewport);return viewport;};
-  document.getElementById('webgl-canvas').addEventListener('llc-entity-managers',event=>{planetWorld=event.detail.get('Solar system')();openPlanetViewport(3);activateViewport(viewportNodes.get('benchmarks'));});
-  document.getElementById('webgl-canvas').addEventListener('llc-entity-select',event=>{if(event.detail.owner!=='Solar system'||!planetWorld)return;const body=planetWorld.SolarSystem.EntityMap.Bodies.indexOf(event.detail.id);if(body>=0)openPlanetViewport(body);});
+  const openPlanetViewport=(body,selected=false)=>{
+    if(!planetWorld)return;
+    let viewport=selected?viewportNodes.get('cube'):planetViewports.get(body);
+    const name=planetWorld.SolarSystem.PlanetarySystem.Body.Keys[body],created=!viewport?.Renderer;
+    if(created){
+      const figure=selected?cubeFigure:cubeFigure.cloneNode(true);
+      if(!selected){
+        figure.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));figure.querySelectorAll('.planet-controls,.planet-facts').forEach(node=>node.remove());
+        const stats=cubeFigure.querySelector('.cube-stats').cloneNode(true);stats.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));figure.querySelector('.cube-stats')?.remove();figure.append(stats);
+        viewport=addViewport('planet-'+body,name,figure);viewport.style.left=Math.max(8,desktop.clientWidth-270-planetViewports.size*22)+'px';viewport.style.top=(12+planetViewports.size*22)+'px';viewport.style.width='240px';viewport.style.height='320px';planetViewports.set(body,viewport);
+      }
+      viewport.classList.add('planet-viewport');initLogo(planetWorld,body,figure.querySelector('canvas'));
+      if(selected){const separate=element('button','planet-separate','↗');separate.type='button';separate.title='Open this planet in a separate viewport';separate.setAttribute('aria-label',separate.title);separate.addEventListener('click',()=>openPlanetViewport(viewport.Body));figure.querySelector('.planet-controls').append(separate);}
+    }
+    viewport.Body=body;viewport.dataset.windowTitle=selected?'Selected · '+name:name;viewport.querySelector('.window-title').textContent=viewport.dataset.windowTitle;document.querySelector('[data-taskbar-window="'+viewport.dataset.windowId+'"]').textContent=selected?'Selected planet':name;
+    if(created||!selected){viewport.classList.remove('is-closed','is-minimized');activateViewport(viewport);}
+    return viewport;
+  };
+  document.getElementById('webgl-canvas').addEventListener('llc-entity-managers',event=>{planetWorld=event.detail.get('Solar system')();openPlanetViewport(3,true);activateViewport(viewportNodes.get('benchmarks'));});
+  document.getElementById('webgl-canvas').addEventListener('llc-entity-select',event=>{if(event.detail.owner!=='Solar system'||!planetWorld)return;const body=planetWorld.SolarSystem.EntityMap.Bodies.indexOf(event.detail.id);if(body>=0)openPlanetViewport(body,true);});
   const contentDecoder=new TextDecoder(),decodeContent=value=>contentDecoder.decode(Uint8Array.from(atob(value),byte=>byte.charCodeAt(0)));
   const contentIndex=globalThis.websiteIndex,contentRecords=contentIndex.records.map((fields,index)=>{const [path,,title,category,kind]=fields.map((value,index)=>index===1?value:decodeContent(value));let body;const record={path,get text(){return body??=decodeContent(contentIndex.records[index][1]);},title,category,kind};record.title=kind==="home"?profile.name:title;return record;});let names;
   const contentByURL=new Map(contentRecords.map(record=>[new URL(record.path,document.baseURI).href,record])),contentAssets=new Map(contentIndex.assets.map(fields=>{const url=new URL(decodeContent(fields[0]),document.baseURI).href;return [url,url];}));
