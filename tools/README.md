@@ -17,3 +17,11 @@ To build, set `LLCSourceDir` to an existing LLC source directory containing `llc
 The existing `article.js` uses plain browser JavaScript to display the site's Markdown and JSON articles. The standalone gallery retains its existing list of image links and lazy thumbnails; it loads when its viewport opens. No third-party browser library or package manager is required.
 
 GitHub Pages publishes this already-built static site using the root .nojekyll marker, preserving the original document paths without Jekyll processing. See https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site .
+
+The homepage's `scene-files.js` contains the original GLSL and planetary JSON text. It creates the existing `data-llc-file` records and fills their `LLCBytes` cache, which `llc.fileToMemory` already reads. The shader/configuration bytes and relative resource paths are preserved. Regenerate it after changing a shader or `ssiege/llc_solar_system.json`:
+
+```powershell
+.\tools\Update-Local-File-Resources.ps1 -Pages index.html
+```
+
+The generator defaults to its repository folder. Other selected fixture pages retain their standalone embedded resources; the homepage retains its existing external texture URLs.
