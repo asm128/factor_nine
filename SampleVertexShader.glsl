@@ -12,6 +12,9 @@ void main() {
 	vec4 outputPosition = vec4(vertexPosition, 1.0) * MVP;
 	worldPosition = (vec4(vertexPosition, 1.0) * Model).xyz;
 	worldNormal = (vec4(normal, 0.0) * ModelInverseTranspose).xyz;
+#if defined(LLC_GSOLARSYSTEM_VERTEX)
+	worldNormal = normalize(worldNormal);
+#endif
 	worldUV = uv;
 	gl_Position = vec4(outputPosition.xy, 2.0 * outputPosition.z - outputPosition.w, outputPosition.w);
 }

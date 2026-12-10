@@ -1,38 +1,19 @@
 #if defined(LLC_WEB_PRESENTATION)
 precision highp float;
-#define uv worldUV
-#define albedo texDiffuse
-#define secondary texAuxiliary
-#define textured true
-#define color Diffuse
-#define viewNormal worldNormal
-#define sunDirection normalize(LightPosition.xyz - (vec4(0.0,0.0,0.0,1.0) * Model).xyz)
-const float sunlightIntensity = 2.0;
-#define effect 5
-#define secondaryReady true
-      vec3 preserveHighlightColor(vec3 lit) {
-        return lit / max(1.0, max(lit.r, max(lit.g, lit.b)));
-      }
-
-
+// GSolarSystem/clouds.fx: PointLightPS with its configured white diffuse,
+// black ambient/specular Sun and (1, .001, .001) attenuation.
 void main() {
-          vec3 day = textured ? texture(albedo, uv).rgb : color.rgb;
-          if(effect == 6) {
-            fragmentColor = vec4(day, 1.0);
-            return;
-          }
-          float incidence = dot(normalize(viewNormal), sunDirection);
-          vec3 litDay = preserveHighlightColor(day * max(0.025, sunlightIntensity * incidence));
-          vec3 extra = texture(secondary, uv).rgb;
-          if(effect == 5) {
-            float opacity = textured && secondaryReady ? 1.0 - extra.r : 0.0;
-            fragmentColor = vec4(litDay, opacity);
-          }
-          else {
-            float night = 1.0 - smoothstep(-0.1, 0.05, incidence);
-            fragmentColor = vec4(litDay + (secondaryReady ? extra * night : vec3(0.0)), 1.0);
-          }
-
+    vec3 normalW = normalize(worldNormal);
+    vec3 lightVecW = normalize(LightPosition.xyz - worldPosition);
+    vec3 specular = lightCalcSpecular(Specular, vec4(0.0, 0.0, 0.0, 1.0), CameraPositionAndAngle.xyz, EmissionaAndSpecularPower.w, worldPosition, normalW, lightVecW).rgb;
+    vec3 diffuse = lightCalcDiffuse(Diffuse, normalW, lightVecW).rgb;
+    vec3 ambient = lightCalcAmbient(Ambient, vec4(0.0, 0.0, 0.0, 1.0)).rgb;
+    vec4 texColor = texture(texDiffuse, worldUV);
+    vec4 texAlpha = texture(texAuxiliary, worldUV);
+    float attenuation = lightCalcAttenuation(vec3(1.0, .001, .001), LightPosition.xyz, worldPosition);
+    vec3 diffuseatt = diffuse / attenuation;
+    vec3 specularatt = specular / attenuation;
+    fragmentColor = vec4((ambient + diffuseatt) * texColor.rgb + specularatt, 1.0 - texAlpha.r);
 }
 #else
 vec4 shaderMain(PixelShaderInput inPS) {
