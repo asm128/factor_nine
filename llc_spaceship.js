@@ -168,9 +168,9 @@
         if(!domain){
             const coreUnit=world.Engine.Integrator.BoundingVolumes[world.Engine.GetRigidBody(world.ShipCore)].HalfSizes.x*2,gripHeight=coreUnit*2.5,gripMin=coreUnit*(3-.125)*.5;offset=-gripHeight/2;length=1.6*gripHeight;radius=.7*gripMin*(world.WebShipScale||1)*(world.WebHullScale||1);
         }
-        const clip=plumes.Clip||(plumes.Clip=new llc.tri3()),limits=plumes.Limits||(plumes.Limits=new llc.minmax()),range=renderer.WebClipNearFar,view64=new llc.m4(scene.View.Value,llc.f3_t),domain64=domain?new llc.m4(domain.Value,llc.f3_t):null;
+        const clip=plumes.Clip||(plumes.Clip=new llc.tri3()),limits=plumes.Limits||(plumes.Limits=new llc.minmax()),range=renderer.WebClipNearFar,view64=new llc.m4(scene.View.Value,llc.f3_t),domain64=domain?new llc.m4(domain.Value,llc.f3_t):null;const plumeView=domain64?domain64.operatorMultiply(view64):view64;
         grips.forEach(function(id){const model=domain?(world.WebHullModels?.[id]||nodes.BaseTransforms[id].Model.operatorMultiply(nodes.Transforms[id].Model)):nodes.Transforms[id].Model;let origin,vertical;
-            if(model.cast===llc.f3_t){origin=model.GetTranslation();vertical=new llc.n3(model.Value[4],model.Value[5],model.Value[6],llc.f3_t);if(domain64){origin=domain64.Transform(origin);vertical=domain64.TransformDirection(vertical);}origin=view64.Transform(origin);vertical=view64.TransformDirection(vertical);}
+            if(model.cast===llc.f3_t){origin=plumeView.Transform(model.GetTranslation());vertical=plumeView.TransformDirection(new llc.n3(model.Value[4],model.Value[5],model.Value[6],llc.f3_t));}
             else{const m=(domain?model.operatorMultiply(domain):model).operatorMultiply(scene.View).Value;origin=new llc.n3(m[12],m[13],m[14],llc.f3_t);vertical=new llc.n3(m[4],m[5],m[6],llc.f3_t);}
             const nozzle=origin.operatorAdd(vertical.operatorMultiply(offset)),axis=vertical.operatorMultiply(length),width=domain?.24*Math.hypot(vertical.x,vertical.y,vertical.z):radius;
             if(range){clip.A=nozzle;clip.B=clip.C=nozzle.operatorSubtract(axis);limits.Min=range.Min-width;limits.Max=range.Max+width;if(clip.CulledZ(limits))return;
