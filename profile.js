@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1337199, count: 110};
+const homepageSourceSnapshot = {bytes: 1337162, count: 110};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -595,7 +595,7 @@ activateViewport(viewportNodes.get("website"));
     const difference = (1.0 - source.bytes / 2862000.0) * 100.0; // 2025 HTTP Archive desktop median, in bytes.
     const percentage = difference >= 0 ? formatSmallerPercentage(difference) : Math.abs(difference).toFixed(2);
     sizeMetric.textContent = `${(source.bytes / 1024.0).toFixed(2)} KiB`;
-    metricDescriptions.source_size.textContent = `${source.count} ${source.live ? "same-origin" : "published"} source files, uncompressed`;
+    metricDescriptions.source_size.textContent = `${source.count} initial source files, uncompressed`;
     comparisonMetric.textContent = `${percentage}% ${difference >= 0 ? "smaller" : "larger"}`;
   }, {once: true});
 
