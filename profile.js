@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 31216660, count: 109};
+const homepageSourceSnapshot = {bytes: 31281742, count: 110};
 
 const homepageSourceSize = async () => {
   const normalizeURL = value => {
@@ -132,6 +132,22 @@ document.addEventListener("DOMContentLoaded", () => {
   if(!document.getElementById("site-main"))return;
   const renderStarted = performance.now();
   const main = document.getElementById("site-main");
+
+  const cubeFigure = element("figure", "hero-cube");
+  const cubeCanvas = element("canvas");
+  cubeCanvas.id = "hero-cube-canvas";
+  cubeCanvas.width = cubeCanvas.height = 240;
+  const cubeStats = element("figcaption", "cube-stats");
+  const cubeFps = element("span", "", "FPS -");
+  cubeFps.id = "cube-fps";
+  const cubeFrameTime = element("span", "", "Frame - ms");
+  cubeFrameTime.id = "cube-frame-time";
+  const cubeTooltip = element("span", "cube-tooltip");
+  cubeTooltip.id = "cube-tooltip";
+  cubeTooltip.setAttribute("aria-hidden", "true");
+  cubeStats.append(cubeFps, cubeFrameTime);
+  cubeFigure.append(cubeCanvas, cubeStats, cubeTooltip);
+
 
   const site = element("section", "site-diagnostics");
   const metrics = element("div", "metrics");
@@ -252,7 +268,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if(attachViewport){viewportNodes.set(id,viewport);attachViewport(viewport);attachTaskbar(button);}
     return viewport;
   };
-  [["website","Factor Nine",information],["browser","Browser",browser],["camera","Camera",cameraReadout],['game-controls','Game',gamePanel]].forEach(([id,title,content])=>addViewport(id,title,content));
+  [["website","Factor Nine",information],["cube","Cube",cubeFigure],["browser","Browser",browser],["camera","Camera",cameraReadout],['game-controls','Game',gamePanel]].forEach(([id,title,content])=>addViewport(id,title,content));
   taskbar.append(document.querySelector(".solar-camera-controls"));document.body.append(taskbar);
 const desktop = document.querySelector(".sgui-workspace");
 const viewportNodes = new Map([...document.querySelectorAll(".sgui-window")].map(node => [node.dataset.windowId, node]));
@@ -384,24 +400,6 @@ document.querySelectorAll("[data-taskbar-window]").forEach(attachTaskbar);
 
 activateViewport(viewportNodes.get("website"));
 
-  document.getElementById('webgl-canvas').addEventListener('planet-open',event=>{
-    if(document.body.classList.contains('interface-hidden'))document.getElementById('interface-toggle').click();
-    const {index,name,body,fields}=event.detail,id='planet-'+index;
-    let viewport=viewportNodes.get(id);
-    if(!viewport){
-      const content=element('div','planet-content'),surface=element('canvas','planet-surface'),pad=element('div','planet-keypad'),facts=element('details','planet-facts'),table=element('table','camera-table');
-      surface.tabIndex=0;surface.setAttribute('role','img');surface.setAttribute('aria-label',name+' independent camera');pad.setAttribute('aria-label',name+' camera controls');
-      [[7,'↖','KeyQ KeyA','Rise left'],[8,'↑','KeyW','Forward'],[9,'↗','KeyQ KeyD','Rise right'],[4,'←','KeyA','Left'],[5,'⌖','','Reset camera'],[6,'→','KeyD','Right'],[1,'↙','KeyZ KeyA','Descend left'],[2,'↓','KeyS','Back'],[3,'↘','KeyZ KeyD','Descend right']].forEach(([key,glyph,keys,label])=>{
-        const button=element('button','',glyph);button.type='button';button.dataset.cameraPad=key;button.dataset.cameraKeys=keys;button.title=label;button.setAttribute('aria-label',label);pad.append(button);
-      });
-      fields.forEach(([label,key,unit])=>{const value=body[key];if(value==null)return;const row=element('tr');row.append(element('th','',label),element('td','',typeof value==='boolean'?(value?'Yes':'No'):String(value)+(typeof value==='number'?unit:'')));table.append(row);});
-      facts.append(element('summary','','Facts'),table);content.append(surface,pad,facts);
-      viewport=addViewport(id,name,content);viewport.classList.add('planet-viewport');viewport.dataset.planetIndex=index;
-      const count=desktop.querySelectorAll('.planet-viewport').length-1;viewport.style.right=(12+count%4*28)+'px';viewport.style.top=(12+count%4*28)+'px';
-    }
-    viewport.classList.remove('is-closed','is-minimized');activateViewport(viewport);
-  });
-
   const contentDecoder=new TextDecoder(),decodeContent=value=>contentDecoder.decode(Uint8Array.from(atob(value),byte=>byte.charCodeAt(0)));
   const contentIndex=globalThis.websiteIndex,contentRecords=contentIndex.records.map(fields=>{const [path,text,title,category,kind]=fields.map(decodeContent);return {path,text,title:kind==="home"?profile.name:kind==="article"?JSON.parse(text).title:title,category,kind};}),names=contentIndex.names.map(decodeContent),indices=contentIndex.indices;
   const contentByURL=new Map(contentRecords.map(record=>[new URL(record.path,document.baseURI).href,record])),contentAssets=new Map(contentIndex.assets.map(fields=>{const [path,bytes,,,kind]=fields;return [new URL(decodeContent(path),document.baseURI).href,"data:"+decodeContent(kind)+";base64,"+bytes];}));
@@ -529,6 +527,7 @@ activateViewport(viewportNodes.get("website"));
     comparisonMetric.textContent = `${percentage}% ${difference >= 0 ? "smaller" : "larger"}`;
   }, {once: true});
 
+  initLogo();
 });
 
 llc.FileBaseURI=new URL("./ssiege/",document.currentScript.src).href;
@@ -708,31 +707,6 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   });
   const updateCelestial=llc.createPlanetaryMotion(world.Engine,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,renderer.PlanetaryFacts);
   const updateCamera=llc.createCameraControls(canvas,world,cameraSelect,renderer.PlanetaryFacts,renderer.PlanetaryReadoutLabels);
-  const planetViews=new Map();
-  canvas.addEventListener('planet-open',event=>{
-    const index=event.detail.index;if(planetViews.has(index))return;
-    const viewport=document.querySelector('[data-window-id="planet-'+index+'"]'),surface=viewport.querySelector('.planet-surface'),pad=viewport.querySelector('.planet-keypad'),selection=element('select'),option=element('option');
-    option.value='body-'+index;selection.append(option);selection.hidden=true;surface.after(selection);
-    const camera=new llc.SCamera(),radius=world.Engine.Scene.RenderNodes.BaseTransforms[world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[index])].NodeSize.x*.5;
-    camera.Target=new llc.n3(0,0,0,llc.f3_t);camera.Position=world.Camera.Position.operatorSubtract(world.Camera.Target).Normalized().operatorMultiply(4*radius);camera.NearFar=new llc.minmax(radius*.01,radius*100,llc.f2_t);
-    const scene=new llc.SEngineScene(),source=world.Engine.Scene.RenderNodes,ids=[world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[index]),world.SolarSystem.EntityMap.Clouds[index]===llc.EID_INVALID?-1:world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Clouds[index])].filter(id=>id>=0);
-    scene.Graphics=graphics;
-    ids.forEach(id=>{const local=scene.RenderNodes.Create();Object.assign(scene.RenderNodes.RenderNodes[local],source.RenderNodes[id]);scene.RenderNodes.BaseTransforms[local]=new llc.SRenderNodeConstants(source.BaseTransforms[id]);});
-    const control=llc.createCameraControls(surface,world,selection,renderer.PlanetaryFacts,[],viewport);
-    const view={viewport,surface,camera,scene,ids,renderer:null,control};planetViews.set(index,view);viewport.Camera=camera;
-    pad.addEventListener('pointerdown',event=>{const button=event.target.closest('button');if(!button||event.button!==0)return;event.preventDefault();surface.focus();button.setPointerCapture(event.pointerId);if(button.dataset.cameraPad==='5')control.Reset();else button.dataset.cameraKeys.split(' ').forEach(key=>control.Movement.add(key));});
-    ['pointerup','pointercancel','lostpointercapture'].forEach(type=>pad.addEventListener(type,()=>control.Movement.clear()));
-    pad.addEventListener('click',event=>{if(event.detail===0){const button=event.target.closest('button');if(!button)return;if(button.dataset.cameraPad==='5')control.Reset();else{button.dataset.cameraKeys.split(' ').forEach(key=>control.Movement.add(key));setTimeout(()=>control.Movement.clear(),180);}}});
-  });
-  const openPlanet=index=>canvas.dispatchEvent(new CustomEvent('planet-open',{detail:{index,name:world.SolarSystem.PlanetarySystem.Body.Keys[index],body:renderer.PlanetaryFacts.get(world.SolarSystem.PlanetarySystem.Body.Keys[index]),fields:renderer.PlanetaryFactFields}}));
-  window.addEventListener('click',event=>{
-    if(event.target!==canvas&&!event.target.matches?.('#site-main.sgui-workspace'))return;
-    const bounds=canvas.getBoundingClientRect(),x=(event.clientX-bounds.left)*canvas.width/bounds.width,y=(event.clientY-bounds.top)*canvas.height/bounds.height;
-    const hit=(renderer.PlanetaryHitRegions||[]).filter(entry=>!entry.hidden&&(Math.hypot(x-entry.screenX,y-entry.screenY)<=Math.max(6,entry.radius)||(entry.opacity>0&&x>=entry.labelX&&x<=entry.labelX+entry.planet.title.width&&y>=entry.labelY&&y<=entry.labelY+entry.planet.title.height))).sort((a,b)=>a.distance-b.distance)[0];
-    if(hit)openPlanet(world.SolarSystem.PlanetarySystem.Body.Keys.indexOf(hit.planet.name));
-  });
-  cameraSelect.addEventListener('change',()=>{const index=cameraSelect.value==='earth'?3:cameraSelect.value.startsWith('body-')?Number(cameraSelect.value.slice(5)):-1;if(index>=0)openPlanet(index);});
-  openPlanet(3);
   const cameraCells=new Map(Array.from(document.querySelectorAll(".camera-inspector [id]"),cell=>[cell.id,cell])),cameraNumber=new Intl.NumberFormat(undefined,{maximumSignificantDigits:9}),cameraNumberText=value=>value!==0&&Math.abs(value)<.00001?value.toExponential(4):cameraNumber.format(value);
   const cameraReadoutViewport=document.querySelector('[data-window-id="camera"]');
   renderer.WebPresentation.FieldOfView=llc.math_pi/3;
@@ -842,28 +816,6 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     if(ghg.drawDebrisGPU(gameRenderer,game)<0)throw new Error("Debris GPU draw failed");canvas.dataset.sparks=String(game.DecoState.Debris.Particles.Position.length);canvas.dataset.sparksDrawn=String(gameRenderer.WebDebris?gameRenderer.WebDebris.count:0);
     canvas.dataset.shotDepth = gameRenderer.ShotRenderTarget ? "uint32" : "pending"; canvas.dataset.shotLineCapacity = String(game.DrawCache.ShotPixelCoords.LineCapacity || 0);
     device.bindFramebuffer(device.READ_FRAMEBUFFER,sceneTarget.Target); device.bindFramebuffer(device.DRAW_FRAMEBUFFER,null); device.blitFramebuffer(0,0,width,height,0,0,width,height,device.COLOR_BUFFER_BIT,device.NEAREST); device.bindFramebuffer(device.FRAMEBUFFER,null); canvas.dataset.gpuTarget = "RGBA8/D32F";
-    if(!document.body.classList.contains('interface-hidden')){
-      const desktopBounds=document.getElementById('site-main').getBoundingClientRect();
-      Array.from(planetViews.values()).sort((a,b)=>Number(a.viewport.style.zIndex)-Number(b.viewport.style.zIndex)).forEach(view=>{
-        if(view.viewport.classList.contains('is-closed')||view.viewport.classList.contains('is-minimized')){view.control.Movement.clear();return;}
-        const rect=view.surface.getBoundingClientRect(),left=Math.max(0,rect.left,desktopBounds.left),right=Math.min(innerWidth,rect.right,desktopBounds.right),top=Math.max(0,rect.top,desktopBounds.top),bottom=Math.min(innerHeight,rect.bottom,desktopBounds.bottom);
-        if(right<=left||bottom<=top||rect.width<1||rect.height<1)return;
-        const metrics=new llc.n2(Math.max(1,Math.round(rect.width*devicePixelRatio)),Math.max(1,Math.round(rect.height*devicePixelRatio)),llc.u1_t),pose=view.control(actualSeconds,{position:view.camera.Position,target:view.camera.Target,nearFar:view.camera.NearFar,fieldOfView:llc.math_pi/3});
-        if(view.surface.width!==metrics.x||view.surface.height!==metrics.y){view.surface.width=metrics.x;view.surface.height=metrics.y;}
-        if(!view.renderer){
-          const gl=view.surface.getContext('webgl2',{alpha:false,antialias:false}),preview=view.renderer=new llc.Sample3DSceneRenderer();if(!gl||preview.Initialize(gl)<0)throw new Error('Planet renderer initialization failed');
-          preview.WebPresentation={...renderer.WebPresentation,Background:null,DetailNodes:null,DetailRadius:0,Sampler:null};
-          const parts=view.scene.RenderNodes.RenderNodes,meshes=Array.from(new Set(parts.map(node=>node.Mesh))),shaders=Array.from(new Set(parts.map(node=>node.Shader))),surfaces=Array.from(new Set(parts.flatMap(node=>graphics.Skins.Elements[node.Skin].Textures)));
-          if(llc.d3dCreateBuffersFromEngineMeshes(gl,graphics.Meshes,graphics.Buffers,preview.IndexBuffer,preview.VertexBuffer,meshes)<0||llc.d3dCreateTexturesFromEngineSurfaces(gl,graphics.Surfaces,preview.ShaderResourceView,surfaces.filter(index=>!renderer.PlanetaryTextureImages[index]))<0||llc.d3dCreatePixelShadersFromEngineShaders(gl,graphics.Shaders,preview.PixelShader,'#define LLC_WEB_PRESENTATION\n',shaders)<0||llc.restorePlanetaryTextures(preview,graphics,document.getElementById('planet-texture-data'),surfaces,renderer.PlanetaryTextureImages)<0)throw new Error('Planet resource upload failed');
-        }
-        view.camera.Position=pose.position;view.camera.Target=new llc.n3(0,0,0,llc.f3_t);view.camera.Up=pose.up;view.renderer.WebPresentation.CameraUp=pose.up;view.renderer.WebPresentation.FieldOfView=llc.math_pi/3;
-        const nodes=world.Engine.Scene.RenderNodes,center=nodes.Transforms[view.ids[0]].Model.GetTranslation(),sun=nodes.Transforms[world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[0])].Model.GetTranslation().operatorSubtract(center);
-        view.ids.forEach((id,local)=>{const model=new llc.m4(nodes.Transforms[id].Model.Value,llc.f3_t);model.SetTranslation(model.GetTranslation().operatorSubtract(center),false);view.scene.RenderNodes.Transforms[local].Model=model;});
-        const gl=view.renderer.DeviceResources;gl.viewport(0,0,metrics.x,metrics.y);gl.depthMask(true);gl.clearColor(0,0,0,1);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-        if(llc.d3dDrawEngineScene(view.renderer,view.scene,metrics,sun,pose.position,pose.target,pose.nearFar,secondsTotal)<0)throw new Error('Planet viewport draw failed');
-        view.surface.dataset.frame=String(frameCount+1);
-      });
-    }
     canvas.dataset.frame = String(++frameCount); canvas.dataset.camera = cameraSelect.value; canvas.dataset.seconds = String(secondsTotal);
     if(!gaugeViewport.classList.contains('is-closed')&&!gaugeViewport.classList.contains('is-minimized')&&getComputedStyle(gaugeViewport).visibility!=='hidden'){
       if(!gaugeRenderer){gaugeRenderer=new llc.Sample3DSceneRenderer();const gaugeDevice=gaugeCanvas.getContext('webgl2',{alpha:true,antialias:false});if(!gaugeDevice||gaugeRenderer.Initialize(gaugeDevice)<0)throw new Error('Gauge viewport initialization failed');gaugeRenderer.WebGaugesOnly=true;}

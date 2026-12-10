@@ -2,9 +2,9 @@
 	"use strict";
 	const shaderSourceURI = document.currentScript.src;
 
-	llc.d3dCreateBuffersFromEngineMeshes = function d3dCreateBuffersFromEngineMeshes(device, engineMeshes, engineBuffers, indexBuffers, vertexBuffers, meshIndices = null) {
-		if(!meshIndices||!vertexBuffers.Bounds)vertexBuffers.Bounds = [];
-		for (const iMesh of (meshIndices||engineMeshes.Elements.keys())) {
+	llc.d3dCreateBuffersFromEngineMeshes = function d3dCreateBuffersFromEngineMeshes(device, engineMeshes, engineBuffers, indexBuffers, vertexBuffers) {
+		vertexBuffers.Bounds = [];
+		for (let iMesh = 0; iMesh < engineMeshes.size; ++iMesh) {
 			const mesh = engineMeshes.Elements[iMesh];
 			if (!mesh) continue;
 			let engineBufferIndices = null;
@@ -31,7 +31,7 @@
 				device.bindBuffer(device.ARRAY_BUFFER, buffer);
 				device.bufferData(device.ARRAY_BUFFER, new Uint8Array(packed), device.STATIC_DRAW);
 				if (device.getError() !== device.NO_ERROR) return -1;
-				if(meshIndices)vertexBuffers[iMesh]=buffer;else vertexBuffers.push(buffer);
+				vertexBuffers.push(buffer);
 			}
 			{
 				let indices = new Uint8Array(engineBufferIndices.Data);
@@ -40,14 +40,14 @@
 				device.bindBuffer(device.ELEMENT_ARRAY_BUFFER, buffer);
 				device.bufferData(device.ELEMENT_ARRAY_BUFFER, indices, device.STATIC_DRAW);
 				if (device.getError() !== device.NO_ERROR) return -1;
-				if(meshIndices)indexBuffers[iMesh]=buffer;else indexBuffers.push(buffer);
+				indexBuffers.push(buffer);
 			}
 		}
 		return 0;
 	};
 
-	llc.d3dCreateTexturesFromEngineSurfaces = function d3dCreateTexturesFromEngineSurfaces(device, engineSurfaces, shaderResourceViews, surfaceIndices = null) {
-		for (const iSurface of (surfaceIndices||engineSurfaces.Elements.keys())) {
+	llc.d3dCreateTexturesFromEngineSurfaces = function d3dCreateTexturesFromEngineSurfaces(device, engineSurfaces, shaderResourceViews) {
+		for (let iSurface = 0; iSurface < engineSurfaces.size; ++iSurface) {
 			const surface = engineSurfaces.Elements[iSurface];
 			const texture = device.createTexture(); if (!texture) return -1;
 			device.bindTexture(device.TEXTURE_2D, texture);
@@ -56,27 +56,27 @@
 			device.texImage2D(device.TEXTURE_2D, 0, device.RGBA, surface.Desc.Dimensions.x, surface.Desc.Dimensions.y, 0, device.RGBA, device.UNSIGNED_BYTE, rgba);
 			device.texParameteri(device.TEXTURE_2D, device.TEXTURE_MAX_LEVEL, 0);
 			if (device.getError() !== device.NO_ERROR) return -1;
-			if(surfaceIndices)shaderResourceViews[iSurface]=texture;else shaderResourceViews.push(texture);
+			shaderResourceViews.push(texture);
 		}
 		return 0;
 	};
 
-	llc.d3dCreatePixelShadersFromEngineShaders = function d3dCreatePixelShadersFromEngineShaders(device, engineShaders, pixelShaders, shaderDefines = "", shaderIndices = null) {
+	llc.d3dCreatePixelShadersFromEngineShaders = function d3dCreatePixelShadersFromEngineShaders(device, engineShaders, pixelShaders, shaderDefines = "") {
 		const shared = [], pixelShared = [], colors = [];
 		if (llc.fileToMemory(new URL("ShaderShared.glsl", shaderSourceURI).href, shared) < 0 || llc.fileToMemory(new URL("PixelShaderShared.glsl", shaderSourceURI).href, pixelShared) < 0 || llc.fileToMemory(new URL("ShaderColors.glsl", shaderSourceURI).href, colors) < 0) return -1;
 		const sharedText = shared.concat(pixelShared, colors).map(function (value) { return String.fromCharCode(value); }).join("");
-		for (const iShader of (shaderIndices||engineShaders.Elements.keys())) {
+		for (let iShader = 0; iShader < engineShaders.size; ++iShader) {
 			const shaderName = engineShaders.Names[iShader], filePS = [], includeBytes = [];
 			const sourceFunction = engineShaders.Elements[iShader];
 			const sharedShader = engineShaders.Elements.indexOf(sourceFunction);
-			if (sharedShader < iShader && engineShaders.Names[sharedShader] === shaderName && pixelShaders[sharedShader]) { if(shaderIndices)pixelShaders[iShader]=pixelShaders[sharedShader];else pixelShaders.push(pixelShaders[sharedShader]); continue; }
+			if (sharedShader < iShader && engineShaders.Names[sharedShader] === shaderName) { pixelShaders.push(pixelShaders[sharedShader]); continue; }
 			if (sourceFunction && sourceFunction.GLSLIncludes) for (const include of sourceFunction.GLSLIncludes) { const bytes = []; if (llc.fileToMemory(new URL(include,shaderSourceURI).href,bytes) < 0) return -1; includeBytes.push(...bytes); }
 			if (llc.fileToMemory(new URL(shaderName + ".glsl", shaderSourceURI).href, filePS) < 0) return -1;
 			const shader = device.createShader(device.FRAGMENT_SHADER); if (!shader) return -1;
 			device.shaderSource(shader, "#version 300 es\nprecision highp float;\nprecision highp int;\n" + shaderDefines + sharedText + includeBytes.concat(filePS).map(function (value) { return String.fromCharCode(value); }).join(""));
 			device.compileShader(shader);
 			if (!device.getShaderParameter(shader, device.COMPILE_STATUS)) { console.error(shaderName + ": " + device.getShaderInfoLog(shader)); return -1; }
-			if(shaderIndices)pixelShaders[iShader]=shader;else pixelShaders.push(shader);
+			pixelShaders.push(shader);
 		}
 		return 0;
 	};
