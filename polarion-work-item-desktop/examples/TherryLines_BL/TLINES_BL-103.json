@@ -1,0 +1,50 @@
+{
+  "item": {
+    "links": { "self": "https://polarion.example/TherryLines_BL/TLINES_BL-103" },
+    "data": {
+      "type": "workitems",
+      "id": "TherryLines_BL/TLINES_BL-103",
+      "attributes": {
+        "id": "TLINES_BL-103",
+        "type": "wi_lowLevelReq",
+        "title": "Filter invalid airspeed samples",
+        "description": { "type": "text/html", "value": "<p>The registry shall discard samples whose source path is unknown or stale.</p>" },
+        "severity": "normal",
+        "priority": "50.0",
+        "status": "approved",
+        "created": "2026-09-10T15:00:00Z",
+        "updated": "2026-12-11T07:45:00Z",
+        "fld_component": "comp_FS_CORE0",
+        "fld_helpURL": "https://docs.example/TherryLines/requirements/airspeed-filter",
+        "fld_sequence": 29,
+        "fld_srcAnnotation": { "type": "text/plain", "value": "sample_registry.cpp:104" },
+        "fld_unique": "enu_chkPass",
+        "fld_oneShall": "enu_chkPass",
+        "fld_positive": "enu_chkPass",
+        "fld_functionality": "enu_chkPass",
+        "fld_traceability": "enu_chkPass",
+        "fld_fulfills": "enu_chkPass",
+        "fld_in_out": "enu_chkPass",
+        "fld_verifiable": "enu_chkPass",
+        "fld_compatible": "enu_chkPass",
+        "fld_returns": "enu_chkNA",
+        "fld_timing": "enu_chkNA",
+        "fld_partitioning": "enu_chkNA",
+        "fld_algorithms": "enu_chkPass",
+        "fld_complyWithStandard": "enu_chkPass",
+        "fld_consistent": "enu_chkPass",
+        "fld_char_expressed": "enu_chkPass",
+        "fld_consistent_just": "The stale-path rule is shared by every registry reader.",
+        "fld_char_expressed_just": "The stale threshold is expressed in scheduler ticks."
+      },
+      "relationships": {
+        "project": { "data": { "type": "projects", "id": "TherryLines_BL" } },
+        "author": { "data": { "type": "users", "id": "tlines_req_author" } },
+        "assignee": { "data": [{ "type": "users", "id": "tlines_dev" }] },
+        "fld_reqDesigner": { "data": { "type": "users", "id": "tlines_req_designer" } },
+        "fld_verifier": { "data": { "type": "users", "id": "tlines_verifier" } }
+      },
+      "links": { "self": "https://polarion.example/TherryLines_BL/TLINES_BL-103", "portal": "https://polarion.example/#/project/TherryLines_BL/workitem?id=TLINES_BL-103" }
+    }
+  }
+}

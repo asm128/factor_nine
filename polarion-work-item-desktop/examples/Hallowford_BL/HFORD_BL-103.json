@@ -1,0 +1,47 @@
+{
+  "item": {
+    "links": { "self": "https://polarion.example/Hallowford_BL/HFORD_BL-103" },
+    "data": {
+      "type": "workitems",
+      "id": "Hallowford_BL/HFORD_BL-103",
+      "attributes": {
+        "id": "HFORD_BL-103",
+        "type": "wi_lowLevelReq",
+        "title": "Filter invalid airspeed samples",
+        "description": { "type": "text/html", "value": "<p>The component shall reject invalid calibrated samples and publish a diagnostic.</p>" },
+        "severity": "major",
+        "priority": "70.0",
+        "status": "draft",
+        "created": "2026-09-14T10:30:00Z",
+        "updated": "2026-11-30T17:20:00Z",
+        "fld_component": "comp_BOOT_APP0",
+        "fld_helpURL": "https://docs.example/Hallowford/requirements/airspeed-filter",
+        "fld_sequence": 8,
+        "fld_srcAnnotation": { "type": "text/plain", "value": "airspeed_filter.cpp:67" },
+        "fld_unique": "enu_chkPass",
+        "fld_oneShall": "enu_chkPass",
+        "fld_positive": "enu_chkPass",
+        "fld_functionality": "enu_chkPass",
+        "fld_traceability": "enu_chkNA",
+        "fld_fulfills": "enu_chkPass",
+        "fld_in_out": "enu_chkPass",
+        "fld_verifiable": "enu_chkPass",
+        "fld_compatible": "enu_chkPass",
+        "fld_returns": "enu_chkPass",
+        "fld_timing": "enu_chkNA",
+        "fld_partitioning": "enu_chkNA",
+        "fld_algorithms": "enu_chkPass",
+        "fld_complyWithStandard": "enu_chkPass",
+        "fld_deactivatable": "enu_chkPass"
+      },
+      "relationships": {
+        "project": { "data": { "type": "projects", "id": "Hallowford_BL" } },
+        "author": { "data": { "type": "users", "id": "hford_req_author" } },
+        "assignee": { "data": [{ "type": "users", "id": "hford_dev" }] },
+        "fld_reqDesigner": { "data": { "type": "users", "id": "hford_req_designer" } },
+        "fld_verifier": { "data": { "type": "users", "id": "hford_verifier" } }
+      },
+      "links": { "self": "https://polarion.example/Hallowford_BL/HFORD_BL-103", "portal": "https://polarion.example/#/project/Hallowford_BL/workitem?id=HFORD_BL-103" }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+.vs/
+evidence/rgb-archive/
+*.patch
+tools/build/

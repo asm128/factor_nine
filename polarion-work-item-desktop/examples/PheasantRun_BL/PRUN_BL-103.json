@@ -1,0 +1,48 @@
+{
+  "item": {
+    "links": { "self": "https://polarion.example/PheasantRun_BL/PRUN_BL-103" },
+    "data": {
+      "type": "workitems",
+      "id": "PheasantRun_BL/PRUN_BL-103",
+      "attributes": {
+        "id": "PRUN_BL-103",
+        "type": "wi_lowLevelReq",
+        "title": "Filter invalid airspeed samples",
+        "description": { "type": "text/html", "value": "<p>The component shall reject an airspeed sample outside the configured physical range.</p>" },
+        "severity": "normal",
+        "priority": "50.0",
+        "status": "reviewed",
+        "created": "2026-09-12T12:00:00Z",
+        "updated": "2026-12-02T13:00:00Z",
+        "fld_component": "comp_HRFSO",
+        "fld_helpURL": "https://docs.example/PheasantRun/requirements/airspeed-filter",
+        "fld_sequence": 12,
+        "fld_srcAnnotation": { "type": "text/plain", "value": "airspeed_filter.cpp:42" },
+        "fld_unique": "enu_chkPass",
+        "fld_oneShall": "enu_chkPass",
+        "fld_positive": "enu_chkPass",
+        "fld_functionality": "enu_chkPass",
+        "fld_traceability": "enu_chkPass",
+        "fld_fulfills": "enu_chkPass",
+        "fld_in_out": "enu_chkPass",
+        "fld_verifiable": "enu_chkPass",
+        "fld_compatible": "enu_chkPass",
+        "fld_returns": "enu_chkNA",
+        "fld_timing": "enu_chkPass",
+        "fld_partitioning": "enu_chkNA",
+        "fld_algorithms": "enu_chkPass",
+        "fld_complyWithStandard": "enu_chkPass",
+        "fld_timing_just": "Filtering completes within one scheduler tick.",
+        "fld_partitioning_just": "The component executes in a single partition."
+      },
+      "relationships": {
+        "project": { "data": { "type": "projects", "id": "PheasantRun_BL" } },
+        "author": { "data": { "type": "users", "id": "prun_req_author" } },
+        "assignee": { "data": [{ "type": "users", "id": "prun_dev" }] },
+        "fld_reqDesigner": { "data": { "type": "users", "id": "prun_req_designer" } },
+        "fld_verifier": { "data": { "type": "users", "id": "prun_verifier" } }
+      },
+      "links": { "self": "https://polarion.example/PheasantRun_BL/PRUN_BL-103", "portal": "https://polarion.example/#/project/PheasantRun_BL/workitem?id=PRUN_BL-103" }
+    }
+  }
+}

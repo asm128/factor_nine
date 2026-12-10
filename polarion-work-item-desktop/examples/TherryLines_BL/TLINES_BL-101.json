@@ -1,0 +1,43 @@
+{
+  "item": {
+    "links": { "self": "https://polarion.example/TherryLines_BL/TLINES_BL-101" },
+    "data": {
+      "type": "workitems",
+      "id": "TherryLines_BL/TLINES_BL-101",
+      "attributes": {
+        "id": "TLINES_BL-101",
+        "type": "wi_API",
+        "title": "Read airspeed sample",
+        "description": { "type": "text/html", "value": "<p>Returns the latest airspeed sample from a named sensor path.</p>" },
+        "hyperlinks": [{ "role": "ref_src", "uri": "https://git.example/TherryLines/airspeed_reader.cpp" }],
+        "severity": "normal",
+        "priority": "50.0",
+        "status": "approved",
+        "created": "2026-11-22T11:45:00Z",
+        "updated": "2026-12-09T08:20:00Z",
+        "fld_component": "comp_FS_CORE0",
+        "fld_helpURL": "https://docs.example/TherryLines/airspeed",
+        "fld_prototype": "SampleHandle readAirspeed(const char* sensorPath)",
+        "fld_parameters": { "type": "text/html", "value": "<table><tr><th>Name</th><th>Type</th><th>Constraint</th></tr><tr><td>sensorPath</td><td>const char*</td><td>Non-null path</td></tr></table>" },
+        "fld_returnValues": { "type": "text/html", "value": "<table><tr><th>Value</th><th>Meaning</th></tr><tr><td>valid handle</td><td>Sample available</td></tr><tr><td>null handle</td><td>No sample</td></tr></table>" },
+        "fld_globals": { "type": "text/html", "value": "<table><tr><th>Name</th><td>g_sampleRegistry</td></tr></table>" },
+        "fld_staticGlobals": { "type": "text/html", "value": "<table><tr><th>Name</th><td>s_lastSensorPath</td></tr></table>" },
+        "fld_scope": "scope_nonAPI",
+        "fld_sourceFile": "airspeed_reader.cpp",
+        "fld_chkcorrect": "enu_chkPass",
+        "fld_chkprototype": "enu_chkPass",
+        "fld_chkparameters": "enu_chkPass",
+        "fld_chkreturns": "enu_chkPass",
+        "fld_reuse": true
+      },
+      "relationships": {
+        "project": { "data": { "type": "projects", "id": "TherryLines_BL" } },
+        "author": { "data": { "type": "users", "id": "tlines_author" } },
+        "assignee": { "data": [{ "type": "users", "id": "tlines_dev" }] },
+        "fld_category": { "data": { "type": "categories", "id": "TherryLines_BL/software" } },
+        "fld_verifier": { "data": { "type": "users", "id": "tlines_verifier" } }
+      },
+      "links": { "self": "https://polarion.example/TherryLines_BL/TLINES_BL-101", "portal": "https://polarion.example/#/project/TherryLines_BL/workitem?id=TLINES_BL-101" }
+    }
+  }
+}

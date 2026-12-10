@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>RUNNING Galaxy Hell isolated profile host</title>
+<style>html,body{margin:0;background:#000;color:#ddd;font:12px monospace}#webgl-canvas{display:block;width:640px;height:360px}pre{white-space:pre-wrap}</style>
+<canvas id="webgl-canvas" width="640" height="360"></canvas>
+<pre id="result">pending</pre>
+<script src="galaxy_hell_state.js"></script>
+<script src="galaxy_hell_physics.js"></script>
+<script src="llc_binary_direct.js"></script>
+<script src="llc_engine_direct.js"></script>
+<script>globalThis.gpk = {};</script>
+<script src="gpk_font.js"></script>
+<script src="gpk_gui_text.js"></script>
+<script src="galaxy_hell_deco.js"></script>
+<script src="galaxy_hell_geometry_lh.js"></script>
+<script src="galaxy_hell_raster_lh.js"></script>
+<script src="galaxy_hell_setup.js"></script>
+<script src="galaxy_hell_serialize.js"></script>
+<script src="galaxy_hell_update.js"></script>
+<script src="galaxy_hell_draw_direct.js"></script>
+<script src="galaxy_hell_webgl_direct.js"></script>
+<script src="llc_engine_webgl_direct.js"></script>
+<script src="galaxy_hell_gpu_direct.js"></script>
+<script src="galaxy_hell_profile_direct.js"></script>
+<script>
+"use strict";
+const result = document.getElementById("result");
+try {
+  const canvas = document.getElementById("webgl-canvas");
+  const game = galaxyHellProfileDirect.start(canvas);
+  const started = performance.now();
+  let observedFrames = 0;
+  const observe = now => {
+    ++observedFrames;
+    if(observedFrames < 60) {
+      requestAnimationFrame(observe);
+      return;
+    }
+    const gl = canvas.getContext("webgl2");
+    const error = gl.getError();
+    const rendererInfo = gl.getExtension("WEBGL_debug_renderer_info");
+    result.textContent = JSON.stringify({
+      ok: error === gl.NO_ERROR,
+      stage: Number(canvas.dataset.galaxyHellStage),
+      ships: Number(canvas.dataset.galaxyHellShips),
+      frames: observedFrames,
+      elapsedMilliseconds: now - started,
+      averageUpdateMilliseconds: Number(canvas.dataset.galaxyHellUpdateMilliseconds),
+      averageDrawMilliseconds: Number(canvas.dataset.galaxyHellDrawMilliseconds),
+      canvas: [canvas.width, canvas.height],
+      renderer: gl.getParameter(gl.RENDERER),
+      unmaskedRenderer: rendererInfo ? gl.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL) : "unavailable",
+      depthClamp: !!gl.getExtension("EXT_depth_clamp"),
+      error,
+      playerParts: game.ShipState.SpaceshipManager.ShipParts[0].length,
+    });
+    document.title = error === gl.NO_ERROR ? "PASS Galaxy Hell isolated profile host" : "FAIL Galaxy Hell isolated profile host";
+  };
+  requestAnimationFrame(observe);
+}
+catch(error) {
+  result.textContent = JSON.stringify({ok:false,message:error.message,stack:error.stack});
+  document.title = "FAIL Galaxy Hell isolated profile host";
+  throw error;
+}
+</script>
+</html>

@@ -1,0 +1,40 @@
+{
+  "item": {
+    "links": { "self": "https://polarion.example/PheasantRun_BL/PRUN_BL-102" },
+    "data": {
+      "type": "workitems",
+      "id": "PheasantRun_BL/PRUN_BL-102",
+      "attributes": {
+        "id": "PRUN_BL-102",
+        "type": "wi_testCase",
+        "title": "Reject an out-of-range airspeed channel",
+        "description": { "type": "text/html", "value": "<p>Verifies that an invalid channel is rejected without updating the cached sample.</p>" },
+        "severity": "normal",
+        "priority": "50.0",
+        "status": "reviewed",
+        "created": "2026-10-14T10:00:00Z",
+        "updated": "2026-12-10T10:20:00Z",
+        "fld_component": "comp_HRFSO",
+        "fld_helpURL": "https://docs.example/PheasantRun/tests/airspeed-range",
+        "fld_dlTestStepsURL": "https://polarion.example/PheasantRun_BL/PRUN_BL-102/steps",
+        "fld_testCaseLevel": "lltc",
+        "fld_inputDataTypeAndValue": "channel = 4",
+        "fld_inputs": { "type": "text/html", "value": "<table><tr><th>Input</th><th>Value</th></tr><tr><td>channel</td><td>4</td></tr></table>" },
+        "fld_outputs": { "type": "text/html", "value": "<table><tr><th>Output</th><th>Value</th></tr><tr><td>result</td><td>CHANNEL_INVALID</td></tr></table>" },
+        "fld_expectedResults": { "type": "text/plain", "value": "The call returns CHANNEL_INVALID and the cache remains unchanged." },
+        "fld_passFailCriteria": { "type": "text/plain", "value": "Pass when both the result and cache state match." },
+        "fld_initialCondition": { "type": "text/plain", "value": "A valid cached sample exists before the call." },
+        "fld_reuse": "enu_chkPass",
+        "fld_unimplemented": false
+      },
+      "relationships": {
+        "project": { "data": { "type": "projects", "id": "PheasantRun_BL" } },
+        "author": { "data": { "type": "users", "id": "prun_test_author" } },
+        "assignee": { "data": [{ "type": "users", "id": "prun_tester" }] },
+        "fld_category": { "data": { "type": "categories", "id": "PheasantRun_BL/test" } },
+        "fld_tcDesigner": { "data": { "type": "users", "id": "prun_tc_designer" } }
+      },
+      "links": { "self": "https://polarion.example/PheasantRun_BL/PRUN_BL-102", "portal": "https://polarion.example/#/project/PheasantRun_BL/workitem?id=PRUN_BL-102" }
+    }
+  }
+}

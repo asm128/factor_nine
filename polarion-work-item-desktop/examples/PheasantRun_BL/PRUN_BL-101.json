@@ -1,0 +1,45 @@
+{
+  "item": {
+    "links": { "self": "https://polarion.example/PheasantRun_BL/PRUN_BL-101" },
+    "data": {
+      "type": "workitems",
+      "id": "PheasantRun_BL/PRUN_BL-101",
+      "attributes": {
+        "id": "PRUN_BL-101",
+        "type": "wi_API",
+        "title": "Read airspeed sample",
+        "description": { "type": "text/html", "value": "<p>Reads one filtered airspeed sample from the sensor channel.</p>" },
+        "hyperlinks": [
+          { "role": "ref_src", "uri": "https://git.example/PheasantRun/airspeed_reader.cpp" },
+          { "role": "ref_reuse_test_procedure", "uri": "https://polarion.example/PheasantRun_BL/PRUN_BL-201" }
+        ],
+        "severity": "normal",
+        "priority": "50.0",
+        "status": "reviewed",
+        "created": "2026-11-20T12:00:00Z",
+        "updated": "2026-12-09T14:30:00Z",
+        "fld_component": "comp_HRFSO",
+        "fld_helpURL": "https://docs.example/PheasantRun/airspeed",
+        "fld_prototype": "uint16_t readAirspeed(uint8_t channel)",
+        "fld_parameters": { "type": "text/html", "value": "<table><tr><th>Name</th><th>Type</th><th>Range</th></tr><tr><td>channel</td><td>uint8_t</td><td>0..3</td></tr></table>" },
+        "fld_returnValues": { "type": "text/html", "value": "<table><tr><th>Value</th><th>Meaning</th></tr><tr><td>0..65534</td><td>Filtered airspeed</td></tr><tr><td>65535</td><td>Sensor unavailable</td></tr></table>" },
+        "fld_globals": { "type": "text/html", "value": "<table><tr><th>Name</th><td>g_airspeedFilter</td></tr></table>" },
+        "fld_scope": "scope_nonAPI",
+        "fld_sourceFile": "airspeed_reader.cpp",
+        "fld_chkcorrect": "enu_chkPass",
+        "fld_chkprototype": "enu_chkPass",
+        "fld_chkparameters": "enu_chkPass",
+        "fld_chkreturns": "enu_chkPass",
+        "fld_reuse": true
+      },
+      "relationships": {
+        "project": { "data": { "type": "projects", "id": "PheasantRun_BL" } },
+        "author": { "data": { "type": "users", "id": "pablo" } },
+        "assignee": { "data": [{ "type": "users", "id": "prun_dev" }] },
+        "fld_category": { "data": { "type": "categories", "id": "PheasantRun_BL/software" } },
+        "fld_verifier": { "data": { "type": "users", "id": "prun_verifier" } }
+      },
+      "links": { "self": "https://polarion.example/PheasantRun_BL/PRUN_BL-101", "portal": "https://polarion.example/#/project/PheasantRun_BL/workitem?id=PRUN_BL-101" }
+    }
+  }
+}

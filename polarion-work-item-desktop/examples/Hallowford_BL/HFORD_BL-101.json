@@ -1,0 +1,42 @@
+{
+  "item": {
+    "links": { "self": "https://polarion.example/Hallowford_BL/HFORD_BL-101" },
+    "data": {
+      "type": "workitems",
+      "id": "Hallowford_BL/HFORD_BL-101",
+      "attributes": {
+        "id": "HFORD_BL-101",
+        "type": "wi_API",
+        "title": "Read airspeed sample",
+        "description": { "type": "text/html", "value": "<p>Reads one calibrated airspeed sample and reports channel health.</p>" },
+        "hyperlinks": [{ "role": "ref_src", "uri": "https://git.example/Hallowford/airspeed_reader.cpp" }],
+        "severity": "major",
+        "priority": "70.0",
+        "status": "draft",
+        "created": "2026-11-21T09:15:00Z",
+        "updated": "2026-12-08T18:10:00Z",
+        "fld_component": "comp_BOOT_APP0",
+        "fld_helpURL": "https://docs.example/Hallowford/airspeed",
+        "fld_prototype": "AirspeedResult readAirspeed(Channel channel, bool calibrated)",
+        "fld_parameters": { "type": "text/html", "value": "<table><tr><th>Name</th><th>Type</th><th>Range</th></tr><tr><td>channel</td><td>Channel</td><td>primary / backup</td></tr><tr><td>calibrated</td><td>bool</td><td>true / false</td></tr></table>" },
+        "fld_returnValues": { "type": "text/html", "value": "<table><tr><th>Field</th><th>Meaning</th></tr><tr><td>value</td><td>Calibrated airspeed</td></tr><tr><td>healthy</td><td>Channel health</td></tr></table>" },
+        "fld_scope": "scope_appCall",
+        "fld_sourceFile": "airspeed_reader.cpp",
+        "fld_chkcorrect": "enu_chkPass",
+        "fld_chkprototype": "enu_chkPass",
+        "fld_chkparameters": "enu_chkFail",
+        "fld_chkreturns": "enu_chkPass",
+        "fld_reuse": false,
+        "fld_additionalDetails": { "type": "text/plain", "value": "Calibration is selected at runtime." }
+      },
+      "relationships": {
+        "project": { "data": { "type": "projects", "id": "Hallowford_BL" } },
+        "author": { "data": { "type": "users", "id": "hford_author" } },
+        "assignee": { "data": [{ "type": "users", "id": "hford_dev" }] },
+        "fld_category": { "data": { "type": "categories", "id": "Hallowford_BL/software" } },
+        "fld_verifier": { "data": { "type": "users", "id": "hford_verifier" } }
+      },
+      "links": { "self": "https://polarion.example/Hallowford_BL/HFORD_BL-101", "portal": "https://polarion.example/#/project/Hallowford_BL/workitem?id=HFORD_BL-101" }
+    }
+  }
+}
