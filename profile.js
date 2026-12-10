@@ -15,13 +15,7 @@ const profileJSON = `{
     ]
   },
   "site": {
-    "browser_home": "https://www.google.com/webhp?igu=1",
-    "metrics": {
-      "navigation_time": {"value": "Measuring…", "description": "Navigation start → profile DOM ready", "compact_description": "Navigation", "comparison": {"value": "Comparing…", "description": "Indicative vs 2.6 s desktop median DOMContentLoaded (Jul 2025)", "source": "https://httparchive.org/reports/loading-speed"}},
-      "render_time": {"value": "Measuring render…", "description": "Profile JSON → rendered DOM", "compact_description": "Render", "comparison": {"value": "Comparing…", "description": "Share of this visit’s navigation-to-DOM time"}},
-      "source_size": {"value": "Measuring size…", "description": "Homepage source, uncompressed", "compact_description": "Source"},
-      "size_comparison": {"value": "Comparing size…", "description": "Versus 2,862 KB desktop median (2025)", "compact_description": "Median"}
-    }
+    "browser_home": "https://www.google.com/webhp?igu=1"
   },
   "services": {
     "id": "services",
@@ -97,40 +91,9 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 31284205, count: 110};
-
-const homepageSourceSize = async () => {
-  const normalizeURL = value => {
-    const result = new URL(value, document.baseURI);
-    result.hash = "";
-    return result.href;
-  };
-  const sourceURLs = new Set([normalizeURL(location.href)]);
-  for(const resource of document.querySelectorAll('link[rel~="stylesheet"][href], script[src]'))
-    sourceURLs.add(normalizeURL(resource.href || resource.src));
-  const measuredSizes = new Map();
-  const navigation = performance.getEntriesByType("navigation")[0];
-  const resources = performance.getEntriesByType("resource");
-  for(const entry of navigation ? [navigation, ...resources] : resources)
-    if(entry.decodedBodySize > 0)
-      measuredSizes.set(normalizeURL(entry.name), entry.decodedBodySize);
-  if([...sourceURLs].some(url=>!measuredSizes.has(url)))return homepageSourceSnapshot;
-  const bytes=[...sourceURLs].reduce((total,url)=>total+measuredSizes.get(url),0);
-  return {bytes,count:sourceURLs.size,live:true};
-};
-
-const formatSmallerPercentage = value => {
-  let decimals = 2;
-  while(100 <= Number(value.toFixed(decimals)))
-    ++decimals;
-  return value.toFixed(decimals);
-};
-
-const desktopMedianDOMContentLoadedMs = 2600.0; // HTTP Archive, July 2025 desktop p50.
-
 document.addEventListener("DOMContentLoaded", () => {
   if(!document.getElementById("site-main"))return;
-  const renderStarted = performance.now();
+
   const main = document.getElementById("site-main");
 
   const cubeFigure = element("figure", "hero-cube");
@@ -148,37 +111,6 @@ document.addEventListener("DOMContentLoaded", () => {
   cubeStats.append(cubeFps, cubeFrameTime);
   cubeFigure.append(cubeCanvas, cubeStats, cubeTooltip);
 
-
-  const site = element("section", "site-diagnostics");
-  const metrics = element("div", "metrics");
-  const metricValues = {};
-  const metricDescriptions = {};
-  const metricComparisons = {};
-  for(const [id, data] of Object.entries(profile.site.metrics)) {
-    const metric = element("div", "metric");
-    metric.title = data.description;
-    const metricValue = element("strong", "", data.value);
-    const metricDescription = data.source
-      ? link(data.description, data.source, "metric-source")
-      : element("span", "", data.description);
-    metricDescription.dataset.compactDescription = data.compact_description;
-    metricValues[id] = metricValue;
-    metricDescriptions[id] = metricDescription;
-    metric.append(metricValue, metricDescription);
-    if(data.comparison) {
-      const comparison = element("div", "metric-comparison");
-      const comparisonValue = element("strong", "", data.comparison.value);
-      const comparisonDescription = data.comparison.source
-        ? link(data.comparison.description, data.comparison.source, "metric-source")
-        : element("span", "", data.comparison.description);
-      metricComparisons[id] = comparisonValue;
-      comparison.append(comparisonValue, comparisonDescription);
-      metric.append(comparison);
-    }
-    metrics.append(metric);
-  }
-  site.append(metrics);
-  main.prepend(site);
 
   const services = element("section");
   services.id = profile.services.id;
@@ -496,36 +428,6 @@ activateViewport(viewportNodes.get("website"));
   if(location.hash==="#documentation")showInformation(contentByURL.get(new URL("./documentation.html",document.baseURI).href));
   if(location.hash==="#screenshots")showInformation(contentByURL.get(new URL("./documentation/gallery.md",document.baseURI).href));
 
-
-  const renderFinished = performance.now();
-  const renderDuration = renderFinished - renderStarted;
-  metricValues.navigation_time.textContent = `${renderFinished.toFixed(2)} ms`;
-  metricValues.render_time.textContent = `${renderDuration.toFixed(2)} ms`;
-  const navigationDifference = (1.0 - renderFinished / desktopMedianDOMContentLoadedMs) * 100.0;
-  const navigationPercentage = navigationDifference >= 0
-    ? formatSmallerPercentage(navigationDifference)
-    : Math.abs(navigationDifference).toFixed(2);
-  metricComparisons.navigation_time.textContent = `${navigationPercentage}% ${navigationDifference >= 0 ? "below" : "above"} median`;
-  metricComparisons.render_time.textContent = renderFinished > 0
-    ? `${(renderDuration / renderFinished * 100.0).toFixed(2)}% of total`
-    : "Unavailable";
-  window.addEventListener("load", async () => {
-    const sizeMetric = metricValues.source_size;
-    const comparisonMetric = metricValues.size_comparison;
-    let source;
-    try {
-      source = await homepageSourceSize();
-    }
-    catch {
-    }
-    if(!(source?.bytes > 0))
-      source = homepageSourceSnapshot;
-    const difference = (1.0 - source.bytes / 2862000.0) * 100.0; // 2025 HTTP Archive desktop median, in bytes.
-    const percentage = difference >= 0 ? formatSmallerPercentage(difference) : Math.abs(difference).toFixed(2);
-    sizeMetric.textContent = `${(source.bytes / 1024.0).toFixed(2)} KiB`;
-    metricDescriptions.source_size.textContent = `${source.count} ${source.live ? "same-origin" : "published"} source files, uncompressed`;
-    comparisonMetric.textContent = `${percentage}% ${difference >= 0 ? "smaller" : "larger"}`;
-  }, {once: true});
 
   initLogo();
 });
