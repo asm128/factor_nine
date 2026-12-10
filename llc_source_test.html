@@ -495,6 +495,11 @@
 				check("engine-scene-assembled-hull-keeps-thin-parts",list.Solid.join(",")==="0,10",list.Solid);visibility.DetailRadius=0;
 				visibility.DetailNodes=null;visibility.PixelHeight=1000;visibleScene.BuildRenderList(eye,front,list,true,visibility);
 				check("engine-scene-live-visible-hull-detail-retained",list.Solid.join(",")==="0,10",list.Solid);
+				visibility.Nodes=[0,1];visibility.DetailNodes=new Set([0]);visibility.DetailFar=5;visibleScene.BuildRenderList(eye,front,list,true,visibility);
+				check("engine-scene-combat-range-keeps-planet-geometry",list.Solid.join(",")==="1",list.Solid);
+				visibility.DetailFar=8;visibleScene.BuildRenderList(eye,front,list,true,visibility);
+				check("engine-scene-combat-range-keeps-intersecting-hull",list.Solid.join(",")==="1,0",list.Solid);
+				check("engine-scene-combat-range-preserves-native-nodes",JSON.stringify(visibleScene.RenderNodes)===before,before.length);visibility.DetailNodes=null;visibility.DetailFar=undefined;
 				visibility.Nodes=[0];visibility.Models=[];visibility.Models[0]=new llc.m4(visibleScene.RenderNodes.Transforms[0].Model.Value,llc.f3_t);visibility.Models[0].SetTranslation(new llc.n3(100,0,9),false);visibleScene.BuildRenderList(eye,front,list,true,visibility);
 				check("engine-scene-visibility-uses-presented-model",list.Solid.length===0&&visibleScene.RenderNodes.Transforms[0].Model.GetTranslation().x===0,list.Solid);
 				visibleScene.BuildRenderList(eye,front,list);

@@ -4,6 +4,11 @@
 	ghg.drawDebrisGPU = function drawDebrisGPU(renderer,game) {
 		const debris=game.DecoState.Debris,count=debris.Particles.Position.length,device=renderer.DeviceResources;
 		if(!count){if(renderer.WebDebris)renderer.WebDebris.count=0;return 0;}
+		if(renderer.WebClipView&&renderer.WebClipNearFar&&renderer.WebClipNearFar.Min>=renderer.WebClipNearFar.Max){if(renderer.WebDebris)renderer.WebDebris.count=0;return 0;}
+		let data=renderer.WebDebris?.data||renderer.RenderCache.DebrisData||new Float32Array(0),visible=0;if(data.length<count*8)data=new Float32Array(Math.max(count*8,data.length*2));renderer.RenderCache.DebrisData=data;
+		const clip=renderer.RenderCache.DebrisClip||(renderer.RenderCache.DebrisClip=new llc.tri3()),limits=renderer.RenderCache.DebrisLimits||(renderer.RenderCache.DebrisLimits=new llc.minmax()),view=renderer.WebClipView,range=renderer.WebClipNearFar;
+		for(let i=0;i<count;++i){const position=debris.Particles.Position[i];if(view&&range){clip.A=clip.B=clip.C=view.Transform(position);if(clip.CulledZ(range))continue;clip.A=clip.B=clip.C=renderer.WebShotProjection.Transform(position);limits.Min=-1;limits.Max=1;if(clip.CulledX(limits)||clip.CulledY(limits))continue;}const color=ghg.DEBRIS_COLORS[i%ghg.DEBRIS_COLORS.length],offset=visible++*8;data[offset]=position.x;data[offset+1]=position.y;data[offset+2]=position.z;data[offset+3]=debris.Brightness[i];data[offset+4]=((color>>>16)&255)/255;data[offset+5]=((color>>>8)&255)/255;data[offset+6]=(color&255)/255;data[offset+7]=1;}
+		if(!visible){if(renderer.WebDebris)renderer.WebDebris.count=0;return 0;}
 		const previous={program:device.getParameter(device.CURRENT_PROGRAM),layout:device.getParameter(device.VERTEX_ARRAY_BINDING),buffer:device.getParameter(device.ARRAY_BUFFER_BINDING),blend:device.isEnabled(device.BLEND),depth:device.isEnabled(device.DEPTH_TEST),cull:device.isEnabled(device.CULL_FACE),depthMask:device.getParameter(device.DEPTH_WRITEMASK),depthFunc:device.getParameter(device.DEPTH_FUNC),srcRGB:device.getParameter(device.BLEND_SRC_RGB),dstRGB:device.getParameter(device.BLEND_DST_RGB),srcAlpha:device.getParameter(device.BLEND_SRC_ALPHA),dstAlpha:device.getParameter(device.BLEND_DST_ALPHA),equationRGB:device.getParameter(device.BLEND_EQUATION_RGB),equationAlpha:device.getParameter(device.BLEND_EQUATION_ALPHA)};
 		try{
 			if(!renderer.WebDebris){
@@ -16,11 +21,10 @@
 				renderer.WebDebris={program,layout,buffer,data:new Float32Array(0),count:0,projection:device.getUniformLocation(program,"DebrisProjection"),pixels:device.getUniformLocation(program,"DebrisPixels")};
 			}
 			const stream=renderer.WebDebris;device.bindVertexArray(stream.layout);device.bindBuffer(device.ARRAY_BUFFER,stream.buffer);
-			if(stream.data.length<count*8){stream.data=new Float32Array(Math.max(count*8,stream.data.length*2));device.bufferData(device.ARRAY_BUFFER,stream.data.byteLength,device.DYNAMIC_DRAW);}
-			for(let i=0;i<count;++i){const position=debris.Particles.Position[i],color=ghg.DEBRIS_COLORS[i%ghg.DEBRIS_COLORS.length],offset=i*8;stream.data[offset]=position.x;stream.data[offset+1]=position.y;stream.data[offset+2]=position.z;stream.data[offset+3]=debris.Brightness[i];stream.data[offset+4]=((color>>>16)&255)/255;stream.data[offset+5]=((color>>>8)&255)/255;stream.data[offset+6]=(color&255)/255;stream.data[offset+7]=1;}
-			device.bufferSubData(device.ARRAY_BUFFER,0,stream.data.subarray(0,count*8));device.useProgram(stream.program);device.uniformMatrix4fv(stream.projection,false,renderer.WebShotProjection.Value);
+			if(stream.data!==data){stream.data=data;device.bufferData(device.ARRAY_BUFFER,stream.data.byteLength,device.DYNAMIC_DRAW);}
+			device.bufferSubData(device.ARRAY_BUFFER,0,stream.data.subarray(0,visible*8));device.useProgram(stream.program);device.uniformMatrix4fv(stream.projection,false,renderer.WebShotProjection.Value);
 			const projection=renderer.WebShotProjection.Value;device.uniform1f(stream.pixels,Math.hypot(projection[1],projection[5],projection[9])*renderer.ShotSourceTarget.Metrics.y);
-			device.enable(device.DEPTH_TEST);device.depthFunc(device.LEQUAL);device.depthMask(false);device.disable(device.CULL_FACE);device.enable(device.BLEND);device.blendEquation(device.FUNC_ADD);device.blendFunc(device.SRC_ALPHA,device.ONE);device.drawArrays(device.POINTS,0,count);stream.count=count;return 0;
+			device.enable(device.DEPTH_TEST);device.depthFunc(device.LEQUAL);device.depthMask(false);device.disable(device.CULL_FACE);device.enable(device.BLEND);device.blendEquation(device.FUNC_ADD);device.blendFunc(device.SRC_ALPHA,device.ONE);device.drawArrays(device.POINTS,0,visible);stream.count=visible;return 0;
 		}finally{device.useProgram(previous.program);device.bindVertexArray(previous.layout);device.bindBuffer(device.ARRAY_BUFFER,previous.buffer);device.depthMask(previous.depthMask);device.depthFunc(previous.depthFunc);device.blendFuncSeparate(previous.srcRGB,previous.dstRGB,previous.srcAlpha,previous.dstAlpha);device.blendEquationSeparate(previous.equationRGB,previous.equationAlpha);for(const [cap,enabled]of[[device.BLEND,previous.blend],[device.DEPTH_TEST,previous.depth],[device.CULL_FACE,previous.cull]])if(enabled)device.enable(cap);else device.disable(cap);}
 	};
 	ghg.drawShipLabelGPU = function drawShipLabelGPU(renderer,game,iShip,matrixVP,targetMetrics) {
@@ -37,13 +41,16 @@
 		const textBatches=[{pixels,color:[color.r/255,color.g/255,color.b/255,color.a/255],depth:null}];
 		if(iShip===0&&!renderer.WebGaugesOnly){
 			const scores=game.DecoState.ScoreParticles,scoreFont=game.DecoState.FontManager.Fonts[8],cache=renderer.ScorePixels||(renderer.ScorePixels=[]);
+			const clip=renderer.RenderCache.ScoreClip||(renderer.RenderCache.ScoreClip=new llc.tri3());
 			scores.Scores.forEach(function(score,index){
+				if(renderer.WebClipView&&renderer.WebClipNearFar){if(renderer.WebClipNearFar.Min>=renderer.WebClipNearFar.Max)return;clip.A=clip.B=clip.C=renderer.WebClipView.Transform(scores.Particles.Position[index]);if(clip.CulledZ(renderer.WebClipNearFar))return;}
 				const point=matrixVP.Transform(scores.Particles.Position[index]);if(point.z<0||point.z>1||point.x<0||point.x>=targetMetrics.x||point.y<0||point.y>=targetMetrics.y)return;
 				const text=String(score.Score),coords=cache[index]||(cache[index]=new llc.array_pod()),rectangle=new llc.rect2(new llc.n2(Math.trunc(point.x)-Math.trunc(scoreFont.CharSize.x*text.length/2),Math.trunc(point.y)-Math.trunc(scoreFont.CharSize.y/2),llc.s1_t),new llc.n2(scoreFont.CharSize.x*text.length,scoreFont.CharSize.y,llc.s1_t),llc.s1_t);coords.clear();
 				llc.textLineRaster(targetMetrics,scoreFont.CharSize,rectangle,scoreFont.Texture,text,coords);const brightness=llc.clamped(score.Brightness,0,1);textBatches.push({pixels:coords,color:[1-brightness,brightness,0,brightness],depth:point.z});
 			});
 			renderer.ScoreParticleDrawCount=textBatches.length-1;
 		}
+		if(renderer.WebShowGauges===false&&textBatches.every(batch=>batch.pixels.length===0))return 0;
 		if (!renderer.LabelProgram) {
 			const bytes = []; if (llc.fileToMemory(new URL("galaxy_hell_win32.glsl",sourceURI).href,bytes) < 0) return -1;
 			const source = bytes.map(function (value) { return String.fromCharCode(value); }).join(""), vertex = device.createShader(device.VERTEX_SHADER), pixel = device.createShader(device.FRAGMENT_SHADER);
@@ -74,6 +81,7 @@
 	};
 	ghg.drawExplosionGPU = function drawExplosionGPU(renderer,game,explosion) {
 		if (explosion.Slices.length === 0) return 0;
+		if(renderer.WebClipView&&renderer.WebClipNearFar&&renderer.WebClipNearFar.Min>=renderer.WebClipNearFar.Max)return 0;
 		const graphics = game.ShipState.Engine.Scene.Graphics;
 		if (llc.u2_t(explosion.IndexMesh) >= graphics.Meshes.size || llc.u2_t(explosion.IndexImage) >= graphics.Skins.size || explosion.Slices.length !== explosion.Particles.Position.length) return -1;
 		const mesh = graphics.Meshes.Elements[explosion.IndexMesh], skin = graphics.Skins.Elements[explosion.IndexImage]; if (mesh.GeometryBuffers.length === 0) return -1;
@@ -81,6 +89,9 @@
 		for (let iPart = 0; iPart < explosion.Particles.Position.length; ++iPart) {
 			const slice = new llc.range(llc.u2_t(explosion.Slices[iPart].Offset * 3),llc.u2_t(explosion.Slices[iPart].Count * 3),llc.u2_t); if (slice.Offset > indexCount || slice.Count > indexCount - slice.Offset) return -1; if (slice.Count === 0) continue;
 			const constants = new llc.SRenderNodeConstants(); constants.Model.Identity(); if (iPart % 5) constants.Model.RotationY(game.DecoState.AnimationTime * 2); if (iPart % 3) constants.Model.RotationX(game.DecoState.AnimationTime * 2); if (iPart % 2) constants.Model.RotationZ(game.DecoState.AnimationTime * 2); constants.Model.SetTranslation(explosion.Particles.Position[iPart],false);
+			if(renderer.WebClipView&&renderer.WebClipNearFar&&renderer.VertexBuffer.Bounds?.[explosion.IndexMesh]){const bounds=renderer.VertexBuffer.Bounds[explosion.IndexMesh],view=constants.Model.operatorMultiply(renderer.WebClipView),position=view.Transform(bounds.Center),m=view.Value,radius=bounds.Radius*Math.hypot(m[0],m[1],m[2],m[4],m[5],m[6],m[8],m[9],m[10]),clip=renderer.RenderCache.ExplosionClip||(renderer.RenderCache.ExplosionClip=new llc.tri3()),limits=renderer.RenderCache.ExplosionLimits||(renderer.RenderCache.ExplosionLimits=new llc.minmax());clip.A=clip.B=clip.C=position;limits.Min=renderer.WebClipNearFar.Min-radius;limits.Max=renderer.WebClipNearFar.Max+radius;if(clip.CulledZ(limits))continue;
+				if(position.z>renderer.WebClipNearFar.Min+radius&&renderer.WebClipPerspective){const p=renderer.WebClipPerspective.Value;clip.A=clip.B=clip.C=renderer.WebClipPerspective.Transform(position);limits.Min=-1-radius*p[0]/(position.z-radius);limits.Max=-limits.Min;if(clip.CulledX(limits))continue;limits.Min=-1-radius*p[5]/(position.z-radius);limits.Max=-limits.Min;if(clip.CulledY(limits))continue;}
+			}
 			if (llc.lightFilter(constants.Model.GetTranslation(),renderer.RenderCache.LightsWorld,renderer.RenderCache.LightsNode) < 0) return -1;
 			constants.MVP = constants.Model.operatorMultiply(renderer.ConstantBufferScene.View).operatorMultiply(renderer.ConstantBufferScene.Perspective).GetTranspose();
 			if(renderer.WebProjectilePresentation){constants.ModelInverseTranspose=constants.Model.GetInverse();constants.ModelInverse=constants.ModelInverseTranspose.GetTranspose();}
@@ -108,6 +119,7 @@
 		try { for (const explosion of game.DecoState.Explosions) if (ghg.drawExplosionGPU(renderer,game,explosion) < 0) return -1; return 0; } finally { renderer.FragmentClip = false; }
 	};
 	ghg.drawShipsGPU = function drawShipsGPU(renderer,game,cache,matrixVP,metrics,replacedPlayer = -1) {
+		if(renderer.WebProjectilePresentation&&renderer.WebClipNearFar&&renderer.WebClipNearFar.Min>=renderer.WebClipNearFar.Max){renderer.DrawnNodes=renderer.ScoreParticleDrawCount=0;return 0;}
 		const scene = game.ShipState.Engine.Scene, graphics = scene.Graphics, device = renderer.DeviceResources;
 		if (renderer.VertexBuffer.length !== graphics.Meshes.size || renderer.ShaderResourceView.length !== graphics.Surfaces.size || renderer.PixelShader.length !== graphics.Shaders.size) {
 			for (const buffer of renderer.IndexBuffer) device.deleteBuffer(buffer); for (const buffer of renderer.VertexBuffer) device.deleteBuffer(buffer); for (const buffer of renderer.FragmentVertexBuffer) if (buffer) device.deleteBuffer(buffer); for (const texture of renderer.ShaderResourceView) device.deleteTexture(texture); for (const shader of renderer.PixelShader) device.deleteShader(shader); for (const program of renderer.LinkedPrograms) if (program) device.deleteProgram(program);
@@ -124,7 +136,7 @@
 			const ship = game.ShipState.SpaceshipManager.ShipCores[iShip]; if (ship.Health <= 0 && ship.Team) continue; const color = new llc.SColorFloat(iShip < game.PlayState.Constants.Players ? new llc.SColorBGRA(game.Pilots[iShip].Color) : llc.RED), emission = pulse < .5 ? new llc.SColorFloat() : color.operatorMultiplyF3(pulse * .5);
 			if (iShip !== replacedPlayer) {
 				if (ghg.getShipRenderNodes(game,iShip,cache.ShipNodes) < 0) return -1;
-				if(renderer.WebHullScale){const hull=new llc.m4(null,llc.f3_t),center=game.ShipState.GetShipPosition(iShip).f3();hull.Scale(new llc.n3(renderer.WebHullScale,renderer.WebHullScale,renderer.WebHullScale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply(1-renderer.WebHullScale),false);const models=game.ShipState.WebHullModels||(game.ShipState.WebHullModels=[]);cache.ShipNodes.forEach(id=>models[id]=new llc.m4(scene.RenderNodes.BaseTransforms[id].Model.operatorMultiply(scene.RenderNodes.Transforms[id].Model).Value,llc.f3_t).operatorMultiply(hull));}
+				if(renderer.WebHullScale){const hull=new llc.m4(null,llc.f3_t),center=game.ShipState.GetShipPosition(iShip).f3();hull.Scale(new llc.n3(renderer.WebHullScale,renderer.WebHullScale,renderer.WebHullScale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply(1-renderer.WebHullScale),false);const models=game.ShipState.WebHullModels||(game.ShipState.WebHullModels=[]);cache.ShipNodes.forEach(id=>{if(!renderer.WebReuseHullModels||!models[id])models[id]=new llc.m4(scene.RenderNodes.BaseTransforms[id].Model.operatorMultiply(scene.RenderNodes.Transforms[id].Model).Value,llc.f3_t).operatorMultiply(hull);});}
 				let shipNodes=cache.ShipNodes;
 				if(renderer.WebProjectilePresentation&&renderer.WebClipView){const order=renderer.RenderCache.ShipOrder||(renderer.RenderCache.ShipOrder=new llc.SRenderNodeList());if(scene.BuildRenderList(constants.CameraPosition,constants.CameraFront,order,true,{Nodes:shipNodes,View:renderer.WebClipView,Perspective:renderer.WebClipPerspective,NearFar:renderer.WebClipNearFar,Bounds:renderer.VertexBuffer.Bounds,PixelHeight:metrics.y,Models:renderer.WebHullScale?game.ShipState.WebHullModels:null,DetailRadius:renderer.WebHullScale?.01554/.0011875*renderer.WebHullScale*.5:0})<0)return -1;shipNodes=order.Solid.concat(order.Alpha);}
 				for (const node of shipNodes) { const material = new llc.SRenderMaterial(graphics.Skins.Elements[scene.RenderNodes.RenderNodes[node].Skin].Material); material.Emission = new llc.n3(emission.r,emission.g,emission.b,llc.f2_t); if (llc.d3dDrawEngineNode(renderer,scene,node,renderer.RenderCache.LightsWorld,material,renderer.WebProjectilePresentation?0:1,renderer.WebHullScale?game.ShipState.WebHullModels[node]:null) < 0) return -1; ++drawn; }

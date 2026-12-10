@@ -74,6 +74,7 @@ const matrixTransform = new llc.m4(null,llc.f2_t); matrixTransform.Identity(); m
 		else if (weapon.Shot.Type === llc.WEAPON_LOAD.Missile) { colorShot = shipCore.Team ? new llc.SColorFloat(1,.025,.05) : llc.CYAN; line = false; }
 		if (shots.Brightness.length === 0) return 0;
 		if (renderer.WebProjectilePresentation) {
+			if(renderer.WebClipNearFar&&renderer.WebClipNearFar.Min>=renderer.WebClipNearFar.Max){if(renderer.WebShotTrail){renderer.WebShotTrail.Count=0;renderer.WebShotTrail.Culled=shots.Brightness.length;}return 0;}
 			const device=renderer.DeviceResources,guided=weapon.Shot.Type===llc.WEAPON_LOAD.Rocket||weapon.Shot.Type===llc.WEAPON_LOAD.Missile;
 			if(guided){
 				if(!renderer.WebGuidedShots){
