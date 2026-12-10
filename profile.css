@@ -108,7 +108,7 @@ p { margin-top: 0; }
 .site-diagnostics { display: flex; align-items: stretch; height: 24px; overflow: hidden; padding: 0; }
 .site-diagnostics .metrics { flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 100%; }
 .site-diagnostics .metric { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 0 8px; border-left: 1px solid var(--line); text-align: center; }
-.site-diagnostics .metric strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.site-diagnostics .metric strong { flex-shrink:0; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .site-diagnostics .metric > span,
 .site-diagnostics .metric > .metric-source { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .site-diagnostics .metric-comparison { display: none; }
