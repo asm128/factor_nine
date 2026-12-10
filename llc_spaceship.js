@@ -172,7 +172,7 @@
         grips.forEach(function(id){const model=domain?(world.WebHullModels?.[id]||nodes.BaseTransforms[id].Model.operatorMultiply(nodes.Transforms[id].Model)):nodes.Transforms[id].Model;let origin,vertical;
             if(model.cast===llc.f3_t){origin=plumeView.Transform(model.GetTranslation());vertical=plumeView.TransformDirection(new llc.n3(model.Value[4],model.Value[5],model.Value[6],llc.f3_t));}
             else{const m=(domain?model.operatorMultiply(domain):model).operatorMultiply(scene.View).Value;origin=new llc.n3(m[12],m[13],m[14],llc.f3_t);vertical=new llc.n3(m[4],m[5],m[6],llc.f3_t);}
-            const nozzle=origin.operatorAdd(vertical.operatorMultiply(offset)),axis=vertical.operatorMultiply(length),width=domain?.24*Math.hypot(vertical.x,vertical.y,vertical.z):radius;
+            const nozzle=origin,width=domain?.24*Math.hypot(vertical.x,vertical.y,vertical.z):radius;nozzle.AddScaled(vertical,offset);const axis=vertical.operatorMultiplyAssign(length);
             if(range){clip.A=nozzle;clip.B=clip.C=nozzle.operatorSubtract(axis);limits.Min=range.Min-width;limits.Max=range.Max+width;if(clip.CulledZ(limits))return;
                 if(clip.A.z>range.Min&&clip.B.z>range.Min){const depth=Math.min(clip.A.z,clip.B.z),halo=Math.max(1.1,width*scene.Perspective.Value[5]*gl.drawingBufferHeight*.5/depth);clip.A=scene.Perspective.Transform(clip.A);clip.B=clip.C=scene.Perspective.Transform(clip.B);limits.Min=-1-2*halo/gl.drawingBufferWidth;limits.Max=1+2*halo/gl.drawingBufferWidth;if(clip.CulledX(limits))return;limits.Min=-1-2*halo/gl.drawingBufferHeight;limits.Max=1+2*halo/gl.drawingBufferHeight;if(clip.CulledY(limits))return;}
             }
