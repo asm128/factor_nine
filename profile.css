@@ -106,7 +106,7 @@ p { margin-top: 0; }
 .card { padding: 13px 15px; background: var(--panel); border: 1px solid var(--line); }
 .card p { margin-bottom: 0; color: var(--muted); }
 .site-diagnostics { display: flex; align-items: stretch; height: 24px; overflow: hidden; padding: 0; }
-.site-diagnostics .metrics { flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 100%; }
+.site-diagnostics .metrics { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 100%; }
 .site-diagnostics .metric { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 0 8px; border-left: 1px solid var(--line); text-align: center; }
 .site-diagnostics .metric strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .site-diagnostics .metric > span,
@@ -313,7 +313,8 @@ footer { padding: 16px 0 24px; color: var(--muted); }
 html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hidden; }
 .profile-home [hidden] { display:none !important; }
 .profile-home.interface-hidden #site-main.sgui-workspace { display:none; }
-.profile-home { --desktop-top:24px; --taskbar-height:48px; }
+.profile-home { --desktop-top:0px; --taskbar-height:48px; }
+.profile-home .cube-stats { display:none; }
 .profile-home #site-main.sgui-workspace {
   position:fixed; inset:var(--desktop-top) 0 var(--taskbar-height);
   display:block; width:auto; margin:0; padding:0; border:0; overflow:hidden;
@@ -514,7 +515,7 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
   .documentation-disclosures .documentation-feature[open] > summary { top:34px; }
 }
 @media(max-width:850px) and (max-aspect-ratio:1 / 1) {
-  .profile-home { --desktop-top:48px; }
+  .profile-home { --desktop-top:0px; }
   .profile-home .site-diagnostics .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:600px) {
