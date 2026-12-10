@@ -384,7 +384,7 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home [data-window-id="cube"] { top:12px; right:12px; width:160px; min-width:128px; min-height:160px; height:220px; }
 .profile-home [data-window-id="camera"] { top:auto; right:12px; bottom:12px; width:360px; height:330px; }
 .profile-home [data-window-id="entities"] { top:12px; right:clamp(8px,calc(100% - 488px),184px); width:480px; height:460px; }
-.profile-home .entity-inspector { min-width:0; font:12px/1.45 "Segoe UI",sans-serif; }
+.profile-home .entity-inspector { --entity-tint:#14271f; --entity-edge:#4d9679; min-width:0; font:12px/1.45 "Segoe UI",sans-serif; }
 .profile-home .entity-toolbar { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto auto; gap:4px; margin-bottom:6px; padding-bottom:4px; background:rgb(9,20,18); }
 .profile-home .entity-toolbar select,.profile-home .entity-toolbar button { min-width:0; height:26px; padding:2px 5px; font:inherit; }
 .profile-home .entity-toolbar select,.profile-home .entity-toolbar button,.profile-home .entity-value input,.profile-home .entity-value button { color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:2px; }
@@ -392,11 +392,22 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .entity-value { display:flex; align-items:start; gap:4px; min-width:0; }
 .profile-home .entity-value input { min-width:0; width:100%; height:22px; padding:1px 4px; font:11px/1.5 Consolas,monospace; }
 .profile-home .entity-value input[type="checkbox"] { flex:0 0 14px; width:14px; height:14px; margin:3px 0; accent-color:var(--accent); }
-.profile-home .entity-value details { flex:1; min-width:0; }
 .profile-home .entity-value button { flex-shrink:0; }
-.profile-home .entity-value input:not([hidden]) + input[hidden] ~ details:not([hidden]) { flex:0 0 auto; }
 .profile-home .detail-viewport:has(.entity-inspector) { width:480px; height:460px; }
-.profile-home .entity-properties { width:100%; table-layout:fixed; border-collapse:collapse; }
+.profile-home .entity-inspector [data-struct*="RenderNode"] { --entity-tint:#172b38; --entity-edge:#5b9fbd; }
+.profile-home .entity-inspector [data-struct*="Geometry"],.profile-home .entity-inspector [data-struct*="Mesh"] { --entity-tint:#282137; --entity-edge:#a087c3; }
+.profile-home .entity-inspector [data-struct*="Skin"],.profile-home .entity-inspector [data-struct*="Material"] { --entity-tint:#30291b; --entity-edge:#bba16b; }
+.profile-home .entity-inspector [data-struct*="Rigid"],.profile-home .entity-inspector [data-struct*="Integrator"] { --entity-tint:#30231e; --entity-edge:#bb896c; }
+.profile-home .entity-inspector [data-struct*="Buffer"] { --entity-tint:#1c2637; --entity-edge:#819fcd; }
+.profile-home .entity-inspector [data-struct*="Surface"] { --entity-tint:#142d2e; --entity-edge:#68aaa8; }
+.profile-home .entity-inspector [data-struct*="Shader"] { --entity-tint:#2c2230; --entity-edge:#b185ad; }
+.profile-home .entity-inspector [data-struct*="Camera"] { --entity-tint:#22273a; --entity-edge:#929aca; }
+.profile-home .entity-inspector [data-struct*="Light"] { --entity-tint:#2e2c1a; --entity-edge:#b0ac69; }
+.profile-home .entity-properties { width:100%; table-layout:fixed; border-collapse:collapse; background:var(--entity-tint); }
+.profile-home .entity-properties > tbody > tr:not(.entity-children) { background:var(--entity-tint); }
+.profile-home .entity-struct-label { padding:3px 5px; border-left:2px solid var(--entity-edge); background:var(--entity-tint); color:var(--text); font:600 11px/1.5 Consolas,monospace; text-align:left; }
+.profile-home .entity-properties th details { margin:0; font:inherit; }
+.profile-home .entity-properties > tbody > tr > th { border-left:2px solid var(--entity-edge); }
 .profile-home .entity-properties th,.profile-home .entity-properties td { padding:2px 4px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; text-align:left; font-weight:400; }
 .profile-home .entity-properties thead th:first-child { width:31%; }
 .profile-home .entity-properties thead th:nth-child(2) { width:23%; }
