@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1835270, count: 110};
+const homepageSourceSnapshot = {bytes: 1835408, count: 110};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -465,7 +465,7 @@ document.querySelectorAll("[data-taskbar-window]").forEach(attachTaskbar);
 activateViewport(viewportNodes.get("website"));
 
   const contentDecoder=new TextDecoder(),decodeContent=value=>contentDecoder.decode(Uint8Array.from(atob(value),byte=>byte.charCodeAt(0)));
-  const contentIndex=globalThis.websiteIndex,contentRecords=contentIndex.records.map(fields=>{const [path,text,title,category,kind]=fields.map(decodeContent);return {path,text,title:kind==="home"?profile.name:kind==="article"?JSON.parse(text).title:title,category,kind};}),names=contentIndex.names.map(decodeContent),indices=contentIndex.indices;
+  const contentIndex=globalThis.websiteIndex,contentRecords=contentIndex.records.map(fields=>{const [path,text,title,category,kind]=fields.map((value,index)=>index===1?value:decodeContent(value));let body;const record={path,get text(){return body??=decodeContent(text);},title,category,kind};record.title=kind==="home"?profile.name:kind==="article"?JSON.parse(record.text).title:title;return record;}),indices=contentIndex.indices;let names;
   const contentByURL=new Map(contentRecords.map(record=>[new URL(record.path,document.baseURI).href,record])),contentAssets=new Map(contentIndex.assets.map(fields=>{const url=new URL(decodeContent(fields[0]),document.baseURI).href;return [url,url];}));
   [["./documentation.html","./documentation.md"],["./documentation/index.html","./documentation/gallery.md"]].forEach(([url,source])=>contentByURL.set(new URL(url,document.baseURI).href,contentByURL.get(new URL(source,document.baseURI).href)));
   [...new Set(contentRecords.map(record=>record.category))].forEach(name=>{const option=element("option","",name);option.value=name;category.append(option);});
@@ -507,7 +507,7 @@ activateViewport(viewportNodes.get("website"));
   function obeSearch(textToFind) {
     const wordsToFind=textToFind.toLowerCase().split(" ").filter(Boolean),matches=new Set();
     if(!wordsToFind.length)contentRecords.forEach((_record,index)=>matches.add(index));
-    else names.forEach((name,index)=>{if(wordsToFind.some(word=>name.includes(word)))indices[index].forEach(item=>matches.add(item));});
+    else (names??=contentIndex.names.map(decodeContent)).forEach((name,index)=>{if(wordsToFind.some(word=>name.includes(word)))indices[index].forEach(item=>matches.add(item));});
     results.replaceChildren();currentContent=null;reader.hidden=readerBack.hidden=true;
     overview.hidden=Boolean(textToFind||category.value);results.hidden=!overview.hidden;
     contentRecords.forEach((record,index)=>{if(!matches.has(index)||(category.value&&category.value!==record.category))return;const item=link(record.title,record.path,"information-result");item.append(element("span","information-category",record.category));results.append(item);});
