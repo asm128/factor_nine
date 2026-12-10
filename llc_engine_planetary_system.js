@@ -355,12 +355,13 @@
       ["Moons", "number_of_moons", ""], ["Rings", "ring_system", ""],
       ["Mag field", "global_magnetic_field", ""],
     ];
-    const makeRows = (body, fields) => fields.flatMap(([label, key, unit]) => {
+    const makeRows = (body, fields, table = false) => fields.flatMap(([label, key, unit]) => {
       const value = body[key];
       if(value == null) return [];
       const text = typeof value === "number" ? value + unit : typeof value === "boolean" ? (value ? "Yes" : "No") : value === "unknown" ? "Unknown" : String(value);
-      return [label + " " + text];
+      return [table ? [label, text] : label + " " + text];
     });
+    world.ReadoutRenderer.PlanetaryFactRows = new Map(Array.from(world.PlanetFacts, ([name, body]) => [name, makeRows(body, [...leftFields, ...rightFields], true)]));
     function makePanel(rows, face, orbitColor) {
       const {width: glyphWidth, height: glyphHeight, top} = face;
       const panel = document.createElement("canvas");
@@ -444,6 +445,7 @@
           && (!hovered || entry.distance < hovered.distance)) hovered = entry;
       }
       projected.sort((a, b) => a.radius - b.radius);
+      world.ReadoutRenderer.PlanetaryHitRegions=projected;
       const factBounds = [];
       for(const {planet, screenX, screenY, radius, depth, distance} of projected) {
         const isHovered = planet === hovered?.planet;
@@ -452,6 +454,7 @@
         const distanceFade = Math.max(0, Math.min(1, (detailFarRadii - distance / planet.radius) / (detailFarRadii - detailNearRadii)));
         const opacity = isHovered ? 1 : distanceFade * distanceFade * (3 - 2 * distanceFade);
         if(opacity === 0) continue;
+
         context.globalAlpha = opacity;
         const gap = Math.max(radius, planet.title.width / 2) + 8;
         for(const panel of [planet.left, planet.right]) {
@@ -507,6 +510,7 @@
         }
         entry.opacity = opacity;
         if(opacity === 0) return;
+
         context.globalAlpha = opacity;
         draw(planet.title, x, y, depth, planet.node);
       });
@@ -810,7 +814,7 @@
             ++renderer.PlanetaryTextureExpected;const image=new Image(),texture=renderer.ShaderResourceView[index];image.crossOrigin="anonymous";
             image.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);surface.Desc.Dimensions=new llc.n2(image.width,image.height,llc.u1_t);renderer.PlanetaryTextureDimensions.push({file,width:image.width,height:image.height});++renderer.PlanetaryTextureCount;};
             image.onerror=()=>{gl.canvas.dataset.error="Texture image load failed: "+file;console.error(gl.canvas.dataset.error);};
-            image.src=surface.Source||reader.View[value];
+            surface.Source=surface.Source||reader.View[value];image.src=surface.Source;
         });
         return 0;
     };

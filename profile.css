@@ -580,3 +580,19 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
   .profile-home .desktop-taskbar #interface-toggle { grid-column:4; grid-row:1; width:32px; height:32px; }
   .profile-home .desktop-taskbar #game-menu > summary { width:32px; height:32px; }
 }
+
+.profile-home [data-window-id="cube"] { width:240px; height:320px; }
+.profile-home .planet-viewport .window-client { padding:8px; }
+.profile-home .planet-viewport .hero-cube { display:flex; flex-direction:column; gap:6px; width:100%; height:100%; }
+.profile-home .planet-viewport canvas { flex:1 1 120px; min-height:80px; height:0; aspect-ratio:auto; touch-action:none; }
+.profile-home .planet-controls { display:flex; gap:7px; flex:0 0 auto; align-items:center; }
+.profile-home .planet-keypad { display:grid; grid-template-columns:repeat(3,22px); gap:2px; }
+.profile-home .planet-controls button { width:22px; height:20px; padding:0; border:1px solid var(--line); border-radius:2px; background:var(--panel); color:var(--text); font:12px/1 "Segoe UI",sans-serif; touch-action:none; }
+.profile-home .planet-controls button:hover,.profile-home .planet-controls button:focus-visible { border-color:var(--accent); color:var(--accent); }
+.profile-home .planet-zoom { display:grid; gap:3px; }
+.profile-home .planet-controls .cube-stats { display:grid; gap:2px; margin:0; font-size:10px; }
+.profile-home .planet-facts { flex:0 0 auto; font:11px/1.4 "Segoe UI",sans-serif; max-height:42%; overflow:auto; }
+.profile-home .planet-facts summary { cursor:pointer; color:var(--accent); }
+.profile-home .planet-facts .camera-table { font:11px/1.35 "Segoe UI",sans-serif; margin:5px 0; }
+.profile-home .planet-facts th { width:55%; }
+.profile-home .planet-facts td { overflow-wrap:anywhere; }

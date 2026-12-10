@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1835408, count: 110};
+const homepageSourceSnapshot = {bytes: 1773831, count: 110};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -464,6 +464,10 @@ document.querySelectorAll("[data-taskbar-window]").forEach(attachTaskbar);
 
 activateViewport(viewportNodes.get("website"));
 
+  const planetViewports=new Map();let planetWorld;
+  const openPlanetViewport=body=>{if(!planetWorld)return;let viewport=planetViewports.get(body);if(!viewport){const name=planetWorld.SolarSystem.PlanetarySystem.Body.Keys[body],figure=body===3?cubeFigure:cubeFigure.cloneNode(true);if(body===3)viewport=viewportNodes.get('cube');else{figure.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));figure.querySelectorAll('.planet-controls,.planet-facts').forEach(node=>node.remove());const stats=cubeFigure.querySelector('.cube-stats').cloneNode(true);stats.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));figure.querySelector('.cube-stats')?.remove();figure.append(stats);viewport=addViewport('planet-'+body,name,figure);viewport.style.left=Math.max(8,desktop.clientWidth-270-planetViewports.size*22)+'px';viewport.style.top=(12+planetViewports.size*22)+'px';viewport.style.width='240px';viewport.style.height='320px';}viewport.classList.add('planet-viewport');viewport.dataset.windowTitle=name;viewport.querySelector('.window-title').textContent=name;document.querySelector(`[data-taskbar-window="${viewport.dataset.windowId}"]`).textContent=name;planetViewports.set(body,viewport);initLogo(planetWorld,body,figure.querySelector('canvas'));}viewport.classList.remove('is-closed','is-minimized');activateViewport(viewport);return viewport;};
+  document.getElementById('webgl-canvas').addEventListener('llc-entity-managers',event=>{planetWorld=event.detail.get('Solar system')();openPlanetViewport(3);});
+  document.getElementById('webgl-canvas').addEventListener('llc-entity-select',event=>{if(event.detail.owner!=='Solar system'||!planetWorld)return;const body=planetWorld.SolarSystem.EntityMap.Bodies.indexOf(event.detail.id);if(body>=0)openPlanetViewport(body);});
   const contentDecoder=new TextDecoder(),decodeContent=value=>contentDecoder.decode(Uint8Array.from(atob(value),byte=>byte.charCodeAt(0)));
   const contentIndex=globalThis.websiteIndex,contentRecords=contentIndex.records.map(fields=>{const [path,text,title,category,kind]=fields.map((value,index)=>index===1?value:decodeContent(value));let body;const record={path,get text(){return body??=decodeContent(text);},title,category,kind};record.title=kind==="home"?profile.name:kind==="article"?JSON.parse(record.text).title:title;return record;}),indices=contentIndex.indices;let names;
   const contentByURL=new Map(contentRecords.map(record=>[new URL(record.path,document.baseURI).href,record])),contentAssets=new Map(contentIndex.assets.map(fields=>{const url=new URL(decodeContent(fields[0]),document.baseURI).href;return [url,url];}));
@@ -590,7 +594,7 @@ activateViewport(viewportNodes.get("website"));
     comparisonMetric.textContent = `${percentage}% ${difference >= 0 ? "smaller" : "larger"}`;
   }, {once: true});
 
-  initLogo();
+
 });
 
 llc.FileBaseURI=new URL("./ssiege/",document.currentScript.src).href;
@@ -774,7 +778,9 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   });
   const updateCelestial=llc.createPlanetaryMotion(world.Engine,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,renderer.PlanetaryFacts);
   const updateCamera=llc.createCameraControls(canvas,world,cameraSelect,renderer.PlanetaryFacts,renderer.PlanetaryReadoutLabels);
+  world.ReadoutRenderer=renderer;
   canvas.dispatchEvent(new CustomEvent('llc-entity-managers',{detail:new Map([['Solar system',()=>world],['Galaxy Hell',()=>game.ShipState],['Civilian traffic',()=>spaceTraffic],...spaceChases.flatMap((chase,index)=>[['Chase '+(index+1),()=>chase.Game.ShipState],['Chase '+(index+1)+' SsiegE',()=>chase.Player]])])}));
+  document.addEventListener('click',event=>{if(event.target!==canvas&&!event.target.matches?.('#site-main.sgui-workspace'))return;const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*canvas.width/rect.width,y=(event.clientY-rect.top)*canvas.height/rect.height,hit=(renderer.PlanetaryHitRegions||[]).filter(entry=>!entry.hidden&&entry.opacity>0&&(Math.hypot(x-entry.screenX,y-entry.screenY)<=Math.max(6,entry.radius)||x>=entry.labelX&&x<=entry.labelX+entry.planet.title.width&&y>=entry.labelY&&y<=entry.labelY+entry.planet.title.height)).sort((a,b)=>a.distance-b.distance)[0];if(hit)canvas.dispatchEvent(new CustomEvent('llc-entity-select',{detail:{owner:'Solar system',id:world.SolarSystem.EntityMap.Bodies[world.SolarSystem.PlanetarySystem.Body.Keys.indexOf(hit.planet.name)]}}));});
   cameraSelect.addEventListener('change',()=>{const selected=cameraSelect.value,index=selected==='earth'?3:selected.startsWith('body-')?Number(selected.slice(5)):selected==='original'?0:-1;if(index>=0)canvas.dispatchEvent(new CustomEvent('llc-entity-select',{detail:{owner:'Solar system',id:world.SolarSystem.EntityMap.Bodies[index]}}));});
   const cameraCells=new Map(Array.from(document.querySelectorAll(".camera-inspector [id]"),cell=>[cell.id,cell])),cameraNumber=new Intl.NumberFormat(undefined,{maximumSignificantDigits:9}),cameraNumberText=value=>value!==0&&Math.abs(value)<.00001?value.toExponential(4):cameraNumber.format(value);
   const cameraReadoutViewport=document.querySelector('[data-window-id="camera"]');
