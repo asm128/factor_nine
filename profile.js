@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1100544, count: 111, types: {html: 13920, js: 1045287, css: 41337}};
+const homepageSourceSnapshot = {bytes: 1101120, count: 111, types: {html: 13925, js: 1045858, css: 41337}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -350,6 +350,16 @@ document.addEventListener("DOMContentLoaded", () => {
   taskbar.append(document.querySelector(".solar-camera-controls"));document.body.append(taskbar);
 const desktop = document.querySelector(".sgui-workspace");
 const viewportNodes = new Map([...document.querySelectorAll(".sgui-window")].map(node => [node.dataset.windowId, node]));
+const taskbarResize=new ResizeObserver(()=>{
+  document.body.style.setProperty("--taskbar-height",taskbar.offsetHeight+"px");
+  viewportNodes.forEach(viewport=>{
+    if(!viewport.offsetParent||viewport.classList.contains('is-maximized'))return;
+    const left=Math.max(0,Math.min(viewport.offsetLeft,desktop.clientWidth-viewport.offsetWidth)),top=Math.max(0,Math.min(viewport.offsetTop,desktop.clientHeight-viewport.offsetHeight));
+    if(left!==viewport.offsetLeft)Object.assign(viewport.style,{left:left+'px',right:'auto'});
+    if(top!==viewport.offsetTop)Object.assign(viewport.style,{top:top+'px',bottom:'auto'});
+  });
+});
+taskbarResize.observe(taskbar);taskbarResize.observe(desktop);
 let viewportZ = 20;
 
 const updateViewportBar = () => {
@@ -386,6 +396,7 @@ const setViewportMaximized = (viewport, maximized) => {
 };
 
 attachViewport = viewport => {
+  taskbarResize.observe(viewport);
   const titlebar = viewport.querySelector(".window-titlebar");
 
   viewport.addEventListener("pointerdown", event => {
@@ -579,7 +590,6 @@ activateViewport(viewportNodes.get("website"));
     requestAnimationFrame(()=>{if(group.open&&informationClient.scrollHeight>informationClient.clientHeight+1){group.open=false;manualGroups.set(group,false);const content=group.cloneNode(true);content.open=true;content.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));showDetailViewport("detail-"+(group.dataset.informationId||summary.textContent),summary.textContent,content);}});
   });
   const informationResize=new ResizeObserver(fitInformation);informationResize.observe(informationClient);fitInformation();
-  const taskbarResize=new ResizeObserver(()=>document.body.style.setProperty("--taskbar-height",taskbar.offsetHeight+"px"));taskbarResize.observe(taskbar);
   search.addEventListener("input",()=>requestAnimationFrame(fitInformation));category.addEventListener("change",()=>requestAnimationFrame(fitInformation));readerBack.addEventListener("click",()=>requestAnimationFrame(fitInformation));
   if(location.hash==="#documentation")showInformation(contentByURL.get(new URL("./documentation.html",document.baseURI).href));
   if(location.hash==="#screenshots")showInformation(contentByURL.get(new URL("./documentation/gallery.md",document.baseURI).href));
