@@ -134,6 +134,14 @@
 			return values[valuesOffset];
 		if (width === 2)
 			return values[valuesOffset] * values[valuesOffset + 3] - values[valuesOffset + 1] * values[valuesOffset + 2];
+		if (width === 3) {
+			// Expand LLC's three ordered cofactor iterations without constructing their 2x2 minors.
+			let determinant = 0;
+			determinant += 1 * values[valuesOffset] * (values[valuesOffset + 4] * values[valuesOffset + 8] - values[valuesOffset + 5] * values[valuesOffset + 7]);
+			determinant += -1 * values[valuesOffset + 1] * (values[valuesOffset + 3] * values[valuesOffset + 8] - values[valuesOffset + 5] * values[valuesOffset + 6]);
+			determinant += 1 * values[valuesOffset + 2] * (values[valuesOffset + 3] * values[valuesOffset + 7] - values[valuesOffset + 4] * values[valuesOffset + 6]);
+			return determinant;
+		}
 		let determinant = 0;
 		for (let excludedColumn = 0; excludedColumn < width; ++excludedColumn) {
 			let index = 0;
