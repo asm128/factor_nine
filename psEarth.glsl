@@ -1,4 +1,5 @@
 #if defined(LLC_WEB_PRESENTATION)
+precision highp float;
 #define uv worldUV
 #define albedo texDiffuse
 #define secondary texAuxiliary

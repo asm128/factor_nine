@@ -1,11 +1,11 @@
 #if !defined(LLC_PLANETARY_SKY_FRAGMENT)
 #define saturate(value) clamp(value, 0.0, 1.0)
-in vec3 worldPosition;
-in vec3 worldNormal;
-in vec2 worldUV;
+in highp vec3 worldPosition;
+in highp vec3 worldNormal;
+in highp vec2 worldUV;
 layout(location=0) out vec4 fragmentColor;
-uniform sampler2D texDiffuse;
-uniform sampler2D texAuxiliary;
+uniform highp sampler2D texDiffuse;
+uniform highp sampler2D texAuxiliary;
 
 
 const float		LIGHT_FACTOR_AMBIENT			= .025;

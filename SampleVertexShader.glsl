@@ -1,11 +1,11 @@
-layout(location=0) in vec3 position;
-layout(location=1) in vec3 normal;
-layout(location=2) in vec2 uv;
+layout(location=0) in highp vec3 position;
+layout(location=1) in highp vec3 normal;
+layout(location=2) in highp vec2 uv;
 layout(location=3) in vec3 instancePosition;
 uniform int ProjectileInstances;
-out vec3 worldPosition;
-out vec3 worldNormal;
-out vec2 worldUV;
+out highp vec3 worldPosition;
+out highp vec3 worldNormal;
+out highp vec2 worldUV;
 void main() {
 	vec3 vertexPosition=position;
 	if(ProjectileInstances != 0) vertexPosition += instancePosition / Model[0][0];
