@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1104565, count: 111, types: {html: 13950, js: 1049244, css: 41371}};
+const homepageSourceSnapshot = {bytes: 1105224, count: 111, types: {html: 13954, js: 1049660, css: 41610}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -639,7 +639,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
  "use strict";
  const canvas = document.getElementById("webgl-canvas"), status = document.getElementById("status");
  const cameraSelect = document.getElementById("camera"), timeControl = document.getElementById("time"), timeValue = document.getElementById("time-value");
- timeControl.setAttribute("aria-label","Solar system time scale");const timeLabel=element("label","solar-time-label","Solar");timeLabel.htmlFor=timeControl.id;timeControl.before(timeLabel);
+ timeControl.setAttribute("aria-label","Solar system time scale");const solarTimeReset=element("button","solar-time-reset","1×");solarTimeReset.id="solar-time-reset";solarTimeReset.type="button";solarTimeReset.title="Reset solar time to real time";solarTimeReset.setAttribute("aria-label",solarTimeReset.title);timeValue.after(solarTimeReset);solarTimeReset.addEventListener("click",()=>{timeControl.value="1";timeControl.dispatchEvent(new Event("input"));solarTimeReset.blur();});const timeLabel=element("label","solar-time-label","Solar");timeLabel.htmlFor=timeControl.id;timeControl.before(timeLabel);
  document.getElementById("interface-toggle").addEventListener("click", function () { const hidden=document.body.classList.toggle("interface-hidden");this.setAttribute("aria-checked",String(!hidden)); });
  timeControl.addEventListener("input", function () { timeValue.textContent = Number(timeControl.value).toFixed(2) + "×"; });
  try {
