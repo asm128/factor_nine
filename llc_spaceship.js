@@ -208,6 +208,8 @@
             else{const m=(domain?model.operatorMultiply(domain):model).operatorMultiply(scene.View).Value;origin=new llc.n3(m[12],m[13],m[14],llc.f3_t);vertical=new llc.n3(m[4],m[5],m[6],llc.f3_t);}
             const nozzle=origin,width=domain?.24*Math.hypot(vertical.x,vertical.y,vertical.z):radius;nozzle.AddScaled(vertical,offset);const axis=vertical.operatorMultiplyAssign(length);
             if(range){clip.A=nozzle;clip.B=clip.C=nozzle.operatorSubtract(axis);limits.Min=range.Min-width;limits.Max=range.Max+width;if(clip.CulledZ(limits))return;
+                const projection=scene.Perspective.Value,extent=domain?axis.Length()*(2/1.75):axis.Length()+width;
+                if(extent*projection[5]*gl.drawingBufferHeight*Math.hypot(1,1/projection[0],1/projection[5])<nozzle.z-extent)return;
                 if(clip.A.z>range.Min&&clip.B.z>range.Min){const depth=Math.min(clip.A.z,clip.B.z),halo=Math.max(1.1,width*scene.Perspective.Value[5]*gl.drawingBufferHeight*.5/depth);clip.A=scene.Perspective.Transform(clip.A);clip.B=clip.C=scene.Perspective.Transform(clip.B);limits.Min=-1-2*halo/gl.drawingBufferWidth;limits.Max=1+2*halo/gl.drawingBufferWidth;if(clip.CulledX(limits))return;limits.Min=-1-2*halo/gl.drawingBufferHeight;limits.Max=1+2*halo/gl.drawingBufferHeight;if(clip.CulledY(limits))return;}
             }
             plumes.data.set([nozzle.x,nozzle.y,nozzle.z,width,axis.x,axis.y,axis.z],count++*7);
