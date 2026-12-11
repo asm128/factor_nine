@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1108950, count: 111, types: {html: 13950, js: 1051715, css: 43285}};
+const homepageSourceSnapshot = {bytes: 1110188, count: 111, types: {html: 13952, js: 1051715, css: 44521}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
