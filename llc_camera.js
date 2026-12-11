@@ -159,20 +159,31 @@ position.AddScaled(toTarget,1-distance/range);
 			const unit=event.deltaMode===1?3:event.deltaMode===2?1:100;
 			zoomCamera(Math.pow(.85,-event.deltaY/unit));
 		},{passive:false});
-		let pinchDistance=0;
+		let pinchDistance=0,dragTouch=null;
 		window.addEventListener("touchstart",event=>{
-			pinchDistance=0;
-			if(!active()||!position||event.touches.length!==2||!Array.from(event.touches).every(touch=>touch.target===canvas||touch.target.matches?.('#site-main.sgui-workspace')))return;
-			event.preventDefault();held.clear();
-			pinchDistance=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);
+			pinchDistance=0;dragTouch=null;
+			if(!active()||!position||event.touches.length<1||event.touches.length>2||!Array.from(event.touches).every(touch=>touch.target===canvas||touch.target.matches?.('#site-main.sgui-workspace')))return;
+			held.clear();
+			if(event.touches.length===1){const touch=event.touches[0];dragTouch={id:touch.identifier,x:touch.clientX,y:touch.clientY,selection:select.value,tracking};}
+			else{event.preventDefault();pinchDistance=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);}
 		},{passive:false});
 		window.addEventListener("touchmove",event=>{
-			if(!pinchDistance||!active()||event.touches.length!==2){pinchDistance=0;return;}
+			if(pinchDistance&&active()&&event.touches.length===2){
+				event.preventDefault();
+				const span=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);
+				if(span>0){zoomCamera(pinchDistance/span);pinchDistance=span;}
+				return;
+			}
+			if(!dragTouch||!active()||surface||event.touches.length!==1||event.touches[0].identifier!==dragTouch.id||select.value!==dragTouch.selection||tracking!==dragTouch.tracking){pinchDistance=0;dragTouch=null;return;}
 			event.preventDefault();
-			const span=Math.hypot(event.touches[0].clientX-event.touches[1].clientX,event.touches[0].clientY-event.touches[1].clientY);
-			if(span>0){zoomCamera(pinchDistance/span);pinchDistance=span;}
+			const touch=event.touches[0],dx=touch.clientX-dragTouch.x,dy=touch.clientY-dragTouch.y;
+			dragTouch.x=touch.clientX;dragTouch.y=touch.clientY;
+			const direction=(tracking?position.operatorSubtract(targetCenter):front.operatorMultiply(1)).RotateY((tracking?1:-1)*dx*Math.PI/canvas.clientWidth);
+			const elevation=Math.asin(llc.clamped(direction.Normalized().y,-1,1)),pitch=llc.clamped(elevation+dy*Math.PI/canvas.clientHeight,-Math.asin(.975),Math.asin(.975));
+			const axis=worldUp.Cross(direction).Normalized(),turned=new llc.quat(0,0,0,1).CreateFromAxisAngle(axis,elevation-pitch).RotateVector(direction);
+			if(tracking)position=targetCenter.operatorAdd(turned);else front=turned.Normalized();
 		},{passive:false});
-		["touchend","touchcancel","blur"].forEach(type=>window.addEventListener(type,()=>{pinchDistance=0;}));
+		["touchend","touchcancel","blur"].forEach(type=>window.addEventListener(type,()=>{pinchDistance=0;dragTouch=null;}));
 		const updateCamera=function(duration,pose){
 			mode.disabled=!active();
 			if(!active()){held.clear();canvas.dataset.cameraMode="Follow";return pose;}
