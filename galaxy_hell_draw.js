@@ -4,6 +4,7 @@
 	const MAX_LIGHT_RANGE = 10;
 	// Preserved live-scene dimensions, converted through its hull unit.
 	const webShotWidths = {[llc.WEAPON_LOAD.Bullet]:.0027,[llc.WEAPON_LOAD.Ray]:.004,[llc.WEAPON_LOAD.Cannonball]:.035,[llc.WEAPON_LOAD.Rocket]:.035,[llc.WEAPON_LOAD.Missile]:.03};
+	const webShotColors = {[llc.WEAPON_LOAD.Bullet]:new llc.SColorFloat(.25,.25,.25),[llc.WEAPON_LOAD.Ray]:new llc.SColorFloat(1,.1,0),[llc.WEAPON_LOAD.Cannonball]:new llc.SColorFloat(1,.25,.75),[llc.WEAPON_LOAD.Rocket]:new llc.SColorFloat(1,.76,.18),[llc.WEAPON_LOAD.Missile]:new llc.SColorFloat(0,1,1)};
 	const webShotScale = .5 / .0011875;
 	ghg.getShipLabelCoords = function getShipLabelCoords(game,iShip,matrixVP,targetMetrics,font,dstCoords) {
 		dstCoords.clear();
@@ -74,6 +75,7 @@ const matrixTransform = new llc.m4(null,llc.f2_t); matrixTransform.Identity(); m
 		else if (weapon.Shot.Type === llc.WEAPON_LOAD.Missile) { colorShot = shipCore.Team ? new llc.SColorFloat(1,.025,.05) : llc.CYAN; line = false; }
 		if (shots.Brightness.length === 0) return 0;
 		if (renderer.WebProjectilePresentation) {
+			colorShot=webShotColors[weapon.Shot.Type]||colorShot;
 			if(renderer.WebClipNearFar&&renderer.WebClipNearFar.Min>=renderer.WebClipNearFar.Max){if(renderer.WebShotTrail){renderer.WebShotTrail.Count=0;renderer.WebShotTrail.Culled=shots.Brightness.length;}return 0;}
 			const device=renderer.DeviceResources,guided=weapon.Shot.Type===llc.WEAPON_LOAD.Rocket||weapon.Shot.Type===llc.WEAPON_LOAD.Missile;
 			if(guided){
@@ -99,11 +101,11 @@ const matrixTransform = new llc.m4(null,llc.f2_t); matrixTransform.Identity(); m
 			const trail=renderer.WebShotTrail,total=shots.Brightness.length;
             let count=0;
 			if(trail.data.length<total*7)trail.data=new Float32Array(total*7);
-			// Live drawShot: (shipScale * modelSizeFactor) / hullScale = 2; its strip spans 0..2.
+			// Reference drawShot scales width and the 0..1 strip's displacement by modelSizeFactor=.5.
 			const width=(webShotWidths[weapon.Shot.Type]||webShotWidths[llc.WEAPON_LOAD.Bullet])*webShotScale*(line?1:.125),projection=renderer.WebShotProjection.Value,metrics=renderer.ShotSourceTarget.Metrics;
             const pixelsPerUnit=Math.hypot(projection[0],projection[4],projection[8])*metrics.x*.5;
             const headRadius=guided?4.44:line?0:(renderer.VertexBuffer.Bounds?.[shipState.GetModelMesh(llc.SHIP_GEOMETRY.Sphere)]?.Radius||1)*.075*webShotWidths[llc.WEAPON_LOAD.Cannonball]*webShotScale/.5;
-            const visibilityRadius=Math.max(width/(1.1/.24),headRadius)*pixelsPerUnit;
+            const visibilityRadius=Math.max(width,headRadius)*pixelsPerUnit;
             const clip=trail.Clip||(trail.Clip=new llc.tri3()),nearFar=renderer.WebClipNearFar,view=renderer.WebClipView;
             const limits=trail.Limits||(trail.Limits=new llc.minmax());
             const headDepth=view?headRadius*Math.hypot(view.Value[2],view.Value[6],view.Value[10]):0;
@@ -116,7 +118,7 @@ const matrixTransform = new llc.m4(null,llc.f2_t); matrixTransform.Identity(); m
                     if(clip.CulledZ(limits)||visibilityRadius/closest<1/255)continue;
                     if(a.z>nearFar.Min&&b.z>nearFar.Min){
                         clip.A=renderer.WebShotProjection.Transform(position);clip.B=clip.C=renderer.WebShotProjection.Transform(previous);
-                        const halo=Math.max(Math.max(width,headRadius)*pixelsPerUnit/closest,1.1/.24);
+                        const halo=Math.max(width,headRadius)*pixelsPerUnit/closest;
                         limits.Min=-1-2*halo/metrics.x;limits.Max=1+2*halo/metrics.x;if(clip.CulledX(limits))continue;
                         limits.Min=-1-2*halo/metrics.y;limits.Max=1+2*halo/metrics.y;if(clip.CulledY(limits))continue;
                     }
