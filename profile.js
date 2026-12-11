@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1125340, count: 111, types: {html: 14230, js: 1064811, css: 46299}};
+const homepageSourceSnapshot = {bytes: 1125574, count: 111, types: {html: 14233, js: 1065042, css: 46299}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -874,9 +874,9 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
       const nodes=engine.Scene.RenderNodes,members=id===owner.ShipCore&&owner.WebShipNodes?Array.from(owner.WebShipNodes):ship>=0&&id===owner.ShipCoreEntity[ship]?owner.SpaceshipManager.ShipParts[ship].map(part=>engine.GetRenderNode(owner.GetShipPartEntity(part))):[node];
       const spheres=members.filter(member=>members.length===1||!nodes.Flags[member].NoDraw).map(node=>{
       const renderNode=nodes.RenderNodes[node],base=nodes.BaseTransforms[node];
-      let model=owner.WebHullModels?.[node]||new llc.m4(base.Model.Value,llc.f3_t).operatorMultiply(owner===world&&!world.WebShipNodes.has(node)?nodes.Transforms[node].Model:owner.WebNativeModels?.[node]||nodes.Transforms[node].Model);
+      let model=owner.WebHullModels?.[node]||new llc.m4(base.Model.Value,llc.f3_t).operatorMultiply(owner===world&&!world.WebShipNodes.has(node)||player&&chase.Active!==false?nodes.Transforms[node].Model:owner.WebNativeModels?.[node]||nodes.Transforms[node].Model);
       if(location){
-        const domain=chase?chase.Carrier.operatorMultiply(location.Domain):new llc.m4(location.Domain.Value,llc.f3_t);domain.SetTranslation(domain.GetTranslation().operatorAdd(world.WebSceneOrigin),false);
+        let domain=new llc.m4(location.Domain.Value,llc.f3_t);const offset=new llc.n3(location.side,location.height,0,llc.f3_t);if(!location.height)offset.RotateY(location.phase);domain.SetTranslation(world.Engine.Scene.RenderNodes.Transforms[location.node].Model.GetTranslation().operatorAdd(offset),false);if(chase)domain=chase.Carrier.operatorMultiply(domain);
         if(player){const hull=new llc.m4(null,llc.f3_t),scale=(owner.WebHullScale||1)/chase.HullUnit,center=(owner.WebNativeModels?.[engine.GetRenderNode(owner.ShipCore)]||nodes.Transforms[engine.GetRenderNode(owner.ShipCore)].Model).GetTranslation();hull.Scale(new llc.n3(scale,scale,scale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply((1-(owner.WebHullScale||1))/chase.HullUnit),false);model=model.operatorMultiply(hull);}
         else if(!owner.WebHullModels?.[node]){const trafficShip=owner.Traffic?.find(ship=>ship.Nodes.includes(node)),center=ship>=0?owner.GetShipPosition(ship).f3():trafficShip?engine.GetBodyCenter(trafficShip.Entity).Position.f3():null;if(center){const scale=chase?.Player.WebHullScale||gameRenderer.WebHullScale||1,hull=new llc.m4(null,llc.f3_t);hull.Scale(new llc.n3(scale,scale,scale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply(1-scale),false);model=model.operatorMultiply(hull);}}
         model=model.operatorMultiply(domain);
@@ -918,6 +918,12 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     game.CustomTimeScale = 1; game.DrawCache.RenderTargetMetrics = new llc.n2(width,height,llc.u1_t);
     if (ghg.solarSystemUpdate(game,actualSeconds,gameInput,[]) < 0) throw new Error("Galaxy Hell update failed");
+    spaceChases.forEach(chase=>{
+      if(chase.Active===false)return;
+      chase.Update(Math.max(0,seconds));const ambient=chase.Game,cache=ambient.DrawCache;if(ambient.ShipState.WebHullModels)ambient.ShipState.WebHullModels.length=0;
+      cache.LightPointsWorld.clear();cache.LightColorsWorld.clear();ghg.getLightArrays(ambient.ShipState,ambient.DecoState,cache.LightPointsWorld,cache.LightColorsWorld,ghg.DEBRIS_COLORS);
+      const radius=cache.LightPointsWorld.reduce((value,point)=>Math.max(value,point.Length()),0)+.01554/chase.HullUnit;chase.AreaRadius=Math.max(radius,chase.PreviousAreaRadius||0);chase.PreviousAreaRadius=radius;
+    });
     if(game.ShipState.WebHullModels)game.ShipState.WebHullModels.length=0;const fleetCenter=new llc.m4(world.Engine.Scene.RenderNodes.Transforms[earthNode].Model.Value,llc.f3_t).GetTranslation();
     fleetCenter.y+=earthDiameter*.5*1.05+3.5*world.WebShipScale;
     world.WebShipDomain.SetTranslation(fleetCenter,false);gameDomain.SetTranslation(fleetCenter,false);
@@ -973,12 +979,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     });
     const activeLocations=Array.from(new Set(trafficGrid.Data.flat())).filter(location=>location.Active=location.Distance<=location.ActivityRadius);
     if(activeLocations.length){trafficSeconds+=Math.max(0,seconds);spaceTraffic.Update(trafficSeconds);if(spaceTraffic.WebHullModels)spaceTraffic.WebHullModels.length=0;}
-    spaceChases.forEach((chase,index)=>{
-      chase.Active=activeLocations.some(location=>location.chase===index);if(!chase.Active)return;
-      chase.Update(Math.max(0,seconds));const ambient=chase.Game,cache=ambient.DrawCache;if(ambient.ShipState.WebHullModels)ambient.ShipState.WebHullModels.length=0;
-      cache.LightPointsWorld.clear();cache.LightColorsWorld.clear();ghg.getLightArrays(ambient.ShipState,ambient.DecoState,cache.LightPointsWorld,cache.LightColorsWorld,ghg.DEBRIS_COLORS);
-      const radius=cache.LightPointsWorld.reduce((value,point)=>Math.max(value,point.Length()),0)+.01554/chase.HullUnit;chase.AreaRadius=Math.max(radius,chase.PreviousAreaRadius||0);chase.PreviousAreaRadius=radius;
-    });
+    spaceChases.forEach((chase,index)=>{chase.Active=activeLocations.some(location=>location.chase===index);});
     let trafficNodes=0,trafficPlumes=0,trafficGroups=0,chaseShips=0,chaseShots=0;
     canvas.dataset.activeAreas=String(activeLocations.length);canvas.dataset.activeChases=String(spaceChases.filter(chase=>chase.Active).length);canvas.dataset.areaCell=JSON.stringify([trafficCell.x,trafficCell.y]);
     if(gameRenderer.VertexBuffer.length===game.ShipState.Engine.Scene.Graphics.Meshes.size&&gameRenderer.PixelShader.length){
