@@ -11,7 +11,7 @@ function startCube(gl,canvas,frameStats,world,body) {
   renderer.WebPresentation={Light:new Float32Array(4),Axis:new Float32Array(3),BoltState:new Float32Array(12),Phase:0};
   if(llc.d3dCreateBuffersFromEngineMeshes(gl,graphics.Meshes,graphics.Buffers,renderer.IndexBuffer,renderer.VertexBuffer)<0||llc.d3dCreateTexturesFromEngineSurfaces(gl,graphics.Surfaces,renderer.ShaderResourceView)<0||llc.restorePlanetaryTextures(renderer,graphics,document.getElementById('planet-texture-data'))<0||llc.d3dCreatePixelShadersFromEngineShaders(gl,graphics.Shaders,renderer.PixelShader,'#define LLC_WEB_PRESENTATION\n')<0)throw new Error('Planet viewport resources failed');
   const vertex=renderer.CreateVertexShader('SampleVertexShader','#define LLC_GSOLARSYSTEM_VERTEX\n');if(vertex<0)throw new Error('Planet viewport vertex shader failed');
-  renderer.WebPresentation.VertexShaders=new Map(['psEarth','psCloud'].map(name=>[graphics.Shaders.Names.indexOf(name),vertex]));
+  renderer.WebPresentation.VertexShaders=new Map(graphics.Shaders.Names.flatMap((name,index)=>['psSun','psEarth','psCloud','psTerrestrial','psGasGiant','psIceGiant','psDwarf','psMassiveSolid'].includes(name)?[[index,vertex]]:[]));
   const camera=new llc.SCamera(),figure=canvas.closest('figure'),viewport=canvas.closest('.sgui-window');
   let entity,node,radius,creation;viewport.Body=body;body=-1;
   camera.Target=new llc.n3(0,0,0,llc.f3_t);camera.Angle=llc.math_pi/3;viewport.Camera=camera;viewport.Renderer=renderer;viewport.Scene=scene;canvas.tabIndex=0;canvas.classList.add('planet-surface');canvas.addEventListener('click',()=>document.getElementById('webgl-canvas').dispatchEvent(new CustomEvent('llc-entity-select',{detail:{owner:'Solar system',id:entity}})));
