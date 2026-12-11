@@ -383,7 +383,7 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .article-group ul { gap:6px; padding:4px 6px 10px 23px; font-size:16px; }
 .profile-home [data-window-id="website"] { top:12px; left:12px; width:640px; min-height:160px; height:calc(100% - 24px); }
 .profile-home [data-window-id="cube"] { top:12px; right:12px; width:160px; min-width:128px; min-height:160px; height:220px; }
-.profile-home [data-window-id="camera"] { top:auto; right:12px; bottom:12px; width:360px; height:330px; }
+.profile-home [data-window-id="camera"] { top:auto; right:12px; bottom:12px; width:260px; height:auto; grid-template-rows:26px minmax(0,1fr); background:var(--background); }
 .profile-home [data-window-id="entities"] { top:12px; right:clamp(8px,calc(100% - 488px),184px); width:480px; height:460px; }
 .profile-home .entity-inspector { --entity-tint:#14271f; --entity-edge:#4d9679; min-width:0; font:12px/1.45 "Segoe UI",sans-serif; }
 .profile-home .entity-toolbar { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto auto; gap:4px; margin-bottom:6px; padding-bottom:4px; background:rgb(9,20,18); }
@@ -444,6 +444,23 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .camera-inspector .camera-table th,.profile-home .camera-inspector .camera-table td { padding:3px 5px; }
 .profile-home .camera-inspector summary { padding:4px 0; color:var(--accent); cursor:pointer; }
 .profile-home .camera-inspector details .camera-table { font-size:12px; }
+.profile-home [data-window-id="camera"] .window-titlebar { padding-left:7px; }
+.profile-home [data-window-id="camera"] .window-client { padding:4px; }
+.profile-home [data-window-id="camera"] .camera-inspector { line-height:1.25; }
+.profile-home [data-window-id="camera"] .camera-table { margin-bottom:3px; }
+.profile-home [data-window-id="camera"] .camera-table th,
+.profile-home [data-window-id="camera"] .camera-table td { padding:2px 3px; }
+.profile-home [data-window-id="camera"] .camera-table th[scope="row"][id] { overflow-wrap:anywhere; }
+.profile-home [data-window-id="camera"] .camera-caption { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.profile-home [data-window-id="camera"] #camera-readout-name { color:var(--text); font-size:15px; }
+.profile-home [data-window-id="camera"] .camera-position { padding:2px 3px 3px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+.profile-home [data-window-id="camera"] .camera-position dl { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:3px 0 0; }
+.profile-home [data-window-id="camera"] .camera-position dt { color:var(--muted); }
+.profile-home [data-window-id="camera"] .camera-position dd { margin:2px 0 0; }
+.profile-home [data-window-id="camera"] .camera-readout-details { display:grid; grid-template-columns:1fr 1fr; column-gap:8px; }
+.profile-home [data-window-id="camera"] .camera-readout-details details { min-width:0; }
+.profile-home [data-window-id="camera"] .camera-readout-details details[open] { grid-column:1/-1; }
+.profile-home [data-window-id="camera"] summary { padding:4px 3px; }
 .profile-home [data-window-id="benchmarks"] { top:auto; right:12px; bottom:12px; width:420px; height:350px; background:var(--background); }
 .profile-home .benchmark-inspector .camera-table { width:100%; table-layout:fixed; font-size:11px; }
 .profile-home .benchmark-inspector .camera-table th,.profile-home .benchmark-inspector .camera-table td { padding:4px; overflow-wrap:anywhere; vertical-align:top; }
