@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1120914, count: 111, types: {html: 14224, js: 1060391, css: 46299}};
+const homepageSourceSnapshot = {bytes: 1121155, count: 111, types: {html: 14228, js: 1060628, css: 46299}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -926,6 +926,8 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     world.WebSceneOrigin=new llc.n3(position.x,position.y,position.z,llc.f3_t);
     const renderPosition=position.operatorSubtract(world.WebSceneOrigin),renderTarget=target.operatorSubtract(world.WebSceneOrigin),renderSun=new llc.n3(0,0,0,llc.f3_t).operatorSubtract(world.WebSceneOrigin);
     if (sceneTarget.Begin(device,new llc.n2(width,height,llc.u2_t),new llc.SColorFloat(0,0,0,1)) < 0) throw new Error("Scene target failed");
+    // The native arena camera uses native hull sizes; solar views retain the reduced fleet presentation.
+    world.WebHullScale=cameraSelect.value==='game'?1:.1;gameRenderer.WebHullScale=.1;
     renderer.WebClipNearFar=new llc.minmax(nearFar.Min,Math.min(nearFar.Max,5000*gameScale),llc.f3_t);renderer.WebPresentation.DetailFar=renderer.WebClipNearFar.Max;updateSpaceshipPresentation(secondsTotal,game.ShipState.SpaceshipManager.ShipParts[0].map(part=>game.ShipState.SpaceshipManager.Orbiters[part]),frameCount);
     if (llc.d3dDrawEngineScene(renderer, world.Engine.Scene, new llc.n2(width, height, llc.u1_t), renderSun, renderPosition, renderTarget, nearFar, secondsTotal) < 0) throw new Error("Scene draw failed");
     canvas.dataset.sky=String(renderer.PlanetarySky.count);
@@ -985,7 +987,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     gameRenderer.WebSunDirection=gameDomain.GetInverse().TransformDirection(new llc.n3(0,0,0).operatorSubtract(gameDomain.GetTranslation()).Normalized()).Normalized();
     gameRenderer.WebSunPosition=gameDomain.GetInverse().Transform(new llc.n3(0,0,0));gameRenderer.WebSunBlocker={Position:gameDomain.GetInverse().Transform(world.Engine.Scene.RenderNodes.Transforms[earthNode].Model.GetTranslation().operatorAdd(world.WebSceneOrigin)),Radius:earthDiameter*.5/gameScale};
     gameRenderer.WebShotProjection=renderGameDomain.operatorMultiply(renderer.ConstantBufferScene.VP);gameRenderer.WebShotCount=0;
-    gameRenderer.WebShowPilotLabels=cameraSelect.value==="game"||cameraSelect.value==="ship";gameRenderer.ScoreParticleDrawCount=0;
+    gameRenderer.WebHullScale=world.WebHullScale;gameRenderer.WebShowPilotLabels=cameraSelect.value==="game"||cameraSelect.value==="ship";gameRenderer.ScoreParticleDrawCount=0;
     if (ghg.drawShipsGPU(gameRenderer,game,game.DrawCache,gameVP,new llc.n2(width,height,llc.u1_t),0) < 0) throw new Error("Galaxy Hell draw failed"); canvas.dataset.gameShips=String(game.ShipState.SpaceshipManager.ShipCores.length);canvas.dataset.gameEntities=String(game.ShipState.Engine.Entities.size);canvas.dataset.gameNodes = String(gameRenderer.DrawnNodes);canvas.dataset.stage=String(game.PlayState.GlobalState.Stage);canvas.dataset.players=String(game.PlayState.Constants.Players);canvas.dataset.paused=String(Boolean(game.PlayState.GlobalState.Paused));
     if(llc.drawSpaceshipPlumes(gameRenderer,game.ShipState,renderGameDomain,renderer.ConstantBufferScene)<0)throw new Error("Fleet plume draw failed");canvas.dataset.fleetPlumes=String(gameRenderer.WebPlumes?.VisibleCount||0);canvas.dataset.scoreParticles=String(game.DecoState.ScoreParticles.Scores.length);canvas.dataset.scoreParticlesDrawn=String(gameRenderer.ScoreParticleDrawCount);
     canvas.dataset.celestialEpoch=String(world.Engine.WebCelestialEpochMilliseconds);canvas.dataset.celestialSeconds=String(world.Engine.WebCelestialSeconds);canvas.dataset.trueScale="true";canvas.dataset.kilometersToScene=String(world.Engine.KilometersToScene);canvas.dataset.earthDiameter=String(earthDiameter);canvas.dataset.shipScale=String(world.WebShipScale);canvas.dataset.coreUnit=String(coreUnit);canvas.dataset.gameCoreUnit=String(gameCoreUnit);canvas.dataset.gameScale=String(gameScale);canvas.dataset.playerWorld=JSON.stringify([playerWorld.x,playerWorld.y,playerWorld.z]);
