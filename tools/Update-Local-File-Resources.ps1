@@ -28,7 +28,8 @@ resource.LLCBytes=new TextEncoder().encode(text);document.currentScript.before(r
 });
 '@
         [IO.File]::WriteAllText((Join-Path $Site 'scene-files.js'),$source,[Text.UTF8Encoding]::new($false))
-        $tags+='<script defer src="./scene-files.js?v=text-assets-1"></script>'
+        # profile.js loads these unchanged records through its deferred iframe.
+        # $tags+='<script defer src="./scene-files.js?v=text-assets-1"></script>'
     }
     $tags+='<!-- LLC local file bytes: end -->'
     $block=$tags -join "`n"
