@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1110692, count: 111, types: {html: 14211, js: 1051960, css: 44521}};
+const homepageSourceSnapshot = {bytes: 1110906, count: 111, types: {html: 14228, js: 1052158, css: 44520}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -821,7 +821,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   if (llc.d3dCreatePixelShadersFromEngineShaders(device, graphics.Shaders, renderer.PixelShader,"#define LLC_WEB_PRESENTATION\n") < 0) throw new Error("Shader compilation failed");
   const planetaryVertex = renderer.CreateVertexShader("SampleVertexShader", "#define LLC_GSOLARSYSTEM_VERTEX\n");
   if (planetaryVertex < 0) throw new Error("GSolarSystem vertex shader compilation failed");
-  renderer.WebPresentation.VertexShaders = new Map(["psEarth", "psCloud"].map(name => [graphics.Shaders.Names.indexOf(name), planetaryVertex]));
+  renderer.WebPresentation.VertexShaders = new Map(graphics.Shaders.Names.flatMap((name,index)=>["psSun","psEarth","psCloud","psTerrestrial","psGasGiant","psIceGiant","psDwarf","psMassiveSolid"].includes(name)?[[index,planetaryVertex]]:[]));
   spaceChases.forEach(function(chase){const shipRenderer=chase.Renderer=new llc.Sample3DSceneRenderer();if(shipRenderer.Initialize(device)<0)throw new Error('Chase renderer initialization failed');shipRenderer.IndexBuffer=renderer.IndexBuffer;shipRenderer.VertexBuffer=renderer.VertexBuffer;shipRenderer.ShaderResourceView=renderer.ShaderResourceView;shipRenderer.PixelShader=renderer.PixelShader;chase.Player.WebHullScale=world.WebHullScale;chase.UpdatePresentation=llc.createSpaceshipPresentation(shipRenderer,chase.Player);shipRenderer.WebPresentation.FieldOfView=llc.math_pi/3;});
   const drawPlanetReadouts=llc.createPlanetReadouts(renderer,canvas,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,world.Engine);
   const spaceTraffic=llc.createSpaceTraffic(game.ShipState),trafficPlanets=Array.from(renderer.PlanetaryFacts).filter(([name,body])=>body.type==='planet'),trafficAxis=new llc.n3(0,1,0,llc.f2_t);
