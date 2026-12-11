@@ -18,9 +18,9 @@
 		const worldUp=new llc.n3(0,1,0),held=new Set(),distances=new Map();
 		const movementKeys=new Set(["KeyW","KeyS","KeyA","KeyD","Space","KeyQ","KeyC","KeyZ"]);
 		const timeControl=document.getElementById("time"),timeRate=document.getElementById("time-value"),heldTimeKeys=new Map();
-		let timeScale=llc.f2_t(Number(timeControl?.value??1));
-		timeControl?.addEventListener("input",()=>{heldTimeKeys.clear();timeScale=llc.f2_t(Number(timeControl.value));});
-		if(timeControl)timeControl.title="Hold + to accelerate solar time; hold - to slow it down. The slider sets 0 to 86400x (one Earth day per second).";
+		let timeScale=llc.f2_t(1);
+		timeControl?.addEventListener("input",()=>{heldTimeKeys.clear();const value=Number(timeControl.value);timeScale=llc.f2_t(value<=50?llc.interpolate_linear(0,2,value/50):value<=75?2*Math.pow(25,(value-50)/25):50*Math.pow(1728,(value-75)/25));timeControl.setAttribute("aria-valuetext",timeScale+"× real time");});
+		if(timeControl){timeControl.title="0: paused · ¼: 1× · ½: 2× · ¾: 50× · Maximum: one Earth day per second. Hold + or - to adjust solar time.";timeControl.dispatchEvent(new Event("input"));}
 		let tracking=true,fast=false,selection=null,position=null,front=null,targetCenter=null,distance=0,minimum=.01,selectedPlanet="earth",resetSelection=null;
 		        const nodes=world.Engine.Scene.RenderNodes,earth=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[3]);
         const earthRadius=nodes.BaseTransforms[earth].NodeSize.x*.5,earthRadiusKm=earthRadius/world.Engine.KilometersToScene;
