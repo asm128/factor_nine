@@ -209,7 +209,7 @@
 <script src="ssiege_game.js"></script>
 <script src="galaxy_hell_setup.js"></script>
 <script src="galaxy_hell_update.js"></script>
-<script src="galaxy_hell_draw.js?v=clip-1"></script>
+<script src="galaxy_hell_draw.js?v=resolved-shots-1"></script>
 <script src="galaxy_hell_win32.js"></script>
 <script id="reference-gsolar-earthlit" type="x-shader/x-fragment">#version 300 es
 precision highp float;
@@ -704,11 +704,17 @@ check('shot-visibility-draw',ghg.drawShots(streamRenderer,null,visibilityShots,n
 check('shot-visibility-individual-compaction',streamRenderer.WebShotTrail.Count===3&&streamRenderer.WebShotTrail.Culled===4&&submittedShots===3,{kept:streamRenderer.WebShotTrail.Count,culled:streamRenderer.WebShotTrail.Culled,submitted:submittedShots});
 check('shot-visibility-preserves-native-state',JSON.stringify(visibilityShots)===physicsBefore,visibilityShots.Particles.Position.length);
 const packed=streamRenderer.WebShotTrail.data;check('shot-visibility-keeps-unshortened-segments',packed[0]===.5&&packed[3]===-.5&&packed[7]===-20&&packed[10]===20&&packed[16]===.5&&packed[19]===10,Array.from(packed.slice(0,21)));
-streamRenderer.WebClipNearFar.Max=5000;streamRenderer.ShotSourceTarget.Metrics=new llc.n2(256,256,llc.u1_t);
+const unresolvedShots=new llc.SShots();[10,500].forEach(z=>{const id=unresolvedShots.SpawnForced(new llc.n3(.5,0,z,llc.f2_t),new llc.n3(0,0,1,llc.f2_t),10,1,5);unresolvedShots.PositionDraw[id]=new llc.n3(-.5,0,z,llc.f2_t);});const unresolvedBefore=JSON.stringify(unresolvedShots);
+check('shot-reference-pixel-cutoff-draw',ghg.drawShots(streamRenderer,null,unresolvedShots,new llc.m4(),0,{Team:0,Health:0},visibilityWeapon,null)===0,0);
+check('shot-reference-pixel-cutoff-keeps-close-only',streamRenderer.WebShotTrail.Count===1&&streamRenderer.WebShotTrail.Culled===1&&streamRenderer.WebShotTrail.data[2]===10,{kept:streamRenderer.WebShotTrail.Count,culled:streamRenderer.WebShotTrail.Culled});
+check('shot-reference-pixel-cutoff-keeps-physics',JSON.stringify(unresolvedShots)===unresolvedBefore,unresolvedShots.Particles.Position.length);
+// Keep the far-plane boundary segments resolved so this fixture isolates depth clipping.
+streamRenderer.WebClipNearFar.Max=5000;streamRenderer.ShotSourceTarget.Metrics=new llc.n2(16384,16384,llc.u1_t);
 const boundaryShots=new llc.SShots();[[6000,6001],[5001,4999],[20,20]].forEach(([a,b])=>{const id=boundaryShots.SpawnForced(new llc.n3(.5,0,a,llc.f2_t),new llc.n3(0,0,1,llc.f2_t),10,1,5);boundaryShots.PositionDraw[id]=new llc.n3(-.5,0,b,llc.f2_t);});
 const boundaryBefore=JSON.stringify(boundaryShots);check('shot-native-range-draw-with-clipped-owner',ghg.drawShots(streamRenderer,null,boundaryShots,new llc.m4(),0,{Team:0,Health:0},visibilityWeapon,null)===0,0);
 check('shot-native-range-independent-segments',streamRenderer.WebShotTrail.Count===2&&streamRenderer.WebShotTrail.Culled===1,{kept:streamRenderer.WebShotTrail.Count,culled:streamRenderer.WebShotTrail.Culled});
 check('shot-native-range-preserves-complete-segment',streamRenderer.WebShotTrail.data[2]===5001&&streamRenderer.WebShotTrail.data[5]===4999&&JSON.stringify(boundaryShots)===boundaryBefore,Array.from(streamRenderer.WebShotTrail.data.slice(0,7)));
+streamRenderer.ShotSourceTarget.Metrics=new llc.n2(256,256,llc.u1_t);
 const particleGame={DecoState:new ghg.SDecoState()};[[0,0,6000,1],[0,0,20,.5],[1000,0,10,.6],[0,0,-10,.7],[0,0,25,.8]].forEach(([x,y,z,brightness])=>particleGame.DecoState.Debris.Create(new llc.n3(x,y,z,llc.f2_t),new llc.n3(0,0,1,llc.f2_t),10,brightness));
 const particlesBefore=JSON.stringify(particleGame.DecoState.Debris);check('debris-independent-range-draw',ghg.drawDebrisGPU(streamRenderer,particleGame)===0,0);
 check('debris-independent-range-compaction',streamRenderer.WebDebris.count===2&&streamRenderer.WebDebris.data[2]===20&&streamRenderer.WebDebris.data[10]===25,streamRenderer.WebDebris.count);

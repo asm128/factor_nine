@@ -115,7 +115,7 @@ const matrixTransform = new llc.m4(null,llc.f2_t); matrixTransform.Identity(); m
                     const a=view.Transform(position),b=view.Transform(previous),closest=Math.max(nearFar.Min,Math.min(a.z,b.z));
                     clip.A=a;clip.B=clip.C=b;
                     limits.Min=nearFar.Min-headDepth;limits.Max=nearFar.Max+headDepth;
-                    if(clip.CulledZ(limits)||visibilityRadius/closest<1/255)continue;
+                    if(clip.CulledZ(limits)||visibilityRadius/closest<1)continue;
                     if(a.z>nearFar.Min&&b.z>nearFar.Min){
                         clip.A=renderer.WebShotProjection.Transform(position);clip.B=clip.C=renderer.WebShotProjection.Transform(previous);
                         const halo=Math.max(width,headRadius)*pixelsPerUnit/closest;
