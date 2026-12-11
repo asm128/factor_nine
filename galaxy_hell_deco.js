@@ -14,9 +14,11 @@
 		return explosions.push(explosion) - 1;
 	};
 	ghg.decoUpdate = function decoUpdate(decoState,secondsLastFrame,relativeSpeed,screenMetrics) {
-		decoState.Stars.Update(screenMetrics,llc.f2_t(secondsLastFrame)); decoState.ScoreParticles.Update(llc.f2_t(secondsLastFrame)); decoState.Debris.Update(llc.f2_t(secondsLastFrame));
+		decoState.Stars.Update(screenMetrics,llc.f2_t(secondsLastFrame)); decoState.ScoreParticles.Update(llc.f2_t(secondsLastFrame));
+		if(ghg.DebrisEnabled!==false){decoState.Debris.Update(llc.f2_t(secondsLastFrame));
 		const randDebris = llc.rand(); decoState.Debris.Create(new llc.n3(200,(randDebris % 2 ? -1 : 1) * (randDebris % 400),(randDebris % 3 ? -1 : 1) * (randDebris % 400),llc.f2_t),new llc.n3(-1,0,0,llc.f2_t),400,2);
 		for (let iParticle = 0; iParticle < decoState.Debris.Particles.Position.length; ++iParticle) { const position = decoState.Debris.Particles.Position[iParticle]; position.x = llc.f2_t(position.x - llc.f2_t(relativeSpeed * secondsLastFrame)); }
+		}
 		for (let iExplosion = 0; iExplosion < decoState.Explosions.length; ++iExplosion) {
 			const explosion = decoState.Explosions[iExplosion]; explosion.Update(llc.f2_t(secondsLastFrame));
 			for (let iParticle = 0; iParticle < explosion.Particles.Position.length; ++iParticle) { const position = explosion.Particles.Position[iParticle]; position.x = llc.f2_t(position.x - llc.f2_t(relativeSpeed * secondsLastFrame)); }
