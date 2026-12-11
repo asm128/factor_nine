@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1126463, count: 111, types: {html: 14267, js: 1065897, css: 46299}};
+const homepageSourceSnapshot = {bytes: 998586, count: 110, types: {html: 14202, js: 938085, css: 46299}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -289,7 +289,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const benchmarks=element('div','camera-inspector benchmark-inspector'),benchmarkTable=element('table','camera-table'),benchmarkHead=element('thead'),benchmarkBody=element('tbody'),benchmarkHeading=element('tr'),benchmarkCells=new Map();
   ['Measurement','Value','Reference','Comparison'].forEach(title=>benchmarkHeading.append(element('th','',title)));benchmarkHead.append(benchmarkHeading);benchmarkTable.append(benchmarkHead,benchmarkBody);benchmarks.append(benchmarkTable);
   [['navigation','Website loading','250 ms first / 150 ms reload','Navigation start to profile DOM ready'],['webgl','WebGL scene','35 ms / 30 FPS','Running main scene frame interval, including update and WebGL submission; separate from the DOM construction meter'],['source','Source','1,000 KB target','Initial HTML + JavaScript + CSS, uncompressed; excludes separately loaded images and deferred documents'],['html','HTML','22 KiB median','2025 HTTP Archive desktop home-page HTML encoded body bytes'],['js','JavaScript','697 KiB median','2025 HTTP Archive desktop home-page JavaScript encoded body bytes'],['css','CSS','82 KiB median','2025 HTTP Archive desktop home-page CSS encoded body bytes']].forEach(([id,title,reference,basis])=>{const row=element('tr'),label=element('th','',title),value=element('td','','Pending'),comparison=element('td','','No median reference');label.scope='row';row.title=basis;value.id='benchmark-'+id;row.append(label,value,element('td','',reference),comparison);benchmarkBody.append(row);benchmarkCells.set(id,{value,comparison});});
-  const benchmarkNotes=element('details','benchmark-notes'),benchmarkSummary=element('summary','','Measurement basis');benchmarkNotes.append(benchmarkSummary,element('p','','Source uses uncompressed initial files. Type comparisons use encoded body bytes only when the browser exposes every initial file size; local-file sizes are shown without a transfer comparison. No combined-source or WebGL scene median has been established.'),link('HTTP Archive 2025 desktop type medians','https://almanac.httparchive.org/en/2025/page-weight#median-page-by-the-bytes'));benchmarks.append(benchmarkNotes);
+  const benchmarkNotes=element('details','benchmark-notes'),benchmarkSummary=element('summary','','Measurement basis');benchmarkNotes.append(benchmarkSummary,element('p','','Source uses uncompressed initial files; deferred scene data, article bodies and media are excluded. Type comparisons use encoded body bytes only when the browser exposes every initial file size; local-file sizes are shown without a transfer comparison. No combined-source or WebGL scene median has been established.'),link('HTTP Archive 2025 desktop type medians','https://almanac.httparchive.org/en/2025/page-weight#median-page-by-the-bytes'));benchmarks.append(benchmarkNotes);
   addViewport('benchmarks','Benchmarks',benchmarks);
   const entityPanel=element('div','entity-inspector'),entityToolbar=element('div','entity-toolbar'),entityOwner=element('select'),entityIndex=element('select'),entityGo=element('button','','Go to'),entityState=element('button','','JS state'),entityJSON=element('button','','JSON'),entityTable=element('div'),entitySerialized=element('pre','entity-json');
   entityOwner.id='entity-owner';entityOwner.setAttribute('aria-label','Entity manager');entityIndex.id='entity-index';entityIndex.setAttribute('aria-label','Entity');entityState.type=entityJSON.type='button';entitySerialized.hidden=true;
@@ -652,7 +652,7 @@ viewportNodes.forEach(viewport=>viewport.classList.add("is-minimized"));updateVi
 });
 
 llc.FileBaseURI=new URL("./ssiege/",document.currentScript.src).href;
-window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"setTimeout"](function () {
+window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"setTimeout"](async function () {
  "use strict";
  const canvas = document.getElementById("webgl-canvas"), status = document.getElementById("status");
  const cameraSelect = document.getElementById("camera"), timeControl = document.getElementById("time"), timeValue = document.getElementById("time-value");
@@ -660,6 +660,11 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
  document.getElementById("interface-toggle").addEventListener("click", function () { const hidden=document.body.classList.toggle("interface-hidden");this.setAttribute("aria-checked",String(!hidden)); });
 
  try {
+  await new Promise((resolve,reject)=>{
+   const frame=document.createElement("iframe");frame.hidden=true;frame.title="Scene resources";
+   frame.onload=()=>{try{const files=frame.contentDocument.querySelectorAll("script[data-llc-file]");if(!files.length)throw new Error("Scene resources could not be loaded");document.head.append(...files);resolve();}catch(error){reject(error);}finally{frame.remove();}};
+   frame.srcdoc='<script src="./scene-files.js?v=reference-trails-1"><\/script>';document.body.append(frame);
+  });
   canvas.width = Math.round(innerWidth * devicePixelRatio); canvas.height = Math.round(innerHeight * devicePixelRatio);
   const device = canvas.getContext("webgl2", {alpha:false, antialias:false});
   if (!device) throw new Error("WebGL2 is unavailable");
