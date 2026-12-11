@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1110188, count: 111, types: {html: 13952, js: 1051715, css: 44521}};
+const homepageSourceSnapshot = {bytes: 1110692, count: 111, types: {html: 14211, js: 1051960, css: 44521}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -655,9 +655,9 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
  "use strict";
  const canvas = document.getElementById("webgl-canvas"), status = document.getElementById("status");
  const cameraSelect = document.getElementById("camera"), timeControl = document.getElementById("time"), timeValue = document.getElementById("time-value");
- timeControl.setAttribute("aria-label","Solar system time scale");const solarTimeReset=element("button","solar-time-reset","1×");solarTimeReset.id="solar-time-reset";solarTimeReset.type="button";solarTimeReset.title="Reset solar time to real time";solarTimeReset.setAttribute("aria-label",solarTimeReset.title);timeValue.after(solarTimeReset);solarTimeReset.addEventListener("click",()=>{timeControl.value="1";timeControl.dispatchEvent(new Event("input"));solarTimeReset.blur();});const timeLabel=element("label","solar-time-label","Solar");timeLabel.htmlFor=timeControl.id;timeControl.before(timeLabel);
+ timeControl.setAttribute("aria-label","Solar system time scale");const solarTimeReset=element("button","solar-time-reset","1×");solarTimeReset.id="solar-time-reset";solarTimeReset.type="button";solarTimeReset.title="Reset solar time to real time";solarTimeReset.setAttribute("aria-label",solarTimeReset.title);timeValue.after(solarTimeReset);solarTimeReset.addEventListener("click",()=>{timeControl.value="25";timeControl.dispatchEvent(new Event("input"));solarTimeReset.blur();});const timeLabel=element("label","solar-time-label","Solar");timeLabel.htmlFor=timeControl.id;timeControl.before(timeLabel);
  document.getElementById("interface-toggle").addEventListener("click", function () { const hidden=document.body.classList.toggle("interface-hidden");this.setAttribute("aria-checked",String(!hidden)); });
- timeControl.addEventListener("input", function () { timeValue.textContent = Number(timeControl.value).toFixed(2) + "×"; });
+
  try {
   canvas.width = Math.round(innerWidth * devicePixelRatio); canvas.height = Math.round(innerHeight * devicePixelRatio);
   const device = canvas.getContext("webgl2", {alpha:false, antialias:false});
@@ -697,7 +697,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   cameraSelect.addEventListener("change",()=>{Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);if((cameraSelect.value==='game'||cameraSelect.value==='ship')&&document.querySelector('[data-window-id="game-controls"]').classList.contains('is-closed'))document.querySelector('[data-taskbar-window="game-controls"]').click();});
   const pauseButton=document.getElementById("pause-game");
   const gameTimeLabel=document.createElement("label"),gameTimeName=document.createElement("span"),gameTimeControl=timeControl.cloneNode(false),gameTimeValue=document.createElement("output");
-  gameTimeLabel.className="game-time-control";gameTimeLabel.htmlFor="game-time";gameTimeName.textContent="Game time";gameTimeControl.id="game-time";gameTimeControl.value=String(game.CustomTimeScale??1);gameTimeControl.setAttribute("aria-label","Game time scale");gameTimeValue.setAttribute("for","game-time");gameTimeValue.textContent=Number(gameTimeControl.value).toFixed(2)+"×";gameTimeLabel.append(gameTimeName,gameTimeControl,gameTimeValue);pauseButton.before(gameTimeLabel);
+  gameTimeLabel.className="game-time-control";gameTimeLabel.htmlFor="game-time";gameTimeName.textContent="Game time";gameTimeControl.id="game-time";gameTimeControl.max="86400";gameTimeControl.step="0.0001";gameTimeControl.removeAttribute("list");gameTimeControl.removeAttribute("aria-valuetext");gameTimeControl.value=String(game.CustomTimeScale??1);gameTimeControl.setAttribute("aria-label","Game time scale");gameTimeValue.setAttribute("for","game-time");gameTimeValue.textContent=Number(gameTimeControl.value).toFixed(2)+"×";gameTimeLabel.append(gameTimeName,gameTimeControl,gameTimeValue);pauseButton.before(gameTimeLabel);
   gameTimeControl.addEventListener("input",()=>{game.CustomTimeScale=Number(gameTimeControl.value);gameTimeValue.textContent=game.CustomTimeScale.toFixed(2)+"×";});
   const quickPause=document.createElement("button");quickPause.id="scene-pause";quickPause.type="button";document.getElementById("game-menu").before(quickPause);
   function showPauseState(){const paused=Boolean(game.PlayState.GlobalState.Paused);pauseButton.textContent=paused?"Resume":"Pause";quickPause.textContent=paused?"▶":"Ⅱ";quickPause.title=paused?"Resume game":"Pause game";quickPause.setAttribute("aria-label",quickPause.title);quickPause.setAttribute("aria-pressed",String(paused));}
