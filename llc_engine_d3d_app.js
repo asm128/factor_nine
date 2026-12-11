@@ -40,11 +40,14 @@
 	};
 	const getNodeTransform = function getNodeTransform(nodeManager, iNode, constants, nodeConstants, model = null) {
 		const source = nodeManager.Transforms[iNode];
-		nodeConstants.Material = new llc.SRenderMaterial(source.Material); nodeConstants.Model.Assign(source.Model); nodeConstants.MVP.Assign(source.MVP); nodeConstants.ModelInverse.Assign(source.ModelInverse); nodeConstants.ModelInverseTranspose.Assign(source.ModelInverseTranspose); nodeConstants.PaddingC = source.PaddingC;
+		// Retained source copies: callers select the material and the matrices are rebuilt below.
+		/* nodeConstants.Material = new llc.SRenderMaterial(source.Material); nodeConstants.MVP.Assign(source.MVP); nodeConstants.ModelInverse.Assign(source.ModelInverse); nodeConstants.ModelInverseTranspose.Assign(source.ModelInverseTranspose); */
+		if (!model) nodeConstants.Model.Assign(source.Model); nodeConstants.PaddingC = source.PaddingC;
 		nodeConstants.Model = model || nodeManager.BaseTransforms[iNode].Model.operatorMultiply(nodeConstants.Model);
-		nodeConstants.ModelInverse = nodeConstants.Model.GetInverse(); nodeConstants.ModelInverseTranspose = nodeConstants.ModelInverse.GetTranspose();
+		nodeConstants.ModelInverse = nodeConstants.Model.GetInverse(); /* nodeConstants.ModelInverseTranspose = nodeConstants.ModelInverse.GetTranspose(); */
 		nodeConstants.MVP = nodeConstants.Model.operatorMultiply(constants.View).operatorMultiply(constants.Perspective);
-		nodeConstants.Model = nodeConstants.Model.GetTranspose(); nodeConstants.ModelInverse = nodeConstants.ModelInverse.GetTranspose(); nodeConstants.ModelInverseTranspose = nodeConstants.ModelInverseTranspose.GetTranspose(); nodeConstants.MVP = nodeConstants.MVP.GetTranspose();
+		// The two inverse-transpose operations cancel; keep the original inverse for that upload.
+		nodeConstants.Model = nodeConstants.Model.GetTranspose(); nodeConstants.ModelInverseTranspose = nodeConstants.ModelInverse; nodeConstants.ModelInverse = nodeConstants.ModelInverse.GetTranspose(); /* nodeConstants.ModelInverseTranspose = nodeConstants.ModelInverseTranspose.GetTranspose(); */ nodeConstants.MVP = nodeConstants.MVP.GetTranspose();
 		const size = nodeManager.BaseTransforms[iNode].NodeSize; nodeConstants.NodeSize = new llc.n3(size.x, size.y, size.z, llc.f2_t);
 		return 0;
 	};
