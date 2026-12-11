@@ -2,7 +2,6 @@
 	"use strict";
 	const sourceURI = document.currentScript.src;
 	ghg.drawDebrisGPU = function drawDebrisGPU(renderer,game) {
-		if(ghg.DebrisEnabled===false){if(renderer.WebDebris)renderer.WebDebris.count=0;return 0;}
 		const debris=game.DecoState.Debris,count=debris.Particles.Position.length,device=renderer.DeviceResources;
 		if(!count){if(renderer.WebDebris)renderer.WebDebris.count=0;return 0;}
 		if(renderer.WebClipView&&renderer.WebClipNearFar&&renderer.WebClipNearFar.Min>=renderer.WebClipNearFar.Max){if(renderer.WebDebris)renderer.WebDebris.count=0;return 0;}

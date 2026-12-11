@@ -1,7 +1,5 @@
 (function (llc,ghg) {
 	"use strict";
-	// Disable the effect for every game instance while retaining its implementation.
-	ghg.DebrisEnabled = false;
 	ghg.SStars = class SStars {
 		constructor() { this.Position = []; this.Speed = []; this.Brightness = []; }
 		Reset(targetSize,starCount = 128) {
@@ -28,21 +26,18 @@
 	ghg.SDebris = class SDebris {
 		constructor() { this.Brightness = new llc.array_pod(); this.Particles = new llc.SParticles3(); }
 		Remove(index) { this.Brightness.remove_unordered(index); return this.Particles.Remove(index); }
-		Create(position,direction,speed,brightness) { if(ghg.DebrisEnabled===false)return 0;this.Particles.Create(position,direction,speed); return this.Brightness.push_back(llc.f2_t(brightness)); }
+		Create(position,direction,speed,brightness) { this.Particles.Create(position,direction,speed); return this.Brightness.push_back(llc.f2_t(brightness)); }
 		SpawnSpherical(countDebris,position,speedDebris,brightness) {
-			if(ghg.DebrisEnabled===false)return 0;
 			countDebris = llc.u2_t(countDebris); const randUnit = llc.math_2pi / 32767;
 			for (let iDebris = 0; iDebris < countDebris; ++iDebris) { const direction = new llc.n3(0,1,0,llc.f2_t); direction.RotateX(llc.rand() * randUnit); direction.RotateY(llc.rand() * randUnit); direction.Normalize(); this.Create(position,direction,speedDebris,brightness); }
 			return 0;
 		}
 		SpawnDirected(countDebris,noiseFactor,direction,position,speedDebris,brightness) {
-			if(ghg.DebrisEnabled===false)return 0;
 			countDebris = llc.u2_t(countDebris); const randUnit = llc.math_2pi / 32767;
 			for (let iDebris = 0; iDebris < countDebris; ++iDebris) { const finalDirection = new llc.n3(0,1,0,llc.f2_t); finalDirection.RotateX(llc.rand() * randUnit); finalDirection.RotateY(llc.rand() * randUnit); finalDirection.Normalize(); this.Create(position,llc.interpolate_linear(direction,finalDirection,noiseFactor),speedDebris,brightness); }
 			return 0;
 		}
 		Update(secondsLastFrame) {
-			if(ghg.DebrisEnabled===false)return 0;
 			secondsLastFrame = llc.f2_t(secondsLastFrame); this.Particles.IntegrateSpeed(secondsLastFrame);
 			for (let iShot = 0; iShot < this.Particles.Position.length; ++iShot) {
 				this.Brightness[iShot] = llc.f2_t(this.Brightness[iShot] - secondsLastFrame);
