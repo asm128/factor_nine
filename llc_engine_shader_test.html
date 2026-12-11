@@ -185,7 +185,7 @@
 <script src="llc_engine_shader.js"></script>
 <script src="llc_rigid_body.js"></script>
 <script src="llc_engine.js"></script>
-<script src="llc_spaceship.js?v=reference-arrival-1"></script>
+<script src="llc_spaceship.js?v=plume-visibility-1"></script>
 <script src="llc_galaxy_hell_ships.js"></script>
 <script src="llc_galaxy_hell_draw.js?v=clip-1"></script>
 <script src="llc_galaxy_hell.js"></script>
@@ -726,6 +726,9 @@ const plumeWorld={Engine:new llc.SEngine(),PlumeNodes:[]},plumeRenderer=new llc.
 [10,6000].forEach(z=>{const id=plumeWorld.Engine.Scene.RenderNodes.Create();plumeWorld.PlumeNodes.push(id);plumeWorld.Engine.Scene.RenderNodes.Transforms[id].Model.SetTranslation(new llc.n3(0,0,z,llc.f2_t),false);});
 plumeRenderer.ConstantBufferScene.View.Identity();plumeRenderer.ConstantBufferScene.Perspective.FieldOfView(llc.math_pi*.5,1,1,100000000);plumeRenderer.WebClipNearFar=new llc.minmax(1,5000,llc.f3_t);const plumeFlags=JSON.stringify(plumeWorld.Engine.Scene.RenderNodes.Flags);
 check('plume-independent-range-draw',llc.drawSpaceshipPlumes(plumeRenderer,plumeWorld,plumeDomain)===0&&plumeRenderer.WebPlumes.VisibleCount===1,plumeRenderer.WebPlumes.VisibleCount);
+const nearPlume=Array.from(plumeRenderer.WebPlumes.data.slice(0,7));plumeRenderer.WebClipNearFar.Max=100000000;
+check('plume-source-projected-size-cull',llc.drawSpaceshipPlumes(plumeRenderer,plumeWorld,plumeDomain)===0&&plumeRenderer.WebPlumes.VisibleCount===1,plumeRenderer.WebPlumes.VisibleCount);
+check('plume-close-upload-and-native-flags-unchanged',nearPlume.every((value,index)=>Object.is(value,plumeRenderer.WebPlumes.data[index]))&&JSON.stringify(plumeWorld.Engine.Scene.RenderNodes.Flags)===plumeFlags,Array.from(plumeRenderer.WebPlumes.data.slice(0,7)));
 plumeRenderer.WebClipNearFar.Max=5;check('plume-independent-range-rejects-far',llc.drawSpaceshipPlumes(plumeRenderer,plumeWorld,plumeDomain)===0&&plumeRenderer.WebPlumes.VisibleCount===0&&JSON.stringify(plumeWorld.Engine.Scene.RenderNodes.Flags)===plumeFlags,plumeRenderer.WebPlumes.VisibleCount);
 plumeRenderer.WebClipNearFar=undefined;plumeWorld.WebHullModels=plumeWorld.PlumeNodes.map((id,index)=>{const model=new llc.m4(null,llc.f3_t);model.RotationZ(.7+index);model.SetTranslation(new llc.n3(20+index,30-index,40+index,llc.f3_t),false);return model;});plumeDomain.RotationY(.43);plumeDomain.SetTranslation(new llc.n3(.253,-.00004,.00008,llc.f3_t),false);plumeRenderer.ConstantBufferScene.View.LookAt(new llc.n3(.253,.00007,-.00001,llc.f2_t),new llc.n3(.253,0,0,llc.f2_t),new llc.n3(0,1,0,llc.f2_t));
 const expectedPlumes=new Float32Array(plumeWorld.PlumeNodes.flatMap(id=>{const m=plumeWorld.WebHullModels[id].operatorMultiply(plumeDomain).operatorMultiply(plumeRenderer.ConstantBufferScene.View).Value;return [m[12]-1.1*m[4],m[13]-1.1*m[5],m[14]-1.1*m[6],.24*Math.hypot(m[4],m[5],m[6]),1.75*m[4],1.75*m[5],1.75*m[6]];}));
