@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1126186, count: 111, types: {html: 14273, js: 1065614, css: 46299}};
+const homepageSourceSnapshot = {bytes: 1126191, count: 111, types: {html: 14267, js: 1065625, css: 46299}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -978,7 +978,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
       trafficGrid.Data.forEach((area,index)=>{const x=trafficCell.x+index%3-1,z=trafficCell.y+Math.floor(index/3)-1;if(x>=minimum.x&&x<=maximum.x&&z>=minimum.y&&z<=maximum.y)area.push(location);});
     });
     const activeLocations=Array.from(new Set(trafficGrid.Data.flat())).filter(location=>location.Active=location.Distance<=location.ActivityRadius);
-    if(activeLocations.length){trafficSeconds+=Math.max(0,seconds);spaceTraffic.Update(trafficSeconds);if(spaceTraffic.WebHullModels)spaceTraffic.WebHullModels.length=0;}
+    if(activeLocations.length&&seconds>0){trafficSeconds+=seconds;spaceTraffic.Update(trafficSeconds);if(spaceTraffic.WebHullModels)spaceTraffic.WebHullModels.length=0;}
     spaceChases.forEach((chase,index)=>{chase.Active=activeLocations.some(location=>location.chase===index);});
     let trafficNodes=0,trafficPlumes=0,trafficGroups=0,chaseShips=0,chaseShots=0;
     canvas.dataset.activeAreas=String(activeLocations.length);canvas.dataset.activeChases=String(spaceChases.filter(chase=>chase.Active).length);canvas.dataset.areaCell=JSON.stringify([trafficCell.x,trafficCell.y]);
