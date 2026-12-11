@@ -401,8 +401,9 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home [data-window-id="camera"] { top:auto; right:12px; bottom:12px; width:260px; height:auto; grid-template-rows:26px minmax(0,1fr); background:var(--background); }
 .profile-home [data-window-id="entities"] { top:12px; right:clamp(8px,calc(100% - 488px),184px); width:480px; height:460px; }
 .profile-home .entity-inspector { --entity-tint:#14271f; --entity-edge:#4d9679; min-width:0; font:12px/1.45 "Segoe UI",sans-serif; }
-.profile-home .entity-toolbar { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto auto; gap:4px; margin-bottom:6px; padding-bottom:4px; background:rgb(9,20,18); }
+.profile-home .entity-toolbar { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto auto auto; gap:4px; margin-bottom:6px; padding-bottom:4px; background:rgb(9,20,18); }
 .profile-home .entity-toolbar select,.profile-home .entity-toolbar button { min-width:0; height:26px; padding:2px 5px; font:inherit; }
+.profile-home .entity-toolbar select { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .profile-home .entity-toolbar select,.profile-home .entity-toolbar button,.profile-home .entity-value input,.profile-home .entity-value button { color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:2px; }
 .profile-home .entity-toolbar button[aria-pressed="true"] { color:var(--accent); border-color:var(--accent); }
 .profile-home .entity-value { display:flex; align-items:start; gap:4px; min-width:0; }

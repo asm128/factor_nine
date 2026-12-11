@@ -59,7 +59,7 @@
                 world.Engine.SetOrientation(servo.grip,new llc.quat(0,0,0,1,llc.f2_t).CreateFromAxisAngle(axisZ,servo.elbow.Value).operatorMultiply(new llc.quat(0,0,0,1,llc.f2_t).CreateFromAxisAngle(axisY,servo.roll)));
             });
             world.Engine.Update(0);
-            nativeModels=world.Engine.Scene.RenderNodes.Transforms.map(transform=>new llc.m4(transform.Model.Value,transform.Model.cast));presentationFrame=frame;
+            nativeModels=world.Engine.Scene.RenderNodes.Transforms.map(transform=>new llc.m4(transform.Model.Value,transform.Model.cast));world.WebNativeModels=nativeModels;presentationFrame=frame;
             }
             if(parts){if(!craneNodes)craneNodes=cranes.map((crane,index)=>world.Engine.Entities.Entities.slice(crane,cranes[index+1]===undefined?world.Engine.Entities.size:cranes[index+1]).map(entity=>entity.RenderNode).filter(node=>world.WebShipNodes.has(node)));const dead=parts.every(part=>part.Health.Value<=0);world.WebShipNodes.forEach(node=>world.Engine.Scene.RenderNodes.Flags[node].NoDraw=dead);craneNodes.forEach((nodes,index)=>nodes.forEach(node=>world.Engine.Scene.RenderNodes.Flags[node].NoDraw=parts[index].Health.Value<=0));}
             if(world.WebShipDomain){
