@@ -21,7 +21,7 @@
 		let timeScale=llc.f2_t(1);
 		timeControl?.addEventListener("input",()=>{heldTimeKeys.clear();const value=Number(timeControl.value);timeScale=llc.f2_t(value<=50?llc.interpolate_linear(0,2,value/50):value<=75?2*Math.pow(25,(value-50)/25):50*Math.pow(1728,(value-75)/25));timeControl.setAttribute("aria-valuetext",timeScale+"× real time");});
 		if(timeControl){timeControl.title="0: paused · ¼: 1× · ½: 2× · ¾: 50× · Maximum: one Earth day per second. Hold + or - to adjust solar time.";timeControl.dispatchEvent(new Event("input"));}
-		let tracking=true,fast=false,selection=null,position=null,front=null,targetCenter=null,distance=0,minimum=.01,selectedPlanet="earth",resetSelection=null;
+		let tracking=true,fast=false,selection=null,position=null,front=null,targetCenter=null,distance=0,minimum=.01,selectedPlanet="earth",resetSelection=null,entityFocus=null,entityFocusReady=false;
 		        const nodes=world.Engine.Scene.RenderNodes,earth=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[3]);
         const earthRadius=nodes.BaseTransforms[earth].NodeSize.x*.5,earthRadiusKm=earthRadius/world.Engine.KilometersToScene;
         const approachRadius=3,eyeHeight=.00002,atmosphereRadius=1.16,radians=Math.PI/180;
@@ -185,6 +185,7 @@ position.AddScaled(toTarget,1-distance/range);
 		},{passive:false});
 		["touchend","touchcancel","blur"].forEach(type=>window.addEventListener(type,()=>{pinchDistance=0;dragTouch=null;}));
 		const updateCamera=function(duration,pose){
+			if(select.value==="entity"&&entityFocus){const entity=entityFocus();if(entity.ready&&!entityFocusReady){selection=null;distances.delete("entity");}entityFocusReady=entity.ready;if(selection==="entity"&&tracking&&targetCenter)position.operatorAddAssign(entity.target.operatorSubtract(targetCenter));pose={...pose,target:entity.target,position:entity.target.operatorSubtract((front||world.Camera.Target.operatorSubtract(world.Camera.Position).Normalized()).operatorMultiply(entity.radius*6))};}
 			mode.disabled=!active();
 			if(!active()){held.clear();canvas.dataset.cameraMode="Follow";return pose;}
 			targetCenter=pose.target;bodyIndex=select.value==="earth"?3:select.value.startsWith("body-")?Number(select.value.slice(5)):-1;bodyNode=bodyIndex<0?-1:world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[bodyIndex]);bodyRadius=bodyNode<0?0:nodes.BaseTransforms[bodyNode].NodeSize.x*.5;bodyModel=bodyNode<0?null:nodes.Transforms[bodyNode].Model;
@@ -237,6 +238,7 @@ position.AddScaled(toTarget,1-distance/range);
             canvas.dataset.cameraMode=tracking?"Orbit":"Free";canvas.dataset.cameraPosition=JSON.stringify([position.x,position.y,position.z]);canvas.dataset.cameraFront=JSON.stringify([front.x,front.y,front.z]);
 			return {position,target:position.operatorAdd(front.operatorMultiply(distance)),up,nearFar:new llc.minmax(surface?Math.max(1e-14,Math.min(distance*.005,surface.height*surface.radius*.25)):Math.max(1e-14,Math.min(.1,distance*.005)),pose.nearFar.Max,llc.f2_t)};
 		};
+		updateCamera.focus=function(read){if(selection!==null&&distances.has(selection))distances.get(selection).distance=distance;entityFocus=read;entityFocusReady=false;selection=null;surface=null;held.clear();fast=false;distances.delete("entity");select.value="entity";select.dispatchEvent(new Event("change"));};
 		// Recover test_gpk_solarsystem's float time control; body motion remains engine-owned.
 		updateCamera.updateTimeScale=function(duration){
 			const previous=timeScale,seconds=llc.f2_t(duration),directions=[...heldTimeKeys.values()];
