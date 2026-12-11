@@ -134,9 +134,10 @@
 		if(renderer.WebProjectilePresentation){
 			// The retained profile chase lights hulls from shots and exhaust, without arcade ship-core glow.
 			lightPoints=cache.LightPointsModel;lightColors=cache.LightColorsModel;lightPoints.clear();lightColors.clear();
-			if(ghg.getLightArraysFromShips(game.ShipState,lightPoints,lightColors,false)<0)return -1;
+			if(ghg.getLightArraysFromShips(game.ShipState,lightPoints,lightColors,false,true)<0)return -1;
 		}
-		for (let iLight = 0; iLight < lightPoints.length; ++iLight) { const light = new llc.SRenderLight(); light.Position = lightPoints[iLight].f2(); light.Color.Diffuse = new llc.SColorFloat(new llc.SColorBGRA(lightColors[iLight])); light.Range = 10; if (renderer.RenderCache.LightsWorld.push_back(light) < 0) return -1; }
+		// Reference lightRange/hullUnit = (10*.00475)/.0011875 = 40 native hull units.
+		for (let iLight = 0; iLight < lightPoints.length; ++iLight) { const light = new llc.SRenderLight(); light.Position = lightPoints[iLight].f2(); light.Color.Diffuse = new llc.SColorFloat(new llc.SColorBGRA(lightColors[iLight])); light.Range = renderer.WebProjectilePresentation?40:10; if (renderer.RenderCache.LightsWorld.push_back(light) < 0) return -1; }
 		const pulse = Math.abs(llc.f2_t(Math.sin(llc.f2_t(llc.f2_t(game.DecoState.AnimationTime) * 3)))); let drawn = 0;
 		for (let iShip = 0; iShip < game.ShipState.SpaceshipManager.ShipCores.length; ++iShip) {
 			const ship = game.ShipState.SpaceshipManager.ShipCores[iShip]; if (ship.Health <= 0 && ship.Team) continue; const color = new llc.SColorFloat(iShip < game.PlayState.Constants.Players ? new llc.SColorBGRA(game.Pilots[iShip].Color) : llc.RED), emission = pulse < .5 ? new llc.SColorFloat() : color.operatorMultiplyF3(pulse * .5);
