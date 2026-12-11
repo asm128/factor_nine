@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1122480, count: 111, types: {html: 14221, js: 1061960, css: 46299}};
+const homepageSourceSnapshot = {bytes: 1124888, count: 111, types: {html: 14223, js: 1064366, css: 46299}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -863,23 +863,33 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     const owner=entityManagers.get(event.detail.owner)?.(),engine=owner?.Engine,id=event.detail.id,node=engine?.Entities.Entities[id]?.RenderNode;
     if(!engine?.Scene.RenderNodes.Transforms[node])return;
     const chaseIndex=spaceChases.findIndex(chase=>owner===chase.Game.ShipState||owner===chase.Player),chase=spaceChases[chaseIndex],player=chase&&owner===chase.Player;
-    const ship=owner===game.ShipState?owner.ShipCoreEntity.findIndex(core=>core===id||core===engine.Entities.Entities[id].Parent||core===engine.Entities.Entities[engine.Entities.Entities[id].Parent]?.Parent):-1;
-    const location=(owner===spaceTraffic||chase?trafficLocations.filter(area=>area.Domain&&(chase?area.chase===chaseIndex:true)).sort((a,b)=>a.Distance-b.Distance):[])[0];
+    const ship=owner.ShipCoreEntity?.findIndex(core=>core===id||core===engine.Entities.Entities[id].Parent||core===engine.Entities.Entities[engine.Entities.Entities[id].Parent]?.Parent)??-1;
+    const components=engine.Scene.RenderNodes.Cameras;
+    if(components[node]?.[0]?.EntityNode!==undefined&&components[node][0].EntityNode!==node)components[node]=null;
+    const cameras=components[node]??=([]),entityCamera=cameras[0]??=(new llc.SCamera());entityCamera.EntityNode=node;
+    const location=entityCamera.FleetLocation===undefined?(owner===spaceTraffic||chase?trafficLocations.filter(area=>area.Domain&&(chase?area.chase===chaseIndex:true)).sort((a,b)=>a.Distance-b.Distance):[])[0]:trafficLocations[entityCamera.FleetLocation];
+    if(location&&entityCamera.FleetLocation===undefined)entityCamera.FleetLocation=trafficLocations.indexOf(location);
     let option=cameraSelect.querySelector('[value="entity"]');if(!option){option=element('option');option.value='entity';cameraSelect.append(option);}option.textContent=event.detail.owner+' · '+id;option.title=engine.Entities.Names[id];
     updateCamera.focus(()=>{
-      const nodes=engine.Scene.RenderNodes,renderNode=nodes.RenderNodes[node],base=nodes.BaseTransforms[node];
-      let model=owner.WebHullModels?.[node]||new llc.m4(base.Model.Value,llc.f3_t).operatorMultiply(owner===world?nodes.Transforms[node].Model:owner.WebNativeModels?.[node]||nodes.Transforms[node].Model);
+      const nodes=engine.Scene.RenderNodes,members=id===owner.ShipCore&&owner.WebShipNodes?Array.from(owner.WebShipNodes):ship>=0&&id===owner.ShipCoreEntity[ship]?owner.SpaceshipManager.ShipParts[ship].map(part=>engine.GetRenderNode(owner.GetShipPartEntity(part))):[node];
+      const spheres=members.filter(member=>members.length===1||!nodes.Flags[member].NoDraw).map(node=>{
+      const renderNode=nodes.RenderNodes[node],base=nodes.BaseTransforms[node];
+      let model=owner.WebHullModels?.[node]||new llc.m4(base.Model.Value,llc.f3_t).operatorMultiply(owner===world&&!world.WebShipNodes.has(node)?nodes.Transforms[node].Model:owner.WebNativeModels?.[node]||nodes.Transforms[node].Model);
       if(location){
         const domain=new llc.m4(location.Domain.Value,llc.f3_t);domain.SetTranslation(location.AreaOrigin.operatorAdd(chase?domain.TransformDirection(chase.Offset):new llc.n3(0,0,0,llc.f3_t)),false);
         if(player){const hull=new llc.m4(null,llc.f3_t),scale=(owner.WebHullScale||1)/chase.HullUnit,center=(owner.WebNativeModels?.[engine.GetRenderNode(owner.ShipCore)]||nodes.Transforms[engine.GetRenderNode(owner.ShipCore)].Model).GetTranslation();hull.Scale(new llc.n3(scale,scale,scale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply((1-(owner.WebHullScale||1))/chase.HullUnit),false);model=model.operatorMultiply(hull);}
+        else if(!owner.WebHullModels?.[node]){const trafficShip=owner.Traffic?.find(ship=>ship.Nodes.includes(node)),center=ship>=0?owner.GetShipPosition(ship).f3():trafficShip?engine.GetBodyCenter(trafficShip.Entity).Position.f3():null;if(center){const scale=chase?.Player.WebHullScale||gameRenderer.WebHullScale||1,hull=new llc.m4(null,llc.f3_t);hull.Scale(new llc.n3(scale,scale,scale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply(1-scale),false);model=model.operatorMultiply(hull);}}
         model=model.operatorMultiply(domain);
       }else if(owner===game.ShipState){if(ship>=0&&!owner.WebHullModels?.[node]){const hull=new llc.m4(null,llc.f3_t),scale=gameRenderer.WebHullScale||1;hull.Scale(new llc.n3(scale,scale,scale,llc.f3_t),true);hull.SetTranslation(owner.GetShipPosition(ship).f3().operatorMultiply(1-scale),false);model=model.operatorMultiply(hull);}model=model.operatorMultiply(gameDomain);}
       else if(owner===world&&world.WebShipNodes.has(node)){
-        const hull=new llc.m4(null,llc.f3_t),scale=world.WebHullScale||1,center=nodes.Transforms[engine.GetRenderNode(world.ShipCore)].Model.GetTranslation();hull.Scale(new llc.n3(scale,scale,scale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply(1-scale),false);model=model.operatorMultiply(hull).operatorMultiply(world.WebShipDomain);
+        const hull=new llc.m4(null,llc.f3_t),scale=world.WebHullScale||1,center=(owner.WebNativeModels?.[engine.GetRenderNode(world.ShipCore)]||nodes.Transforms[engine.GetRenderNode(world.ShipCore)].Model).GetTranslation();hull.Scale(new llc.n3(scale,scale,scale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply(1-scale),false);model=model.operatorMultiply(hull).operatorMultiply(world.WebShipDomain);
       }
-      const bounds=(owner===world||player?renderer:gameRenderer).VertexBuffer.Bounds?.[renderNode.Mesh],m=model.Value,scale=Math.hypot(m[0],m[1],m[2],m[4],m[5],m[6],m[8],m[9],m[10]);
-      focusedEntityTarget=bounds?model.Transform(bounds.Center):model.GetTranslation();return {target:focusedEntityTarget,ready:!!bounds&&(owner===world||player||ship>=0||!!owner.WebHullModels?.[node]),radius:Math.max(1e-12,bounds?bounds.Radius*scale:(base.NodeSize.Length()||.01554/(owner.HullUnit||chase?.HullUnit||1))*.5*scale)};
-    });
+      const bounds=(owner===world||player?renderer:gameRenderer).VertexBuffer.Bounds?.[renderNode.Mesh];
+      const actual=model.Value,meshScale=Math.max(Math.hypot(actual[0],actual[1],actual[2]),Math.hypot(actual[4],actual[5],actual[6]),Math.hypot(actual[8],actual[9],actual[10]));
+      return bounds?{target:model.Transform(bounds.Center),ready:owner===world||player||ship>=0||!!owner.WebHullModels?.[node],radius:bounds.Radius*meshScale}:null;
+      }).filter(Boolean);
+      focusedEntityTarget=spheres[0]?.target||engine.GetBodyCenter(id).Position.f3();return {target:focusedEntityTarget,ready:spheres.length>0&&spheres.every(sphere=>sphere.ready),radius:Math.max(1e-12,...spheres.map(sphere=>sphere.target.operatorSubtract(focusedEntityTarget).Length()+sphere.radius))};
+    },entityCamera);
   });
   document.addEventListener('click',event=>{if(event.target!==canvas&&!event.target.matches?.('#site-main.sgui-workspace'))return;const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*canvas.width/rect.width,y=(event.clientY-rect.top)*canvas.height/rect.height,hit=(renderer.PlanetaryHitRegions||[]).filter(entry=>!entry.hidden&&entry.opacity>0&&(Math.hypot(x-entry.screenX,y-entry.screenY)<=Math.max(6,entry.radius)||x>=entry.labelX&&x<=entry.labelX+entry.planet.title.width&&y>=entry.labelY&&y<=entry.labelY+entry.planet.title.height)).sort((a,b)=>a.distance-b.distance)[0];if(hit)canvas.dispatchEvent(new CustomEvent('llc-entity-select',{detail:{owner:'Solar system',id:world.SolarSystem.EntityMap.Bodies[world.SolarSystem.PlanetarySystem.Body.Keys.indexOf(hit.planet.name)]}}));});
   cameraSelect.addEventListener('change',()=>{const selected=cameraSelect.value,index=selected==='earth'?3:selected.startsWith('body-')?Number(selected.slice(5)):selected==='original'?0:-1;if(index>=0)canvas.dispatchEvent(new CustomEvent('llc-entity-select',{detail:{owner:'Solar system',id:world.SolarSystem.EntityMap.Bodies[index]}}));});
