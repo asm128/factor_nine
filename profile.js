@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1118170, count: 111, types: {html: 14224, js: 1059564, css: 44382}};
+const homepageSourceSnapshot = {bytes: 1120914, count: 111, types: {html: 14224, js: 1060391, css: 46299}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -695,11 +695,15 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   gameDomain.Scale(new llc.n3(gameScale,gameScale,gameScale,llc.f3_t),true);
   const gameInput = {KeyboardCurrent:{KeyState:new Uint8Array(256)}};
   let controller = game.ShipControllers[0];
-  cameraSelect.addEventListener("change",()=>{Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);if((cameraSelect.value==='game'||cameraSelect.value==='ship')&&document.querySelector('[data-window-id="game-controls"]').classList.contains('is-closed'))document.querySelector('[data-taskbar-window="game-controls"]').click();});
+  const gameViewport=document.querySelector('[data-window-id="game-controls"]'),gameMenu=document.getElementById('game-menu'),gameControls=gameViewport.querySelector('.game-viewport-controls'),gameScore=gameViewport.querySelector('.game-score'),gameTaskbar=element('div','game-taskbar');
+  document.querySelector('.desktop-taskbar').append(gameTaskbar);
+  function showGameControls(){const playing=cameraSelect.value==='game';document.body.classList.toggle('galaxy-hell-mode',playing);if(playing)gameTaskbar.append(quickPause,gameScore);else gameControls.prepend(quickPause,gameScore);Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);}
+  cameraSelect.addEventListener("change",showGameControls);
   const pauseButton=document.getElementById("pause-game");
   const quickPause=document.createElement("button");quickPause.id="scene-pause";quickPause.type="button";document.getElementById("game-menu").before(quickPause);
   function showPauseState(){const paused=Boolean(game.PlayState.GlobalState.Paused);pauseButton.textContent=paused?"Resume":"Pause";quickPause.textContent=paused?"▶":"Ⅱ";quickPause.title=paused?"Resume game":"Pause game";quickPause.setAttribute("aria-label",quickPause.title);quickPause.setAttribute("aria-pressed",String(paused));}
-  quickPause.addEventListener("click",()=>{pauseButton.click();quickPause.blur();});showPauseState();
+  quickPause.addEventListener("click",()=>{pauseButton.click();quickPause.blur();});showPauseState();showGameControls();
+  document.querySelector('[data-taskbar-window="game-controls"]').addEventListener('click',()=>{if(!gameViewport.matches('.is-closed,.is-minimized'))gameMenu.open=true;});
   const saveButton=document.createElement("button"),loadButton=document.createElement("button"),saveNotice=document.createElement("output");saveButton.id="save-game";saveButton.type="button";saveButton.textContent="Save game";loadButton.id="load-game";loadButton.type="button";loadButton.textContent="Load game";saveNotice.id="game-save-notice";saveNotice.setAttribute("aria-live","polite");pauseButton.after(saveButton,loadButton,saveNotice);
   const saveKey="factor-nine-galaxy-hell-v1",autoSaveKey=saveKey+"-autosave",stateTypes=new Map(),stateFunctions=new Map();
   Object.entries({llc,ghg,ssg}).forEach(([space,values])=>Object.entries(values).forEach(([name,value])=>{if(typeof value==="function"&&!stateFunctions.has(value)){const id=space+"."+name;stateFunctions.set(value,id);stateTypes.set(id,value);}}));
@@ -735,7 +739,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     if(snapshot.version!==1||!(snapshot.game instanceof ghg.SGalaxyHell)||!snapshot.game.ShipState.SpaceshipManager.ShipCores.length)throw new Error("Saved game is incomplete");
     const restored=snapshot.game;restored.DrawCache=new ghg.SGalaxyHellDrawCache();restored.ShipState.Engine.Scene.Graphics=game.ShipState.Engine.Scene.Graphics;restored.DecoState.FontManager=game.DecoState.FontManager;restored.ShipState.Engine.Scene.RenderCache=new llc.SEngineRenderCache();restored.ShipState.Engine.PNGCache=new llc.SPNGData();restored.PlayState.GlobalState.Paused=true;
     gameRenderer.ReleaseDeviceResources();if(gameRenderer.Initialize(device)<0)throw new Error("Saved scene could not be displayed");gameRenderer.WebProjectilePresentation=true;
-    game=restored;game.CustomTimeScale=1;controller=game.ShipControllers[0];Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);snapshot.players.forEach((pilot,index)=>{Object.assign(players[index],pilot);});document.getElementById("player-count").value=String(game.PlayState.Constants.Players);if(announce)cameraSelect.value=snapshot.camera;updatePilotNames();showPauseState();canvas.dataset.loadedAt=String(snapshot.savedAt);canvas.dataset.loadError="";saveNotice.textContent=announce?"Loaded · paused":"Saved game ready · paused";return true;
+    game=restored;game.CustomTimeScale=1;controller=game.ShipControllers[0];Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);snapshot.players.forEach((pilot,index)=>{Object.assign(players[index],pilot);});document.getElementById("player-count").value=String(game.PlayState.Constants.Players);if(announce)cameraSelect.value=snapshot.camera;updatePilotNames();showPauseState();showGameControls();canvas.dataset.loadedAt=String(snapshot.savedAt);canvas.dataset.loadError="";saveNotice.textContent=announce?"Loaded · paused":"Saved game ready · paused";return true;
    }catch(error){canvas.dataset.loadError=error.message;saveNotice.textContent="Could not load: "+error.message;return false;}
   }
   saveButton.addEventListener("click",()=>{game.PlayState.GlobalState.Paused=true;showPauseState();saveGame();});loadButton.addEventListener("click",()=>loadGame());
@@ -769,11 +773,11 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   nameDialog.addEventListener("cancel",event=>{event.preventDefault();const events=[];llc.eventEnqueueKeyboardDown(events,llc.SYSTEM_KEY.Escape);updateNameEditor(events);});
   nameDialog.addEventListener("keydown",event=>{if(event.key==="Tab")return;event.stopPropagation();if(event.ctrlKey||event.metaKey||event.altKey)return;const events=[];if(["Enter","Escape","Backspace","Clear","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key))llc.eventEnqueueKeyboardDown(events,event.keyCode);else if(event.key.length===1)llc.eventEnqueueTextChar(events,event.key.charCodeAt(0));else return;event.preventDefault();updateNameEditor(events);},true);
   pauseButton.addEventListener("click",function(){
-   game.PlayState.GlobalState.Paused=!game.PlayState.GlobalState.Paused;showPauseState();
+   game.PlayState.GlobalState.Paused=!game.PlayState.GlobalState.Paused;Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);showPauseState();
    if(!game.PlayState.GlobalState.Paused){
     if(cameraSelect.value!=="game"&&cameraSelect.value!=="ship"){cameraSelect.value="game";cameraSelect.dispatchEvent(new Event("change"));}
-    document.getElementById("game-menu").open=false;
    }else saveGame(false);
+   gameMenu.open=false;if(!gameViewport.matches('.is-closed,.is-minimized'))gameViewport.querySelector('[data-window-command="minimize"]').click();
    pauseButton.blur();
   });
   document.getElementById("game-menu").addEventListener("toggle",function(){if(this.open){game.PlayState.GlobalState.Paused=true;showPauseState();Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);saveGame(false);}});
@@ -785,6 +789,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
    game.Pilots.slice(0,game.PlayState.Constants.Players).forEach((pilot,index)=>{pilot.Name=players[index].Name;});updatePilotNames();
    game.ShipState.Engine.Update(0);controller=game.ShipControllers[0];gameInput.KeyboardCurrent.KeyState.fill(0);pauseButton.textContent="Pause";document.getElementById("game-menu").open=false;
    canvas.dataset.restarts=String(Number(canvas.dataset.restarts||0)+1);
+   cameraSelect.value='game';cameraSelect.dispatchEvent(new Event('change'));if(!gameViewport.matches('.is-closed,.is-minimized'))gameViewport.querySelector('[data-window-command="minimize"]').click();
    showPauseState();saveGame(false);
   });
   function gameKey(event,value) {
@@ -798,13 +803,14 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   addEventListener("keydown",function (event) { gameKey(event,1); }); addEventListener("keyup",function (event) { gameKey(event,0); });
   function pauseAndSave(){Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);game.PlayState.GlobalState.Paused=true;showPauseState();saveGame(false);}
   addEventListener("blur",pauseAndSave);addEventListener("pagehide",pauseAndSave);addEventListener("beforeunload",pauseAndSave);
-  addEventListener("keydown",function(event){if(event.code==="Escape"&&!event.repeat&&!event.defaultPrevented&&!nameDialog.open&&(cameraSelect.value==="game"||cameraSelect.value==="ship")&&document.querySelector('.sgui-window.is-active')?.dataset.windowId==='game-controls')pauseButton.click();});
+  addEventListener("keydown",function(event){if(event.code==="Escape"&&!event.repeat&&!event.defaultPrevented&&!nameDialog.open&&(cameraSelect.value==="game"||cameraSelect.value==="ship")){event.preventDefault();pauseButton.click();}});
   document.addEventListener("visibilitychange",function(){if(document.hidden)pauseAndSave();});
   const renderer = new llc.Sample3DSceneRenderer();
   if (renderer.Initialize(device) < 0) throw new Error("Renderer initialization failed");
   const gameRenderer = new llc.Sample3DSceneRenderer(); if (gameRenderer.Initialize(device) < 0) throw new Error("Game renderer initialization failed");
   gameRenderer.WebShowGauges=false;
-  const gaugeViewport=document.querySelector('[data-window-id="game-controls"]'),gaugeCanvas=document.getElementById('game-gauges');let gaugeRenderer=null;
+  const gaugeCanvas=document.getElementById('game-gauges');let gaugeRenderer=null;
+  document.getElementById('site-main').append(gaugeCanvas);
   const scoreStage=document.getElementById('game-stage'),scoreOutput=document.getElementById('game-score'),scoreDetails=document.getElementById('game-statistics');
   scoreDetails.parentElement.addEventListener('toggle',()=>{scoreDetails.dataset.rendered='';});
   document.getElementById('game-menu').addEventListener('toggle',()=>{scoreDetails.dataset.rendered='';});
@@ -993,7 +999,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     canvas.dataset.shotDepth = gameRenderer.ShotRenderTarget ? "uint32" : "pending"; canvas.dataset.shotLineCapacity = String(game.DrawCache.ShotPixelCoords.LineCapacity || 0);
     device.bindFramebuffer(device.READ_FRAMEBUFFER,sceneTarget.Target); device.bindFramebuffer(device.DRAW_FRAMEBUFFER,null); device.blitFramebuffer(0,0,width,height,0,0,width,height,device.COLOR_BUFFER_BIT,device.NEAREST); device.bindFramebuffer(device.FRAMEBUFFER,null); canvas.dataset.gpuTarget = "RGBA8/D32F";
     canvas.dataset.frame = String(++frameCount); canvas.dataset.camera = cameraSelect.value; canvas.dataset.seconds = String(secondsTotal);
-    if(!gaugeViewport.classList.contains('is-closed')&&!gaugeViewport.classList.contains('is-minimized')&&getComputedStyle(gaugeViewport).visibility!=='hidden'){
+    if(cameraSelect.value==='game'&&getComputedStyle(gaugeCanvas).visibility!=='hidden'){
       if(!gaugeRenderer){gaugeRenderer=new llc.Sample3DSceneRenderer();const gaugeDevice=gaugeCanvas.getContext('webgl2',{alpha:true,antialias:false});if(!gaugeDevice||gaugeRenderer.Initialize(gaugeDevice)<0)throw new Error('Gauge viewport initialization failed');gaugeRenderer.WebGaugesOnly=true;}
       const gaugeWidth=Math.max(1,Math.round(gaugeCanvas.clientWidth*devicePixelRatio)),gaugeHeight=Math.max(1,Math.round(gaugeCanvas.clientHeight*devicePixelRatio));
       if(gaugeCanvas.width!==gaugeWidth||gaugeCanvas.height!==gaugeHeight){gaugeCanvas.width=gaugeWidth;gaugeCanvas.height=gaugeHeight;}

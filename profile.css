@@ -445,6 +445,13 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .game-viewport-controls #scene-pause { width:36px; height:32px; color:var(--accent); background:var(--panel); border:1px solid var(--line); }
 .profile-home .game-viewport .game-options-menu { top:calc(100% + 8px); bottom:auto; left:0; right:auto; max-height:260px; z-index:5; }
 .profile-home #game-gauges { display:block; width:100%; height:100%; min-width:0; min-height:0; }
+.profile-home #site-main > #game-gauges { display:none; position:absolute; left:4px; top:8px; width:110px; height:min(352px,calc(100% - 16px)); pointer-events:none; z-index:10; }
+.profile-home.galaxy-hell-mode #site-main > #game-gauges { display:block; }
+.profile-home [data-window-id="game-controls"] { height:auto; min-height:80px; max-height:calc(100% - 24px); }
+.profile-home [data-window-id="game-controls"] .window-client { overflow:auto; }
+.profile-home .game-viewport-controls { align-items:flex-start; flex-wrap:wrap; }
+.profile-home .game-viewport .game-options { flex:1; }
+.profile-home .game-viewport .game-options-menu { position:static; min-width:0; padding:8px; max-height:none; box-shadow:none; }
 .profile-home .camera-inspector { font:12px/1.5 "Segoe UI",sans-serif; }
 .profile-home .camera-inspector h2 { margin:0 0 6px; font-size:15px; }
 .profile-home .camera-table { width:100%; margin:0 0 12px; border-collapse:collapse; font:inherit; font-variant-numeric:tabular-nums; }
@@ -515,6 +522,19 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .taskbar-window.is-minimized::before,.profile-home .taskbar-window.is-closed::before { margin-right:5px; color:var(--evidence); content:"\2022"; }
 .profile-home .taskbar-window.is-closed { color:var(--muted); }
 .profile-home .desktop-taskbar .solar-camera-controls { position:static; justify-self:end; flex-wrap:wrap; justify-content:flex-end; max-width:100%; margin:0; padding:0; border:0; background:transparent; }
+.profile-home .game-taskbar { display:none; }
+.profile-home.galaxy-hell-mode .desktop-taskbar { grid-template-columns:minmax(0,1fr) minmax(120px,200px) auto; }
+.profile-home.galaxy-hell-mode .taskbar-identity,.profile-home.galaxy-hell-mode .solar-camera-controls > :not(#camera) { display:none; }
+.profile-home.galaxy-hell-mode .game-taskbar { display:flex; align-items:center; gap:8px; }
+.profile-home.galaxy-hell-mode .game-taskbar .game-score { display:flex; gap:8px; width:auto; margin:0; font-size:12px; line-height:1.3; }
+.profile-home.galaxy-hell-mode .game-taskbar .game-score th,.profile-home.galaxy-hell-mode .game-taskbar .game-score td { display:block; padding:0; border:0; }
+.profile-home.galaxy-hell-mode .game-taskbar .game-score th { color:var(--muted); font-weight:400; text-align:left; }
+.profile-home.galaxy-hell-mode .game-taskbar .game-score td { text-align:right; }
+@media(max-width:980px) {
+ .profile-home.galaxy-hell-mode .desktop-taskbar { grid-template-columns:minmax(0,1fr) auto; }
+ .profile-home.galaxy-hell-mode .taskbar-launchers { grid-column:1 / -1; }
+ .profile-home.galaxy-hell-mode .desktop-taskbar .solar-camera-controls { display:flex; justify-content:flex-start; }
+}
 .profile-home.interface-hidden .taskbar-windows { visibility:hidden; }
 .profile-home .information-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:8px; margin-bottom:12px; }
 .profile-home .information-filters input,.profile-home .information-filters select,.profile-home .browser-address input,.profile-home .browser-address button,.profile-home .information-back { min-width:0; min-height:36px; padding:5px 8px; border:1px solid var(--line); color:var(--text); background:var(--panel); font:15px/1.4 "Segoe UI",sans-serif; }
