@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1121155, count: 111, types: {html: 14228, js: 1060628, css: 46299}};
+const homepageSourceSnapshot = {bytes: 1122480, count: 111, types: {html: 14221, js: 1061960, css: 46299}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -801,6 +801,20 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
    if (event.code.startsWith("Arrow")) event.preventDefault();
   }
   addEventListener("keydown",function (event) { gameKey(event,1); }); addEventListener("keyup",function (event) { gameKey(event,0); });
+  let gameTouch=null;
+  function releaseGameTouch(){if(!gameTouch)return;gameTouch=null;Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);}
+  addEventListener('touchstart',event=>{
+   releaseGameTouch();if(cameraSelect.value!=='game'||game.PlayState.GlobalState.Paused||event.touches.length!==1)return;
+   const touch=event.touches[0];if(touch.target!==canvas&&!touch.target.matches?.('#site-main.sgui-workspace'))return;
+   event.preventDefault();gameTouch={id:touch.identifier,x:touch.clientX,y:touch.clientY};
+  },{passive:false});
+  addEventListener('touchmove',event=>{
+   if(!gameTouch)return;if(cameraSelect.value!=='game'||game.PlayState.GlobalState.Paused||event.touches.length!==1){releaseGameTouch();return;}
+   const touch=Array.from(event.touches).find(touch=>touch.identifier===gameTouch.id);if(!touch){releaseGameTouch();return;}
+   event.preventDefault();const x=touch.clientX-gameTouch.x,y=touch.clientY-gameTouch.y;
+   controller.Left=x<-4;controller.Right=x>4;controller.Forward=y<-4;controller.Back=y>4;
+  },{passive:false});
+  addEventListener('touchend',releaseGameTouch);addEventListener('touchcancel',releaseGameTouch);addEventListener('blur',releaseGameTouch);addEventListener('resize',releaseGameTouch);cameraSelect.addEventListener('change',releaseGameTouch);
   function pauseAndSave(){Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);game.PlayState.GlobalState.Paused=true;showPauseState();saveGame(false);}
   addEventListener("blur",pauseAndSave);addEventListener("pagehide",pauseAndSave);addEventListener("beforeunload",pauseAndSave);
   addEventListener("keydown",function(event){if(event.code==="Escape"&&!event.repeat&&!event.defaultPrevented&&!nameDialog.open&&(cameraSelect.value==="game"||cameraSelect.value==="ship")){event.preventDefault();pauseButton.click();}});
