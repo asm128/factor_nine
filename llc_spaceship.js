@@ -116,6 +116,29 @@
     // Run the original unattended game; only the carrier domain adds scene flight.
     llc.createSpaceChases=function(source,world,metrics,fonts){
         const hullUnit=.0011875;
+        // Relative formation recovered from the live profile's chasePosition/fleetPosition.
+        const pursuitDistanceScale=4,shipsPerWing=8,pursuitOffsets=[
+            [-.48,.30,.40],[.66,-.36,.63],[-.08,.06,.29,true],[.22,.60,.92],
+            [.58,.13,.28],[-.71,-.52,.71],[.88,.42,.80],[-.58,.68,.55],
+            [.22,.08,.20,true],[-.20,-.13,.16,true],[.13,-.19,.23,true],
+            [-.15,.17,.21,true],[.05,.22,.32,true],[.26,-.05,.31,true],
+            [-.86,-.28,.95],[.74,.55,1.05]
+        ];
+        function chasePosition(index,seconds){
+            const drift=index*.008,angle=seconds*.21-index*.22+.22*Math.sin(seconds*(.24+drift)-index*.94);
+            const radius=4.7+.7*Math.sin(angle*2)+index*.13+.16*Math.sin(seconds*(.72+index*.11)+index);
+            const height=.75*Math.sin(angle)+.23*Math.sin(seconds*(.51+index*.08)+index*1.4);
+            return new llc.n3(radius*Math.cos(angle),height,radius*Math.sin(angle),llc.f2_t);
+        }
+        function fleetPosition(index,seconds,phase){
+            if(index===0)return chasePosition(0,seconds);
+            const frequency=.85+.11*(index%5);seconds+=.25/frequency*Math.sin(seconds*frequency+index*2.399963+phase);
+            const lead=chasePosition(0,seconds),ahead=chasePosition(0,seconds+.015).operatorSubtract(lead);ahead.y=0;ahead.Normalize();
+            const right=new llc.n3(ahead.z,0,-ahead.x,llc.f2_t),[side,height,lag,close]=pursuitOffsets[index-1],wingSlot=(index-1)%shipsPerWing+1;
+            const drift=seconds*(.48+wingSlot*.17)+index*1.91+phase,trailing=close?-lag+.035*Math.sin(drift*.67):(-lag+.14*Math.sin(drift*.67))*pursuitDistanceScale;
+            const sweep=.50*Math.sin(drift*.42),cosine=Math.cos(sweep),sine=Math.sin(sweep);
+            lead.AddScaled(ahead,trailing*cosine-side*sine);lead.AddScaled(right,trailing*sine+side*cosine);lead.y+=height+(close?.045:.19)*Math.cos(drift*.82);return lead;
+        }
         return [0,1].map(function(group){
             const game=new ghg.SGalaxyHell(),state=game.ShipState,engine=state.Engine;game.PilotsReset();
             if(fonts)game.DecoState.FontManager=fonts;else llc.rasterFontDefaults(game.DecoState.FontManager);
@@ -126,13 +149,18 @@
             player.WebShipNodes=new Set(player.Engine.Entities.Entities.map(entity=>entity.RenderNode));
             const flight=player.Engine.Entities.Create(),flightEntity=player.Engine.Entities.Entities[flight];flightEntity.RenderNode=player.Engine.Scene.RenderNodes.Create();flightEntity.RigidBody=player.Engine.Integrator.Create();player.Engine.SetHidden(flight,true);player.Engine.SetParent(player.ShipCore,flight);player.Engine.SetPosition(player.ShipCore,new llc.n3(0,0,0,llc.f2_t));
             const input={KeyboardCurrent:{KeyState:new Uint8Array(256)}},chase={Game:game,Player:player,HullUnit:hullUnit,Phase:group*Math.PI,Flight:flight,Offset:new llc.n3(0,0,0,llc.f2_t)};
+            let placed=false;
             chase.Update=function(duration){
-                if(state.SpaceshipManager.ShipCores[0].Health<=0&&!game.DecoState.Explosions.some(explosion=>explosion.Slices.length)){game.PlayState.GlobalState.Stage=28;if(ghg.stageSetup(game,16)<0)throw new Error('Chase reset failed');}
+                if(state.SpaceshipManager.ShipCores[0].Health<=0&&!game.DecoState.Explosions.some(explosion=>explosion.Slices.length)){game.PlayState.GlobalState.Stage=28;if(ghg.stageSetup(game,16)<0)throw new Error('Chase reset failed');placed=false;}
+                const formationSeconds=game.PlayState.SimulatedTime.Seconds*.42,lead=fleetPosition(0,formationSeconds,chase.Phase),ahead=chasePosition(0,formationSeconds+.015).operatorSubtract(lead);ahead.y=0;ahead.Normalize();const right=new llc.n3(ahead.z,0,-ahead.x,llc.f3_t);
+                state.WebChaseSeparation=pursuitOffsets.map((_slot,index)=>{const relative=fleetPosition(index+1,formationSeconds,chase.Phase).operatorSubtract(lead);return new llc.n3(-relative.Dot(ahead),relative.y,relative.Dot(right),llc.f3_t).operatorDivide(hullUnit);});
+                if(!placed){const origin=state.GetShipPosition(0);state.WebChaseSeparation.forEach((offset,index)=>engine.SetPosition(state.ShipCoreEntity[index+1],origin.operatorAdd(offset)));engine.Update(0);placed=true;}
                 if(ghg.solarSystemUpdate(game,duration,input,[])<0)throw new Error('Chase native update failed');
                 const seconds=game.PlayState.SimulatedTime.Seconds;
                 chase.Offset=new llc.n3(4.7/hullUnit,0,0,llc.f2_t).RotateY(-seconds*40*hullUnit/4.7);
                 player.Engine.SetPosition(flight,state.GetShipPosition(0).operatorMultiply(hullUnit));player.Engine.SetOrientation(flight,state.GetShipPivot(0).Orientation);player.Engine.Update(duration);player.Engine.SetHidden(player.ShipCore,state.SpaceshipManager.ShipCores[0].Health<=0);
             };
+            chase.Update(0);
             return chase;
         });
     };

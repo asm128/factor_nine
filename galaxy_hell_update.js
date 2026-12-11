@@ -114,7 +114,8 @@
 		for (let iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipCores.length; ++iShip) {
 			const ship = solarSystem.ShipState.SpaceshipManager.ShipCores[iShip]; if (ship.Health <= 0) continue;
 			const shipParts = solarSystem.ShipState.SpaceshipManager.ShipParts[iShip], shipTransform = solarSystem.ShipState.Engine.Integrator.Centers[solarSystem.ShipState.Engine.GetRigidBody(solarSystem.ShipState.ShipCoreEntity[iShip])];
-			if (ship.Team) {
+			if(ship.Team&&solarSystem.ShipState.WebChaseSeparation){playing=true;shipTransform.Position=solarSystem.ShipState.GetShipPosition(0).operatorAdd(solarSystem.ShipState.WebChaseSeparation[iShip-1]).f2();}
+			else if (ship.Team) {
 				playing = true; shipTransform.Position.z = llc.f2_t(Math.sin(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * (iShip * 5) * (iShip % 2 ? -1 : 1));
 				shipTransform.Position.x = llc.f2_t(iShip * 5 - solarSystem.PlayState.GlobalState.Stage + 10 - llc.f2_t(solarSystem.PlayState.BackgroundSpeed.Current * solarSystem.PlayState.BackgroundSpeed.Current) * .0005 * (solarSystem.PlayState.BackgroundSpeed.Current >= 0 ? 1 : -1)); let timeWaveVertical = .1;
 				if (solarSystem.PlayState.GlobalState.Stage % 7 === 0) { if (iShip % 2) shipTransform.Position.z = llc.f2_t(Math.cos(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * ((solarSystem.ShipState.SpaceshipManager.ShipCores.length - 1 - iShip) * 4) * (iShip % 2 ? -1 : 1)); else shipTransform.Position.z = llc.f2_t(Math.sin(iShip + solarSystem.PlayState.SimulatedTime.Seconds) * (iShip * 4) * (iShip % 2 ? -1 : 1)); if (iShip % 2 === 0) timeWaveVertical = .65; else if (iShip % 3 === 0) timeWaveVertical = .8; else if (iShip % 7 === 0) timeWaveVertical = .8; }
