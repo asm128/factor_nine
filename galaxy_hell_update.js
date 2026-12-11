@@ -4,7 +4,7 @@
 	ghg.collisionDetect = function collisionDetect(shots,modelPosition,collisionPoints) {
 		collisionPoints.clear();
 		for (let iShot = 0; iShot < shots.Particles.Position.length; ++iShot) {
-			const shotStart = shots.PositionPrev[iShot], shotEnd = shots.Particles.Position[iShot], t = new Float32Array(1), collisionPoint = new llc.n3(0,0,0,llc.f2_t);
+			if(!llc.sphereOverlaps({Radius:1+llc.math_epsilon,Center:shots.PositionPrev[iShot]},{Radius:1.2,Center:modelPosition}))continue;const shotStart = shots.PositionPrev[iShot], shotEnd = shots.Particles.Position[iShot], t = new Float32Array(1), collisionPoint = new llc.n3(0,0,0,llc.f2_t);
 			if (llc.intersectRaySphere(shotStart,shotEnd.operatorSubtract(shotStart).Normalize(),new llc.sphere(1.2,modelPosition,llc.f2_t),t,collisionPoint) && t[0] < 1) { collisionPoints.push_back(collisionPoint); shots.Remove(iShot); --iShot; }
 		}
 		return 0;
@@ -36,7 +36,7 @@
 			const shipAttackerScore = solarSystem.ShipState.SpaceshipManager.ShipScores[iShipAttacker], shipAttacker = solarSystem.ShipState.SpaceshipManager.ShipCores[iShipAttacker], shipAttackerParts = solarSystem.ShipState.SpaceshipManager.ShipParts[iShipAttacker];
 			for (let iPartAttacker = 0; iPartAttacker < shipAttackerParts.length; ++iPartAttacker) {
 				const shipPartAttacker = solarSystem.ShipState.SpaceshipManager.Orbiters[shipAttackerParts[iPartAttacker]], weaponAttacker = solarSystem.ShipState.WeaponManager.Weapons[shipPartAttacker.Weapon], shotsAttacker = solarSystem.ShipState.WeaponManager.Shots[shipPartAttacker.Weapon];
-				for (let iShipAttacked = 0; iShipAttacked < solarSystem.ShipState.SpaceshipManager.ShipCores.length; ++iShipAttacked) {
+				if(!shotsAttacker.Particles.Position.length)continue;for (let iShipAttacked = 0; iShipAttacked < solarSystem.ShipState.SpaceshipManager.ShipCores.length; ++iShipAttacked) {
 					const shipAttacked = solarSystem.ShipState.SpaceshipManager.ShipCores[iShipAttacked]; if (shipAttacked.Health <= 0 || shipAttacker.Team === shipAttacked.Team) continue;
 					const shipAttackedParts = solarSystem.ShipState.SpaceshipManager.ShipParts[iShipAttacked], shipAttackedScore = solarSystem.ShipState.SpaceshipManager.ShipScores[iShipAttacked];
 					for (let iPartAttacked = 0; iPartAttacked < shipAttackedParts.length; ++iPartAttacked) {
