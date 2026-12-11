@@ -97,7 +97,7 @@ const profileJSON = `{
 }`;
 
 const profile = JSON.parse(profileJSON);
-const homepageSourceSnapshot = {bytes: 1124888, count: 111, types: {html: 14223, js: 1064366, css: 46299}};
+const homepageSourceSnapshot = {bytes: 1125157, count: 111, types: {html: 14228, js: 1064630, css: 46299}};
 
 const homepageSourceSize = async () => {
   if(location.protocol === "file:")return homepageSourceSnapshot;
@@ -684,8 +684,8 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   const earthNode=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[3]);
   const earthDiameter=world.Engine.Scene.RenderNodes.BaseTransforms[earthNode].NodeSize.x;
   // Convert the complete fleet domain to the solar-system scale.
-  world.WebShipScale=earthDiameter*.001/.01554;
-  world.WebHullScale=.1;
+  world.WebShipScale=earthDiameter*.01/.01554;
+  world.WebHullScale=1;
   world.WebShipDomain=new llc.m4(null,llc.f3_t);world.WebShipDomain.Scale(new llc.n3(world.WebShipScale,world.WebShipScale,world.WebShipScale,llc.f3_t),true);
   world.WebShipNodes=new Set(world.Engine.Entities.Entities.slice(world.ShipCore).map(entity=>entity.RenderNode).filter(node=>node!==llc.EID_INVALID));
   world.WebSceneOrigin=new llc.n3(0,0,0,llc.f3_t);
@@ -845,8 +845,8 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   const drawPlanetReadouts=llc.createPlanetReadouts(renderer,canvas,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,world.Engine);
   const spaceTraffic=llc.createSpaceTraffic(game.ShipState),trafficPlanets=Array.from(renderer.PlanetaryFacts).filter(([name,body])=>body.type==='planet'),trafficAxis=new llc.n3(0,1,0,llc.f2_t);
   const trafficLocations=Array.from(renderer.PlanetaryFacts).filter(([name,body])=>body.type==='planet'||name==='Io').flatMap(function([name,body]){
-    const moon=body.type==='moon',nearest=(moon?body.distance_from_sun:Math.min(...trafficPlanets.filter(([other])=>other!==name).map(([,other])=>Math.abs(other.distance_from_sun-body.distance_from_sun))))*1000000*world.Engine.KilometersToScene,scale=Math.min(world.WebShipScale*(moon?.25:1),nearest*.4/18),node=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[world.SolarSystem.PlanetarySystem.Body.Keys.indexOf(name)]),radius=world.Engine.Scene.RenderNodes.BaseTransforms[node].NodeSize.x*.5,giant=body.subtype==='gas_giant',groups=2*(giant?4:moon?2:1),clearance=radius*1.05+(giant||moon?3.5:18)*scale,phase=Math.random()*llc.math_2pi;
-    return Array.from({length:groups},(_value,index)=>({name,node,radius,scale,phase:phase+index*llc.math_2pi/groups,height:giant||moon?(index===groups/2?-clearance:index%2===0?clearance:-clearance):0,side:giant?(index<2?-9:9)*scale:moon?0:clearance,chase:index===0?0:index===groups/2?1:-1}));
+    const moon=body.type==='moon',nearest=(moon?body.distance_from_sun:Math.min(...trafficPlanets.filter(([other])=>other!==name).map(([,other])=>Math.abs(other.distance_from_sun-body.distance_from_sun))))*1000000*world.Engine.KilometersToScene,scale=Math.min(world.WebShipScale*(moon?.25:1),nearest*.4/18),node=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[world.SolarSystem.PlanetarySystem.Body.Keys.indexOf(name)]),radius=world.Engine.Scene.RenderNodes.BaseTransforms[node].NodeSize.x*.5,giant=body.subtype==='gas_giant',groups=2*(giant?4:moon?2:1),clearance=giant||moon?radius*1.05+3.5*scale:0,phase=Math.random()*llc.math_2pi;
+    return Array.from({length:groups},(_value,index)=>({name,node,radius,scale,phase:phase+index*llc.math_2pi/groups,height:index%2===0?clearance:-clearance,side:giant?(index<2?-9:9)*scale:0,renderFar:2*radius*(30-15*index/groups),chase:index===0?0:index===groups-1?1:-1}));
   });
   // GTerrain's X/Z tile neighborhood, using the existing LLC grid. Planets keep their own range.
   const trafficGrid=new llc.grid(Array.from({length:9},()=>[]),3,3),trafficCellSize=5000*world.WebShipScale*spaceTraffic.HullUnit*1.2;
@@ -876,7 +876,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
       const renderNode=nodes.RenderNodes[node],base=nodes.BaseTransforms[node];
       let model=owner.WebHullModels?.[node]||new llc.m4(base.Model.Value,llc.f3_t).operatorMultiply(owner===world&&!world.WebShipNodes.has(node)?nodes.Transforms[node].Model:owner.WebNativeModels?.[node]||nodes.Transforms[node].Model);
       if(location){
-        const domain=new llc.m4(location.Domain.Value,llc.f3_t);domain.SetTranslation(location.AreaOrigin.operatorAdd(chase?domain.TransformDirection(chase.Offset):new llc.n3(0,0,0,llc.f3_t)),false);
+        const domain=chase?chase.Carrier.operatorMultiply(location.Domain):new llc.m4(location.Domain.Value,llc.f3_t);domain.SetTranslation(domain.GetTranslation().operatorAdd(world.WebSceneOrigin),false);
         if(player){const hull=new llc.m4(null,llc.f3_t),scale=(owner.WebHullScale||1)/chase.HullUnit,center=(owner.WebNativeModels?.[engine.GetRenderNode(owner.ShipCore)]||nodes.Transforms[engine.GetRenderNode(owner.ShipCore)].Model).GetTranslation();hull.Scale(new llc.n3(scale,scale,scale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply((1-(owner.WebHullScale||1))/chase.HullUnit),false);model=model.operatorMultiply(hull);}
         else if(!owner.WebHullModels?.[node]){const trafficShip=owner.Traffic?.find(ship=>ship.Nodes.includes(node)),center=ship>=0?owner.GetShipPosition(ship).f3():trafficShip?engine.GetBodyCenter(trafficShip.Entity).Position.f3():null;if(center){const scale=chase?.Player.WebHullScale||gameRenderer.WebHullScale||1,hull=new llc.m4(null,llc.f3_t);hull.Scale(new llc.n3(scale,scale,scale,llc.f3_t),true);hull.SetTranslation(center.operatorMultiply(1-scale),false);model=model.operatorMultiply(hull);}}
         model=model.operatorMultiply(domain);
@@ -950,8 +950,8 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     world.WebSceneOrigin=new llc.n3(position.x,position.y,position.z,llc.f3_t);
     const renderPosition=position.operatorSubtract(world.WebSceneOrigin),renderTarget=target.operatorSubtract(world.WebSceneOrigin),renderSun=new llc.n3(0,0,0,llc.f3_t).operatorSubtract(world.WebSceneOrigin);
     if (sceneTarget.Begin(device,new llc.n2(width,height,llc.u2_t),new llc.SColorFloat(0,0,0,1)) < 0) throw new Error("Scene target failed");
-    // The native arena camera uses native hull sizes; solar views retain the reduced fleet presentation.
-    world.WebHullScale=cameraSelect.value==='game'?1:.1;gameRenderer.WebHullScale=.1;
+    // The fleet domain already converts native hull sizes to the reference scene scale.
+    gameRenderer.WebHullScale=world.WebHullScale;
     renderer.WebClipNearFar=new llc.minmax(nearFar.Min,Math.min(nearFar.Max,5000*gameScale),llc.f3_t);renderer.WebPresentation.DetailFar=renderer.WebClipNearFar.Max;updateSpaceshipPresentation(secondsTotal,game.ShipState.SpaceshipManager.ShipParts[0].map(part=>game.ShipState.SpaceshipManager.Orbiters[part]),frameCount);
     if (llc.d3dDrawEngineScene(renderer, world.Engine.Scene, new llc.n2(width, height, llc.u1_t), renderSun, renderPosition, renderTarget, nearFar, secondsTotal) < 0) throw new Error("Scene draw failed");
     canvas.dataset.sky=String(renderer.PlanetarySky.count);
@@ -967,11 +967,11 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
       const center=world.Engine.Scene.RenderNodes.Transforms[location.node].Model.GetTranslation();
       const size=location.scale*spaceTraffic.HullUnit,scale=new llc.m4(null,llc.f3_t),rotation=new llc.m4(null,llc.f3_t);scale.Scale(new llc.n3(size,size,size,llc.f3_t),true);rotation.SetOrientation(new llc.quat(0,0,0,1,llc.f3_t).CreateFromAxisAngle(trafficAxis,location.phase));const domain=scale.operatorMultiply(rotation),offset=new llc.n3(location.side,location.height,0,llc.f3_t);if(!location.height)offset.RotateY(location.phase);domain.SetTranslation(center.operatorAdd(offset),false);
       const radius=Math.max(trafficRadius*location.scale,location.chase>=0?4.7*location.scale+spaceChases[location.chase].AreaRadius*size:0),origin=domain.GetTranslation().operatorAdd(world.WebSceneOrigin);
-      location.Center=center;location.Domain=domain;location.AreaOrigin=origin;location.Active=false;location.Size=size;location.AreaRadius=radius;location.Distance=domain.GetTranslation().Length();location.RenderFar=Math.min(nearFar.Max,5000*size);
-      const minimum=new llc.n2(Math.floor((origin.x-radius)/trafficCellSize),Math.floor((origin.z-radius)/trafficCellSize),llc.s2_t),maximum=new llc.n2(Math.floor((origin.x+radius)/trafficCellSize),Math.floor((origin.z+radius)/trafficCellSize),llc.s2_t);
+      location.Center=center;location.Domain=domain;location.AreaOrigin=origin;location.Active=false;location.Size=size;location.AreaRadius=radius;location.Distance=domain.GetTranslation().Length();location.RenderFar=Math.min(nearFar.Max,location.renderFar);location.ActivityRadius=radius+location.RenderFar*1.2;
+      const minimum=new llc.n2(Math.floor((origin.x-location.ActivityRadius)/trafficCellSize),Math.floor((origin.z-location.ActivityRadius)/trafficCellSize),llc.s2_t),maximum=new llc.n2(Math.floor((origin.x+location.ActivityRadius)/trafficCellSize),Math.floor((origin.z+location.ActivityRadius)/trafficCellSize),llc.s2_t);
       trafficGrid.Data.forEach((area,index)=>{const x=trafficCell.x+index%3-1,z=trafficCell.y+Math.floor(index/3)-1;if(x>=minimum.x&&x<=maximum.x&&z>=minimum.y&&z<=maximum.y)area.push(location);});
     });
-    const activeLocations=Array.from(new Set(trafficGrid.Data.flat())).filter(location=>location.Active=location.Distance<=location.AreaRadius+location.RenderFar*1.2);
+    const activeLocations=Array.from(new Set(trafficGrid.Data.flat())).filter(location=>location.Active=location.Distance<=location.ActivityRadius);
     if(activeLocations.length){trafficSeconds+=Math.max(0,seconds);spaceTraffic.Update(trafficSeconds);if(spaceTraffic.WebHullModels)spaceTraffic.WebHullModels.length=0;}
     spaceChases.forEach((chase,index)=>{
       chase.Active=activeLocations.some(location=>location.chase===index);if(!chase.Active)return;
@@ -985,15 +985,15 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
       activeLocations.forEach(function(location){
         const center=location.Center,size=location.Size,domain=location.Domain,radius=Math.max(trafficRadius*location.scale,location.chase>=0?4.7*location.scale+spaceChases[location.chase].AreaRadius*size:0);
         if(location.Distance>radius+location.RenderFar)return;
-        gameRenderer.WebClipNearFar=new llc.minmax(nearFar.Min,Math.min(nearFar.Max,5000*size),llc.f3_t);if(llc.drawSpaceTraffic(gameRenderer,spaceTraffic,domain,renderer.ConstantBufferScene)<0)throw new Error('Civilian ship draw failed');trafficNodes+=spaceTraffic.VisibleNodes.length;
+        gameRenderer.WebClipNearFar=new llc.minmax(nearFar.Min,location.RenderFar,llc.f3_t);if(llc.drawSpaceTraffic(gameRenderer,spaceTraffic,domain,renderer.ConstantBufferScene)<0)throw new Error('Civilian ship draw failed');trafficNodes+=spaceTraffic.VisibleNodes.length;
         if(llc.drawSpaceshipPlumes(gameRenderer,spaceTraffic,domain,renderer.ConstantBufferScene)<0)throw new Error('Civilian plume draw failed');trafficPlumes+=(gameRenderer.WebPlumes?.VisibleCount||0);++trafficGroups;
         if(location.chase>=0){
-          const chase=spaceChases[location.chase],ambient=chase.Game,shipRenderer=chase.Renderer,player=chase.Player,metrics=new llc.n2(width,height,llc.u1_t),scene=renderer.ConstantBufferScene;domain.SetTranslation(domain.Transform(chase.Offset),false);const projection=domain.operatorMultiply(scene.VPS),inverse=domain.GetInverse();
-          gameRenderer.WebClipView=domain.operatorMultiply(scene.View);gameRenderer.WebClipPerspective=scene.Perspective;gameRenderer.WebCameraFront=inverse.TransformDirection(scene.CameraFront).Normalized();gameRenderer.WebShotCamera=inverse.Transform(scene.CameraPosition);gameRenderer.WebSunPosition=inverse.Transform(scene.LightPosition);gameRenderer.WebSunDirection=gameRenderer.WebSunPosition.Normalized();gameRenderer.WebSunBlocker={Position:inverse.Transform(center),Radius:location.radius/size};gameRenderer.WebShotProjection=domain.operatorMultiply(scene.VP);gameRenderer.WebShowPilotLabels=false;gameRenderer.WebShotCount=0;
+          const chase=spaceChases[location.chase],ambient=chase.Game,shipRenderer=chase.Renderer,player=chase.Player,metrics=new llc.n2(width,height,llc.u1_t),scene=renderer.ConstantBufferScene,chaseDomain=chase.Carrier.operatorMultiply(domain),projection=chaseDomain.operatorMultiply(scene.VPS),inverse=chaseDomain.GetInverse();
+          gameRenderer.WebClipView=chaseDomain.operatorMultiply(scene.View);gameRenderer.WebClipPerspective=scene.Perspective;gameRenderer.WebCameraFront=inverse.TransformDirection(scene.CameraFront).Normalized();gameRenderer.WebShotCamera=inverse.Transform(scene.CameraPosition);gameRenderer.WebSunPosition=inverse.Transform(scene.LightPosition);gameRenderer.WebSunDirection=gameRenderer.WebSunPosition.Normalized();gameRenderer.WebSunBlocker={Position:inverse.Transform(center),Radius:location.radius/size};gameRenderer.WebShotProjection=chaseDomain.operatorMultiply(scene.VP);gameRenderer.WebShowPilotLabels=false;gameRenderer.WebShotCount=0;
           // The active native simulation already collected its unchanged light arrays once this frame.
           if(ghg.drawShipsGPU(gameRenderer,ambient,ambient.DrawCache,projection,metrics,0)<0)throw new Error('Chase ship draw failed');
-          if(llc.drawSpaceshipPlumes(gameRenderer,ambient.ShipState,domain,scene)<0)throw new Error('Chase plume draw failed');
-          const playerScale=new llc.m4(null,llc.f3_t);playerScale.Scale(new llc.n3(1/chase.HullUnit,1/chase.HullUnit,1/chase.HullUnit,llc.f3_t),true);player.WebShipDomain=playerScale.operatorMultiply(domain);player.WebShipScale=location.scale;player.WebSceneOrigin=new llc.n3(0,0,0,llc.f3_t);shipRenderer.WebClipNearFar=gameRenderer.WebClipNearFar;shipRenderer.WebPresentation.DetailFar=gameRenderer.WebClipNearFar.Max;chase.UpdatePresentation(secondsTotal,ambient.ShipState.SpaceshipManager.ShipParts[0].map(part=>ambient.ShipState.SpaceshipManager.Orbiters[part]),frameCount);shipRenderer.WebPresentation.CameraUp=cameraPose.up;
+          if(llc.drawSpaceshipPlumes(gameRenderer,ambient.ShipState,chaseDomain,scene)<0)throw new Error('Chase plume draw failed');
+          const playerScale=new llc.m4(null,llc.f3_t);playerScale.Scale(new llc.n3(1/chase.HullUnit,1/chase.HullUnit,1/chase.HullUnit,llc.f3_t),true);player.WebShipDomain=playerScale.operatorMultiply(chaseDomain);player.WebShipScale=location.scale;player.WebSceneOrigin=new llc.n3(0,0,0,llc.f3_t);shipRenderer.WebClipNearFar=gameRenderer.WebClipNearFar;shipRenderer.WebPresentation.DetailFar=gameRenderer.WebClipNearFar.Max;chase.UpdatePresentation(secondsTotal,ambient.ShipState.SpaceshipManager.ShipParts[0].map(part=>ambient.ShipState.SpaceshipManager.Orbiters[part]),frameCount);shipRenderer.WebPresentation.CameraUp=cameraPose.up;
           if(llc.d3dDrawEngineScene(shipRenderer,player.Engine.Scene,metrics,renderSun,renderPosition,renderTarget,nearFar,secondsTotal)<0||llc.drawSpaceshipPlumes(shipRenderer,player)<0)throw new Error('Chase SSiege draw failed');
           gameRenderer.ShotSourceTarget=sceneTarget;gameRenderer.ShotFrameSerial=frameCount*100+trafficGroups;
           ambient.ShipState.SpaceshipManager.ShipParts.forEach((parts,ship)=>parts.forEach(function(part){const orbiter=ambient.ShipState.SpaceshipManager.Orbiters[part],weapon=ambient.ShipState.WeaponManager.Weapons[orbiter.Weapon];if(ghg.drawShots(gameRenderer,ambient.ShipState,ambient.ShipState.WeaponManager.Shots[orbiter.Weapon],projection,llc.f2_t(ambient.DecoState.AnimationTime),ambient.ShipState.SpaceshipManager.ShipCores[ship],weapon,ambient.DrawCache)<0)throw new Error('Chase projectile draw failed');}));
