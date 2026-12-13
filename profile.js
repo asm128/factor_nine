@@ -791,6 +791,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
    if(ghg.solarSystemReset(game)<0)throw new Error("Game reset failed");
    game.PlayState.Constants.Players=Number(document.getElementById("player-count").value);
    if(ghg.stageSetup(game)<0){canvas.dataset.error="New game failed";status.textContent=canvas.dataset.error;status.hidden=false;return;}
+   if(game.PlayState.Constants.Players===1)game.ShipState.Scene.Global.CameraMode=ghg.CAMERA_MODE_FOLLOW;
    game.Pilots.slice(0,game.PlayState.Constants.Players).forEach((pilot,index)=>{pilot.Name=players[index].Name;});updatePilotNames();
    game.ShipState.Engine.Update(0);controller=game.ShipControllers[0];gameInput.KeyboardCurrent.KeyState.fill(0);pauseButton.textContent="Pause";document.getElementById("game-menu").open=false;
    canvas.dataset.restarts=String(Number(canvas.dataset.restarts||0)+1);
