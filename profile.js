@@ -943,7 +943,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
      const node=world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[selectedBody]);target = new llc.m4(world.Engine.Scene.RenderNodes.Transforms[node].Model.Value,llc.f3_t).GetTranslation();
      const radius=world.Engine.Scene.RenderNodes.BaseTransforms[node].NodeSize.x*.5,distance=6*radius;position=target.operatorAdd(new llc.n3(world.Camera.Position.x,world.Camera.Position.y,world.Camera.Position.z,llc.f3_t).operatorSubtract(world.Camera.Target).Normalized().operatorMultiply(distance));nearFar=new llc.minmax(Math.max(1e-14,Math.min(.1,distance*.005)),world.Camera.NearFar.Max,llc.f2_t);
     } else if (cameraSelect.value === "game") {
-     const camera = game.ShipState.Scene.Global.Camera[game.ShipState.Scene.Global.CameraMode]; position = gameDomain.Transform(camera.Position); target = gameDomain.Transform(camera.Target);
+     const camera = game.ShipState.Scene.Global.Camera[game.ShipState.Scene.Global.CameraMode]; position = gameDomain.Transform(camera.Position); target = game.ShipState.Scene.Global.CameraMode===ghg.CAMERA_MODE_FOLLOW?playerWorld:gameDomain.Transform(camera.Target);
     } else if (cameraSelect.value === "ship") {
      target = playerWorld;
      position = target.operatorAdd(new llc.n3(.025*world.WebShipScale,.02*world.WebShipScale,-.035*world.WebShipScale,llc.f3_t));
