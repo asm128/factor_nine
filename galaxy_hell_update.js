@@ -155,7 +155,7 @@
 		if (camera.Position.x < llc.f2_t(.001)) if (camera.Position.x < llc.f2_t(.001)) if (key_camera_move_back) camera.Position.RotateZ(llc.math_pi * -secondsLastFrame);
 		if (camera.Position.y < 0) camera.Position.y = llc.f2_t(.0001); if (camera.Position.y < 0) camera.Position.y = llc.f2_t(.0001); if (camera.Position.x > 0) camera.Position.x = llc.f2_t(-.0001); if (camera.Position.x > 0) camera.Position.x = llc.f2_t(-.0001); return 0;
 	};
-	const UPDATE_STEP_TIME = .012;
+	const UPDATE_STEP_TIME = Number.POSITIVE_INFINITY;
 	ghg.solarSystemUpdate = function solarSystemUpdate(solarSystem,actualSecondsLastFrame,input,frameEvents) {
 		if (solarSystem.PlayState.GlobalState.Paused) return 0;
 		for (let iShip = 0; iShip < solarSystem.ShipState.SpaceshipManager.ShipOrbiterActionQueue.length; ++iShip) solarSystem.ShipState.SpaceshipManager.ShipOrbiterActionQueue[iShip].clear();
