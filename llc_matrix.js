@@ -88,12 +88,12 @@
 	};
 
 	llc.matrixMultiply = function matrixMultiply(width, left, right, output) {
-		const result = constructLike(left, output), leftRows = left.layout === llc.MATRIX_LAYOUT.ROW_MAJOR, rightRows = right.layout === llc.MATRIX_LAYOUT.ROW_MAJOR;
+		const result = constructLike(left, output), leftRows = left.layout === llc.MATRIX_LAYOUT.ROW_MAJOR, rightRows = right.layout === llc.MATRIX_LAYOUT.ROW_MAJOR, doublePrecision = left.cast === llc.f3_t;
 		for (let row = 0; row < width; ++row) {
 			for (let column = 0; column < width; ++column) {
 				let value = 0;
 				for (let index = 0; index < width; ++index)
-					value += Number(multiplicationTerm(left, left.Value[leftRows ? row * width + index : index * width + row], right.Value[rightRows ? index * width + column : column * width + index]));
+					value += Number(doublePrecision ? left.Value[leftRows ? row * width + index : index * width + row] * right.Value[rightRows ? index * width + column : column * width + index] : multiplicationTerm(left, left.Value[leftRows ? row * width + index : index * width + row], right.Value[rightRows ? index * width + column : column * width + index]));
 				result.set(row, column, value);
 			}
 		}
