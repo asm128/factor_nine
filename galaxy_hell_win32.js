@@ -148,7 +148,7 @@
 				if(renderer.WebProjectilePresentation&&renderer.WebClipView){const order=renderer.RenderCache.ShipOrder||(renderer.RenderCache.ShipOrder=new llc.SRenderNodeList());if(scene.BuildRenderList(constants.CameraPosition,constants.CameraFront,order,true,{Nodes:shipNodes,View:renderer.WebClipView,Perspective:renderer.WebClipPerspective,NearFar:renderer.WebClipNearFar,Bounds:renderer.VertexBuffer.Bounds,PixelHeight:metrics.y,Models:renderer.WebHullScale?game.ShipState.WebHullModels:null,DetailRadius:renderer.WebHullScale?.01554/.0011875*renderer.WebHullScale*.5:0})<0)return -1;shipNodes=order.Solid.concat(order.Alpha);}
 				for (const node of shipNodes) { const material = new llc.SRenderMaterial(graphics.Skins.Elements[scene.RenderNodes.RenderNodes[node].Skin].Material); material.Emission = new llc.n3(emission.r,emission.g,emission.b,llc.f2_t); if (llc.d3dDrawEngineNode(renderer,scene,node,renderer.RenderCache.LightsWorld,material,renderer.WebProjectilePresentation?0:1,renderer.WebHullScale?game.ShipState.WebHullModels[node]:null) < 0) return -1; ++drawn; }
 			}
-			if (iShip < game.PlayState.Constants.Players && !ship.Team && (renderer.WebShowPilotLabels!==false||(iShip===0&&game.DecoState.ScoreParticles.Scores.length))) if (ghg.drawShipLabelGPU(renderer,game,iShip,matrixVP,metrics) < 0) return -1;
+			if (iShip < game.PlayState.Constants.Players && !ship.Team && renderer.WebShowPilotLabels!==false) if (ghg.drawShipLabelGPU(renderer,game,iShip,matrixVP,metrics) < 0) return -1;
 		}
 		if (ghg.drawExplosionsGPU(renderer,game) < 0) return -1;
 		renderer.DrawnNodes = drawn; return 0;
