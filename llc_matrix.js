@@ -176,7 +176,7 @@
 				for (let sourceRow = 0; sourceRow < width; ++sourceRow)
 					for (let sourceColumn = 0; sourceColumn < width; ++sourceColumn)
 						if (sourceRow !== row && sourceColumn !== column)
-							determinantScratch[index++] = Number(matrix.get(sourceRow, sourceColumn));
+							determinantScratch[index++] = determinantValues[sourceRow * width + sourceColumn];
 				const cofactor = ((row + column) % 2 ? -1 : 1) * matrixDeterminantValues(determinantScratch, 0, width - 1, determinantScratch, 16);
 				result.set(column, row, cofactor / determinant);
 			}
