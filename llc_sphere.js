@@ -6,5 +6,5 @@
 		operatorNotEquals(other) { return !this.operatorEquals(other); }
 	};
 	llc.sphereSize = function sphereSize(value) { return 1.3333333333333333 * llc.math_pi * value.Radius * value.Radius * value.Radius; };
-	llc.sphereOverlaps = function sphereOverlaps(a,b) { const distanceSquared = a.Center.operatorSubtract(b.Center).LengthSquared(), radiiSum = a.Radius + b.Radius; return distanceSquared < radiiSum * radiiSum; };
+	llc.sphereOverlaps = function sphereOverlaps(a,b) { const cast = a.Center.cast, x = cast(a.Center.x - b.Center.x), y = cast(a.Center.y - b.Center.y), z = cast(a.Center.z - b.Center.z), distanceSquared = cast(cast(cast(x*x) + cast(y*y)) + cast(z*z)), radiiSum = a.Radius + b.Radius; return distanceSquared < radiiSum * radiiSum; };
 })(globalThis.llc || (globalThis.llc = {}));
