@@ -10,7 +10,7 @@
 			if (arguments.length > 1) for (; this.length < newCount;) this.push(typeof newValue === "object" && newValue !== null ? Object.assign(Object.create(Object.getPrototypeOf(newValue)),newValue) : newValue);
 			this.length = newCount; return newCount;
 		}
-		push_back(value) { return this.push(value) - 1; }
+		push_back(value) { const index = this.length; if (index === 0xffffffff) return this.push(value) - 1; this[index] = value; return index; }
 		pop_back() { if (this.length === 0) return -1; this.pop(); return this.length; }
 		remove_unordered(index) {
 			index = llc.u2_t(index);
