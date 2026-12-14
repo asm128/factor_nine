@@ -51,12 +51,12 @@
 		GetBodyMass(idEntity) { return this.Integrator.GetBodyMass(this.GetRigidBody(idEntity)); }
 		GetBodyCenter(idEntity) { return this.Integrator.GetBodyCenter(this.GetRigidBody(idEntity)); }
 		SetParent(idEntity, idParent) { return this.Entities.SetParent(idEntity, idParent); }
-		Update(secondsLastFrame) {
+		Update(secondsLastFrame, updateInverse = true) {
 			this.Integrator.Integrate(secondsLastFrame);
 			for (let iEntity = 0; iEntity < this.Entities.size; ++iEntity) {
 				const entity = this.Entities.Entities[iEntity];
 				if (entity.Parent !== llc.EID_INVALID) continue;
-				llc.updateEntityTransforms(iEntity, entity, this.Entities, this.Integrator, this.Scene.RenderNodes);
+				llc.updateEntityTransforms(iEntity, entity, this.Entities, this.Integrator, this.Scene.RenderNodes, updateInverse);
 			}
 			return 0;
 		}

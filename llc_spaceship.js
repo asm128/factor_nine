@@ -109,7 +109,7 @@
         let previous=0;
         state.Update=function(seconds){const flight=seconds*.42,duration=seconds-previous;previous=seconds;
             state.Traffic.forEach(function(ship,index){const angle=ship.Phase+ship.Speed*flight,ahead=angle+ship.Speed*.015,x=ship.Radius*Math.cos(angle),z=ship.Radius*ship.Aspect*Math.sin(angle),nextX=ship.Radius*Math.cos(ahead),nextZ=ship.Radius*ship.Aspect*Math.sin(ahead),position=new llc.n3(x,z*Math.sin(ship.Tilt)+.18*Math.sin(angle*3),z*Math.cos(ship.Tilt),llc.f2_t).operatorMultiply(1/hullUnit),next=new llc.n3(nextX,nextZ*Math.sin(ship.Tilt)+.18*Math.sin(ahead*3),nextZ*Math.cos(ship.Tilt),llc.f2_t).operatorMultiply(1/hullUnit);engine.SetPosition(ship.Entity,position);engine.SetOrientation(ship.Entity,new llc.quat(0,0,0,1,llc.f2_t).LookAt(position,next,axisY,axisY));if(ship.Hex)ship.Parts.forEach(part=>engine.SetPosition(part,new llc.n3(2.5*(1+.34*Math.sin(flight*1.2+index*1.7)),0,0,llc.f2_t)));});
-            engine.Update(Math.max(0,duration)/60);
+            engine.Update(Math.max(0,duration)/60, false);
         };
         state.Update(0);return state;
     };
