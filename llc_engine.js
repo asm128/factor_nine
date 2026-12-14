@@ -1,7 +1,7 @@
 (function (llc) {
 	"use strict";
 
-	llc.updateEntityTransforms = function updateEntityTransforms(iEntity, entity, managedEntities, integrator, renderNodes) {
+	llc.updateEntityTransforms = function updateEntityTransforms(iEntity, entity, managedEntities, integrator, renderNodes, updateInverse = true) {
 		const children = managedEntities.Children[iEntity];
 		if (entity.RenderNode !== llc.EID_INVALID) {
 			const transforms = renderNodes.Transforms[entity.RenderNode];
@@ -13,8 +13,10 @@
 				if (entityParent.RenderNode !== llc.EID_INVALID) worldTransform.Assign(worldTransform.operatorMultiply(renderNodes.Transforms[entityParent.RenderNode].Model));
 				else if (entityParent.RigidBody !== llc.EID_INVALID) worldTransform.Assign(worldTransform.operatorMultiply(integrator.TransformsLocal[entityParent.RigidBody]));
 			}
-			transforms.ModelInverse = worldTransform.GetInverse();
-			transforms.ModelInverseTranspose = transforms.ModelInverse.GetTranspose();
+			if (updateInverse) {
+				transforms.ModelInverse = worldTransform.GetInverse();
+				transforms.ModelInverseTranspose = transforms.ModelInverse.GetTranspose();
+			}
 		}
 		else if (entity.RigidBody !== llc.EID_INVALID) {
 			const worldTransform = integrator.TransformsLocal[entity.RigidBody];
@@ -27,7 +29,7 @@
 		}
 		if (children) for (let iChild = 0; iChild < children.length; ++iChild) {
 			const iChildEntity = children[iChild];
-			llc.updateEntityTransforms(iChildEntity, managedEntities.Entities[iChildEntity], managedEntities, integrator, renderNodes);
+			llc.updateEntityTransforms(iChildEntity, managedEntities.Entities[iChildEntity], managedEntities, integrator, renderNodes, updateInverse);
 		}
 		return 0;
 	};
