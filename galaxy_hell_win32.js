@@ -70,12 +70,14 @@
 			// Original guiUpdatePlayerPlay module gauges, sharing the existing GPU overlay program.
 			device.disable(device.DEPTH_TEST);device.uniform1f(renderer.LabelDepth,0);
 			device.uniform1i(renderer.LabelGaugeMode,1);
+			if(renderer.WebGaugesOnly)device.disableVertexAttribArray(0);
 			if(renderer.WebShowGauges!==false)for(let iOrbiter=0;iOrbiter<parts.length;++iOrbiter){
 				const orbiter=manager.Orbiters[parts[iOrbiter]],weapon=game.ShipState.WeaponManager.Weapons[orbiter.Weapon];
 				const healthRatio=llc.f2_t(llc.clamped(orbiter.Health.Weight(),0,1)),ratioOverheat=orbiter.Health.Value>0&&weapon.Trigger.Overheat.Limit>0?llc.f2_t(weapon.Trigger.Overheat.WeightClamp()):0,ratioDelay=orbiter.Health.Value>0?(weapon.Trigger.Delay.Limit>0?llc.f2_t(weapon.Trigger.Delay.WeightClamp()):1):0;
 				const x=iShip<2?(iShip?targetMetrics.x-157*scale:12*scale):(targetMetrics.x-parts.length*149*scale)*.5+iOrbiter*149*scale,y=iShip<2?(targetMetrics.y-parts.length*52*scale)*.5+iOrbiter*52*scale:(iShip===2?targetMetrics.y-bottom:12*scale);
 				device.uniform3f(renderer.LabelGaugeRect,x,y,scale);device.uniform3f(renderer.LabelGaugeRatios,healthRatio,ratioOverheat,ratioDelay);device.drawArrays(device.TRIANGLE_STRIP,0,4);
 			}
+			if(renderer.WebGaugesOnly)device.enableVertexAttribArray(0);
 			device.uniform1i(renderer.LabelGaugeMode,0);return 0;
 		} finally { device.useProgram(previous.program); device.bindVertexArray(previous.layout); device.bindBuffer(device.ARRAY_BUFFER,previous.buffer); device.depthMask(previous.depthMask);device.depthFunc(previous.depthFunc); device.blendFuncSeparate(previous.srcRGB,previous.dstRGB,previous.srcAlpha,previous.dstAlpha); device.blendEquationSeparate(previous.equationRGB,previous.equationAlpha); for (const [cap,enabled] of [[device.BLEND,previous.blend],[device.DEPTH_TEST,previous.depth],[device.CULL_FACE,previous.cull]]) if (enabled) device.enable(cap); else device.disable(cap); }
 	};
