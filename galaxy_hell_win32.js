@@ -36,7 +36,7 @@
 		const device = renderer.DeviceResources;
 		const manager=game.ShipState.SpaceshipManager,parts=manager.ShipParts[iShip],compact=renderer.WebGaugesOnly&&game.PlayState.Constants.Players===1,scale=Math.min(devicePixelRatio||1,targetMetrics.x/(game.PlayState.Constants.Players>2?parts.length*149+24:compact?170:350),targetMetrics.y/(compact?parts.length*52+40:480));
 		const bottom=Math.max(100*scale,110*(devicePixelRatio||1)),font=game.DecoState.FontManager.Fonts[1],legend="Life  Delay / Heat",legendX=Math.max(4,Math.min(targetMetrics.x-font.CharSize.x*legend.length-4,iShip<2?(iShip?targetMetrics.x-157*scale:12*scale):(targetMetrics.x-parts.length*149*scale)*.5)),legendY=iShip<2?(targetMetrics.y-parts.length*52*scale)*.5-font.CharSize.y-3:(iShip===2?targetMetrics.y-bottom-font.CharSize.y-3:62*scale);
-		if(renderer.WebShowGauges!==false)llc.textLineRaster(targetMetrics,font.CharSize,new llc.rect2(new llc.n2(legendX,legendY,llc.s1_t),new llc.n2(font.CharSize.x*legend.length,font.CharSize.y,llc.s1_t),llc.s1_t),font.Texture,legend,pixels);
+		if(renderer.WebShowGauges!==false&&!renderer.WebGaugesOnly)llc.textLineRaster(targetMetrics,font.CharSize,new llc.rect2(new llc.n2(legendX,legendY,llc.s1_t),new llc.n2(font.CharSize.x*legend.length,font.CharSize.y,llc.s1_t),llc.s1_t),font.Texture,legend,pixels);
 		const color = new llc.SColorBGRA(game.Pilots[iShip].Color); color.a = manager.ShipCores[iShip].Health > 0 ? 255 : 51;
 		const textBatches=[{pixels,color:[color.r/255,color.g/255,color.b/255,color.a/255],depth:null}];
 		if(iShip===0&&!renderer.WebGaugesOnly){
