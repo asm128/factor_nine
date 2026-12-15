@@ -338,8 +338,8 @@
     });
 
     const font = new Image();
-    // GPK rasterFontDefaults, indices 7 and 1. Each atlas band has 32 glyphs per row.
-    const nameFont = {width: 8, height: 16, top: 0}, factFont = {width: 5, height: 12, top: 128};
+    // CP437 rasterFontDefaults index 7, with 32 glyphs per row.
+    const nameFont = {width: 8, height: 16, top: 0}, factFont = {width: 8, height: 16, top: 0, scale: 1.125};
     const leftFields = [
       ["Diameter", "diameter", " km"], ["Mass", "mass", " E24 kg"],
       ["Density", "density", " kg/m3"], ["Gravity", "gravity", " m/s2"],
@@ -363,16 +363,17 @@
     });
     world.ReadoutRenderer.PlanetaryFactRows = new Map(Array.from(world.PlanetFacts, ([name, body]) => [name, makeRows(body, [...leftFields, ...rightFields], true)]));
     function makePanel(rows, face, orbitColor) {
-      const {width: glyphWidth, height: glyphHeight, top} = face;
+      const {width: glyphWidth, height: glyphHeight, top, scale = 1} = face;
       const panel = document.createElement("canvas");
-      panel.width = Math.max(0,...rows.map(row => row.length)) * glyphWidth + 12;
-      panel.height = rows.length * glyphHeight + 8;
+      panel.width = Math.ceil(Math.max(0,...rows.map(row => row.length)) * glyphWidth * scale + 12);
+      panel.height = Math.ceil(rows.length * glyphHeight * scale + 8);
       const pixels = panel.getContext("2d");
+      pixels.imageSmoothingEnabled = false;
       rows.forEach((row, y) => {
         for(let x = 0; x < row.length; ++x) {
           const code = row[x] === "°" ? 248 : row.charCodeAt(x);
           pixels.drawImage(font, code % 32 * glyphWidth, top + (code >> 5) * glyphHeight,
-            glyphWidth, glyphHeight, 6 + x * glyphWidth, 4 + y * glyphHeight, glyphWidth, glyphHeight);
+            glyphWidth, glyphHeight, 6 + x * glyphWidth * scale, 4 + y * glyphHeight * scale, glyphWidth * scale, glyphHeight * scale);
         }
       });
       if(orbitColor) {

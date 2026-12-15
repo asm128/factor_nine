@@ -23,7 +23,7 @@ const galaxyHellHUD = (() => {
     const gaugeRect = gaugeCanvas.getBoundingClientRect(), panelRect = gamePanel.getBoundingClientRect();
     const offsetX = (gaugeRect.left - panelRect.left) * pixelRatio, offsetY = (gaugeRect.top - panelRect.top) * pixelRatio;
     const players = game.PlayState.Constants.Players, manager = game.ShipState.SpaceshipManager;
-    const font = game.DecoState.FontManager.Fonts[7];
+    const font = game.DecoState.FontManager.Fonts[8];
     game.ShipControllers.slice(0, players).forEach((_controller, player) => {
       const parts = manager.ShipParts[player], compact = players === 1;
       const scale = Math.min(pixelRatio, gaugeWidth / (players > 2 ? parts.length * 149 + 24 : compact ? 170 : 350), gaugeHeight / (compact ? parts.length * 52 + 40 : 480));
@@ -44,9 +44,9 @@ const galaxyHellHUD = (() => {
               throw new Error("Galaxy Hell weapon label raster failed");
             labelPixels.set(label, pixels);
           }
-          const barWidth = 96 * scale, barHeight = 16 * scale, textScale = Math.min(scale, barWidth / (font.CharSize.x * label.length), barHeight / font.CharSize.y);
+          const barWidth = 144 * scale, barHeight = 24 * scale, textScale = Math.min(scale * 1.5, barWidth / (font.CharSize.x * label.length), barHeight / font.CharSize.y);
           const textX = offsetX + x + 49 * scale + (barWidth - font.CharSize.x * label.length * textScale) * .5;
-          const textY = offsetY + y + (index ? 25 : 7) * scale + (barHeight - font.CharSize.y * textScale) * .5;
+          const textY = offsetY + y + (index ? 27 : 1) * scale + (barHeight - font.CharSize.y * textScale) * .5;
           pixels.forEach(point => context.fillRect(textX + point.x * textScale, textY + point.y * textScale, textScale, textScale));
         });
       });

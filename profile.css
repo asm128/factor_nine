@@ -111,6 +111,8 @@ p { margin-top: 0; }
 .site-diagnostics .metric strong { flex-shrink:0; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .site-diagnostics .metric > span,
 .site-diagnostics .metric > .metric-source { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.profile-home.galaxy-hell-mode .site-diagnostics .metric strong,
+.profile-home.galaxy-hell-mode .site-diagnostics .metric > span { font-size: 18px; }
 .site-diagnostics .metric-comparison { display: none; }
 .repository-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 1px; list-style: none; background: var(--line); }
 .repository { margin: 0; padding: 12px 14px; background: var(--background); }
@@ -157,6 +159,7 @@ footer { padding: 16px 0 24px; color: var(--muted); }
   .site-diagnostics .metric > .metric-source { font-size: 0; }
   .site-diagnostics .metric > span::after,
   .site-diagnostics .metric > .metric-source::after { content: attr(data-compact-description); font: 700 10px/1.2 Consolas, monospace; text-transform: uppercase; }
+  .profile-home.galaxy-hell-mode .site-diagnostics .metric > span::after { font-size: 15px; }
 }
 
 @media (max-width: 700px) {
