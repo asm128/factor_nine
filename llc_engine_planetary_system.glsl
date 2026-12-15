@@ -40,7 +40,7 @@ precision highp float;
           : vec3(0.86, 0.88, 0.92);
         float flicker = 0.5, colorFlicker = 0.5;
         if(!cloud) {
-          uint tick = uint(floor(skyTime * 240.0));
+          uint tick = uint(floor(skyTime * 32.0));
           uint seedBits = uint(seed * 65535.0) + uint(floor(style)) * 65599u;
           flicker = starNoiseValue(ivec2(0), seedBits, tick);
           colorFlicker = starNoiseValue(ivec2(1), seedBits, tick);
@@ -84,7 +84,7 @@ precision highp float;
             ivec2 localPixel = min(ivec2(gl_PointCoord * float(starPixelWidth)), ivec2(starPixelWidth - 1));
             int pixelIndex = localPixel.x + localPixel.y * starPixelWidth;
             float pixelNumber = float((pixelIndex * 5) % (starPixelWidth * starPixelWidth));
-            uint tick = uint(floor(skyTime * 240.0));
+            uint tick = uint(floor(skyTime * 32.0));
             uint seed = uint(starSeed * 65535.0);
             float pixelNoise = starNoiseValue(screenPixel, seed, tick);
             float starFlicker = 0.55 + 0.90 * starNoiseValue(ivec2(0), seed, tick);
