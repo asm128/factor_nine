@@ -3,9 +3,12 @@
 	ghg.applyDamage = function applyDamage(weaponDamage,healthPart,healthParent) { const finalDamage = llc.u2_t(llc.min(weaponDamage,healthPart[0])); healthPart[0] = llc.s2_t(healthPart[0] - finalDamage); healthParent[0] = llc.s2_t(healthParent[0] - finalDamage); return healthPart[0] <= 0 ? 1 : 0; };
 	ghg.collisionDetect = function collisionDetect(shots,modelPosition,collisionPoints) {
 		collisionPoints.clear();
+		const target = new llc.sphere(1.2,modelPosition,llc.f2_t), t = new Float32Array(1);
 		for (let iShot = 0; iShot < shots.Particles.Position.length; ++iShot) {
-			if(!llc.sphereOverlaps({Radius:1+llc.math_epsilon,Center:shots.PositionPrev[iShot]},{Radius:1.2,Center:modelPosition}))continue;const shotStart = shots.PositionPrev[iShot], shotEnd = shots.Particles.Position[iShot], t = new Float32Array(1), collisionPoint = new llc.n3(0,0,0,llc.f2_t);
-			if (llc.intersectRaySphere(shotStart,shotEnd.operatorSubtract(shotStart).Normalize(),new llc.sphere(1.2,modelPosition,llc.f2_t),t,collisionPoint) && t[0] < 1) { collisionPoints.push_back(collisionPoint); shots.Remove(iShot); --iShot; }
+			const shotStart = shots.PositionPrev[iShot], travel = shots.Particles.Position[iShot].operatorSubtract(shotStart);
+			if (!llc.sphereOverlaps({Radius:travel.Length()+llc.math_epsilon,Center:shotStart},target)) continue;
+			const collisionPoint = new llc.n3(0,0,0,llc.f2_t);
+			if (llc.intersectRaySphere(shotStart,travel,target,t,collisionPoint) === 1 && t[0] < 1) { collisionPoints.push_back(collisionPoint); shots.Remove(iShot); --iShot; }
 		}
 		return 0;
 	};
