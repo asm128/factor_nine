@@ -16,12 +16,12 @@ precision highp float;
         float tint = cloud ? mod(cloudTile, 3.0) + 1.0 : mod(floor(style), 4.0);
         float seed = fract(style);
         vec3 hue = tint < 1.0 ? vec3(0.86, 0.92, 1.0)
-          : tint < 2.0 ? vec3(1.0, 0.61, 0.36)
-          : tint < 3.0 ? vec3(0.49, 0.71, 1.0)
-          : vec3(0.76, 0.79, 0.83);
-          float shine = seed < 0.78 ? mix(0.08, 0.56, seed / 0.78) : 0.60 + 0.35 * sin(skyTime * (1.1 + seed) + seed * 67.0);
+          : tint < 2.0 ? vec3(1.0, 0.80, 0.67)
+          : tint < 3.0 ? vec3(0.72, 0.84, 1.0)
+          : vec3(0.86, 0.88, 0.92);
+          float shine = seed < 0.90 ? mix(0.02, 0.18, seed / 0.90) : mix(0.18, 0.42, 0.5 + 0.5 * sin(skyTime * (1.1 + seed) + seed * 67.0));
         skyColor = vec4(hue, cloud ? mix(0.25, 0.40, seed) : shine);
-          gl_PointSize = cloud ? mix(145.0, 245.0, seed) : ((seed < 0.97 ? 1.0 : 2.0) + float(style >= 4.0 && seed > 0.985));
+          gl_PointSize = cloud ? mix(145.0, 245.0, seed) : ((seed < 0.90 ? 1.0 : seed < 0.99 ? 2.0 : 3.0) + float(style >= 4.0 && seed > 0.997));
       }
     
 #elif defined(LLC_PLANETARY_SKY_FRAGMENT)
@@ -35,7 +35,7 @@ precision highp float;
 
       out vec4 fragmentColor;
       void main() {
-        float opacity = skyColor.a;
+          float opacity = skyColor.a;
         if(cloudTile >= 0.0) {
           vec2 tile = vec2(mod(cloudTile, 3.0), floor(cloudTile / 3.0));
           vec2 uv = (tile + mix(vec2(0.5 / 24.0), vec2(23.5 / 24.0), gl_PointCoord)) / vec2(3.0, 2.0);
@@ -44,6 +44,9 @@ precision highp float;
           float randWave = .5 + .5 * rand(gl_PointCoord * sin(skyTime));
           float radioNoise = 1.0 - step(.2, abs(randWave - randWeight));
           opacity *= smoothNoise * (skyNoiseStrength.x + skyNoiseStrength.y * radioNoise);
+          } else {
+            vec2 offset = gl_PointCoord - vec2(0.5);
+            opacity *= exp(-18.0 * dot(offset, offset));
         }
         fragmentColor = vec4(skyColor.rgb, opacity);
       }
