@@ -77,9 +77,6 @@ precision highp float;
           float radioNoise = 1.0 - step(.2, abs(randWave - randWeight));
           opacity *= smoothNoise * (skyNoiseStrength.x + skyNoiseStrength.y * radioNoise);
           } else {
-            vec2 offset = gl_PointCoord - vec2(0.5);
-            float border = step(0.001, max(abs(offset.x), abs(offset.y)));
-            float corner = step(0.2, abs(offset.x)) * step(0.2, abs(offset.y));
             ivec2 screenPixel = ivec2(gl_FragCoord.xy);
             ivec2 localPixel = min(ivec2(gl_PointCoord * float(starPixelWidth)), ivec2(starPixelWidth - 1));
             int pixelIndex = localPixel.x + localPixel.y * starPixelWidth;
@@ -88,9 +85,9 @@ precision highp float;
             uint seed = uint(starSeed * 65535.0);
             float pixelNoise = starNoiseValue(screenPixel, seed, tick);
             float starFlicker = 0.55 + 0.90 * starNoiseValue(ivec2(0), seed, tick);
-            float pixelBrightness = 0.45 + pixelNumber * 0.025 + pixelNoise * 0.018;
-            vec3 starColor = skyColor.rgb * pixelBrightness * starFlicker;
-            opacity *= (1.0 - 0.5 * corner) * mix(1.0, 0.5 + pixelNoise, border);
+            float pixelBrightness = 0.04 + pixelNumber * 0.058 + pixelNoise * 0.022;
+            vec3 starColor = skyColor.rgb * max(skyColor.a, 0.35) * pixelBrightness * starFlicker;
+            opacity = 1.0;
             fragmentColor = vec4(starColor, opacity);
             return;
         }
