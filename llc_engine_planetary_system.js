@@ -712,7 +712,7 @@
       const length = Math.hypot(x, y, z);
       sky.push(x / length, y / length, z / length, -(i + 1 + skyRandom() * .999));
     }
-    for(let i = 0; i < 1200; ++i) {
+    for(let i = 0; i < 2400; ++i) {
       const height = skyRandom() * 2 - 1;
       const azimuth = skyRandom() * turn;
       const radius = Math.sqrt(1 - height * height);
