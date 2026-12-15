@@ -700,11 +700,11 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   gameDomain.Scale(new llc.n3(gameScale,gameScale,gameScale,llc.f3_t),true);
   const gameInput = {KeyboardCurrent:{KeyState:new Uint8Array(256)}};
   let controller = game.ShipControllers[0];
+  const gaugeCanvas=document.getElementById('game-gauges');
   const gameViewport=document.querySelector('[data-window-id="game-controls"]'),gameMenu=document.getElementById('game-menu'),gameControls=gameViewport.querySelector('.game-viewport-controls'),gameScore=gameViewport.querySelector('.game-score'),gameTaskbar=element('div','game-taskbar');
   document.querySelector('.desktop-taskbar').append(gameTaskbar);
-  function showGameControls(){const playing=cameraSelect.value==='game';document.body.classList.toggle('galaxy-hell-mode',playing);if(playing)gameTaskbar.append(quickPause,gameScore);else gameControls.prepend(quickPause,gameScore);Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);}
+  function showGameControls(){const playing=cameraSelect.value==='game';document.body.classList.toggle('galaxy-hell-mode',playing);if(playing)gameTaskbar.append(quickPause,gameScore);else gameControls.prepend(quickPause,gameScore);if(playing)galaxyHellHUD.enter(game,site,metrics,element,gaugeCanvas);else galaxyHellHUD.exit();Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);}
   cameraSelect.addEventListener("change",showGameControls);
-  cameraSelect.addEventListener("change",()=>{if(cameraSelect.value==='game')galaxyHellHUD.enter(game,site,metrics,element,gaugeCanvas);else galaxyHellHUD.exit();});
   const pauseButton=document.getElementById("pause-game");
   const quickPause=document.createElement("button");quickPause.id="scene-pause";quickPause.type="button";document.getElementById("game-menu").before(quickPause);
   function showPauseState(){const paused=Boolean(game.PlayState.GlobalState.Paused);pauseButton.textContent=paused?"Resume":"Pause";quickPause.textContent=paused?"▶":"Ⅱ";quickPause.title=paused?"Resume game":"Pause game";quickPause.setAttribute("aria-label",quickPause.title);quickPause.setAttribute("aria-pressed",String(paused));}
@@ -830,7 +830,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   if (renderer.Initialize(device) < 0) throw new Error("Renderer initialization failed");
   const gameRenderer = new llc.Sample3DSceneRenderer(); if (gameRenderer.Initialize(device) < 0) throw new Error("Game renderer initialization failed");
   gameRenderer.WebShowGauges=false;
-  const gaugeCanvas=document.getElementById('game-gauges');let gaugeRenderer=null;
+  let gaugeRenderer=null;
   document.getElementById('site-main').append(gaugeCanvas);
   const scoreStage=document.getElementById('game-stage'),scoreOutput=document.getElementById('game-score'),scoreDetails=document.getElementById('game-statistics');
   scoreDetails.parentElement.addEventListener('toggle',()=>{scoreDetails.dataset.rendered='';});
