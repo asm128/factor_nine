@@ -2,7 +2,7 @@
 
 const galaxyHellHUD = (() => {
   let active = false, gameMetrics = null, gameValues = null, benchmarkMetrics = null, gameCanvas = null, gaugeCanvas = null, gamePanel = null;
-  let benchmarkDisplay = "", panelPosition = "", gaugeAriaLabel = "";
+  let benchmarkDisplay = "", panelPosition = "", gaugeAriaLabel = "", siteHeight = "", siteOverflow = "";
   const labelPixels = new Map();
 
   const drawLabels = game => {
@@ -59,17 +59,20 @@ const galaxyHellHUD = (() => {
       benchmarkDisplay = metrics.style.display;
       metrics.style.display = "none";
       gameMetrics = element("div", "metrics");
-      const timeMetric = element("div", "metric"), timeValue = element("strong", "", "0.0 s"), timeLabel = element("span", "", "Time played");
-      timeMetric.title = "Time played"; timeLabel.dataset.compactDescription = "Time"; timeMetric.append(timeValue, timeLabel);
-      const moduleMetric = element("div", "metric"), moduleValue = element("strong", "", "0"), moduleLabel = element("span", "", "Modules destroyed");
-      moduleMetric.title = "Modules destroyed"; moduleLabel.dataset.compactDescription = "Modules"; moduleMetric.append(moduleValue, moduleLabel);
-      const shipMetric = element("div", "metric"), shipValue = element("strong", "", "0"), shipLabel = element("span", "", "Ships destroyed");
-      shipMetric.title = "Ships destroyed"; shipLabel.dataset.compactDescription = "Ships"; shipMetric.append(shipValue, shipLabel);
-      const shotMetric = element("div", "metric"), shotValue = element("strong", "", "0"), shotLabel = element("span", "", "Shots fired");
-      shotMetric.title = "Shots fired"; shotLabel.dataset.compactDescription = "Shots"; shotMetric.append(shotValue, shotLabel);
-      gameMetrics.append(timeMetric, moduleMetric, shipMetric, shotMetric);
+      const addMetric = (name, compact) => {
+        const metric = element("div", "metric"), value = element("strong", "", "0"), label = element("span", "", name);
+        metric.title = name; metric.style.minHeight = "24px"; label.dataset.compactDescription = compact; metric.append(value, label);
+        gameMetrics.append(metric);
+        return value;
+      };
+      const timeValue = addMetric("Time played", "Time"), scoreValue = addMetric("Score", "Score");
+      const shotValue = addMetric("Shots fired", "Shots"), bulletValue = addMetric("Bullets fired", "Bullets");
+      const hitValue = addMetric("Shots hit", "Hits"), shipValue = addMetric("Ships killed", "Ships");
+      const moduleValue = addMetric("Modules killed", "Modules"), nitroValue = addMetric("Player 1 nitro charge", "P1 Nitro");
       site.append(gameMetrics);
-      gameValues = {time: timeValue, modules: moduleValue, ships: shipValue, shots: shotValue};
+      gameValues = {time: timeValue, score: scoreValue, shots: shotValue, bullets: bulletValue, hits: hitValue, ships: shipValue, modules: moduleValue, nitro: nitroValue};
+      siteHeight = site.style.height; siteOverflow = site.style.overflow;
+      site.style.height = "auto"; site.style.overflow = "visible"; gameMetrics.style.height = "auto";
       gaugeCanvas = canvas;
       gamePanel = canvas.parentElement;
       panelPosition = gamePanel.style.position;
@@ -85,9 +88,13 @@ const galaxyHellHUD = (() => {
     if(!active) return;
     const scores = game.ShipState.SpaceshipManager.ShipScores.slice(0, game.PlayState.Constants.Players);
     gameValues.time.textContent = game.PlayState.GlobalState.UserTime.Played.toFixed(1) + " s";
+    gameValues.score.textContent = scores.reduce((total, score) => total + score.Score, 0n).toLocaleString();
+    gameValues.shots.textContent = scores.reduce((total, score) => total + score.Shots, 0n).toLocaleString();
+    gameValues.bullets.textContent = scores.reduce((total, score) => total + score.Bullets, 0n).toLocaleString();
+    gameValues.hits.textContent = scores.reduce((total, score) => total + score.Hits, 0n).toLocaleString();
+    gameValues.nitro.textContent = game.ShipState.SpaceshipManager.ShipCores[0].Nitro.Value.toFixed(2);
     gameValues.modules.textContent = scores.reduce((total, score) => total + score.KilledOrbiters, 0).toLocaleString();
     gameValues.ships.textContent = scores.reduce((total, score) => total + score.KilledShips, 0).toLocaleString();
-    gameValues.shots.textContent = scores.reduce((total, score) => total + score.Shots, 0n).toLocaleString();
     drawLabels(game);
   };
 
@@ -95,6 +102,7 @@ const galaxyHellHUD = (() => {
     if(!active) return;
     benchmarkMetrics.style.display = benchmarkDisplay;
     gameMetrics.remove();
+    benchmarkMetrics.parentElement.style.height = siteHeight; benchmarkMetrics.parentElement.style.overflow = siteOverflow;
     gamePanel.style.position = panelPosition;
     gameCanvas.remove();
     if(gaugeAriaLabel === null) gaugeCanvas.removeAttribute("aria-label");
