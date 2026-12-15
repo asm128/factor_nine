@@ -2,7 +2,7 @@
 
 const galaxyHellHUD = (() => {
   let active = false, gameMetrics = null, gameValues = null, benchmarkMetrics = null, gameCanvas = null, gaugeCanvas = null, gamePanel = null;
-  let benchmarkDisplay = "", panelPosition = "", gaugeAriaLabel = "", siteHeight = "", siteOverflow = "";
+  let benchmarkDisplay = "", gaugeAriaLabel = "", siteHeight = "", siteOverflow = "";
   const labelPixels = new Map();
 
   const drawLabels = game => {
@@ -75,8 +75,6 @@ const galaxyHellHUD = (() => {
       site.style.height = "auto"; site.style.overflow = "visible"; gameMetrics.style.height = "auto";
       gaugeCanvas = canvas;
       gamePanel = canvas.parentElement;
-      panelPosition = gamePanel.style.position;
-      gamePanel.style.position = "relative";
       gaugeAriaLabel = gaugeCanvas.getAttribute("aria-label");
       gaugeCanvas.setAttribute("aria-label", "Player life, weapon type, projectile load, delay, and heat gauges");
       active = true;
@@ -103,7 +101,6 @@ const galaxyHellHUD = (() => {
     benchmarkMetrics.style.display = benchmarkDisplay;
     gameMetrics.remove();
     benchmarkMetrics.parentElement.style.height = siteHeight; benchmarkMetrics.parentElement.style.overflow = siteOverflow;
-    gamePanel.style.position = panelPosition;
     gameCanvas.remove();
     if(gaugeAriaLabel === null) gaugeCanvas.removeAttribute("aria-label");
     else gaugeCanvas.setAttribute("aria-label", gaugeAriaLabel);
