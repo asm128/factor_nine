@@ -700,9 +700,10 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   gameDomain.Scale(new llc.n3(gameScale,gameScale,gameScale,llc.f3_t),true);
   const gameInput = {KeyboardCurrent:{KeyState:new Uint8Array(256)}};
   let controller = game.ShipControllers[0];
+  const gaugeCanvas=document.getElementById('game-gauges');
   const gameViewport=document.querySelector('[data-window-id="game-controls"]'),gameMenu=document.getElementById('game-menu'),gameControls=gameViewport.querySelector('.game-viewport-controls'),gameScore=gameViewport.querySelector('.game-score'),gameTaskbar=element('div','game-taskbar');
   document.querySelector('.desktop-taskbar').append(gameTaskbar);
-  function showGameControls(){const playing=cameraSelect.value==='game';document.body.classList.toggle('galaxy-hell-mode',playing);if(playing)gameTaskbar.append(quickPause,gameScore);else gameControls.prepend(quickPause,gameScore);Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);}
+  function showGameControls(){const playing=cameraSelect.value==='game';document.body.classList.toggle('galaxy-hell-mode',playing);if(playing)gameTaskbar.append(quickPause,gameScore);else gameControls.prepend(quickPause,gameScore);if(playing)galaxyHellHUD.enter(game,site,metrics,element,gaugeCanvas);else galaxyHellHUD.exit();Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);}
   cameraSelect.addEventListener("change",showGameControls);
   const pauseButton=document.getElementById("pause-game");
   const quickPause=document.createElement("button");quickPause.id="scene-pause";quickPause.type="button";document.getElementById("game-menu").before(quickPause);
@@ -829,7 +830,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   if (renderer.Initialize(device) < 0) throw new Error("Renderer initialization failed");
   const gameRenderer = new llc.Sample3DSceneRenderer(); if (gameRenderer.Initialize(device) < 0) throw new Error("Game renderer initialization failed");
   gameRenderer.WebShowGauges=false;
-  const gaugeCanvas=document.getElementById('game-gauges');let gaugeRenderer=null;
+  let gaugeRenderer=null;
   document.getElementById('site-main').append(gaugeCanvas);
   const scoreStage=document.getElementById('game-stage'),scoreOutput=document.getElementById('game-score'),scoreDetails=document.getElementById('game-statistics');
   scoreDetails.parentElement.addEventListener('toggle',()=>{scoreDetails.dataset.rendered='';});
@@ -1044,6 +1045,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     ++meterFrames;
     if (now - meterStart >= 500) {
      scoreStage.textContent=String(game.PlayState.GlobalState.Stage);scoreOutput.textContent=game.ShipState.SpaceshipManager.ShipScores.slice(0,game.PlayState.Constants.Players).reduce((total,score)=>total+score.Score,0n).toLocaleString();
+     if(cameraSelect.value==='game')galaxyHellHUD.update(game);
      if(document.getElementById('game-menu').open&&scoreDetails.parentElement.open&&!scoreDetails.dataset.rendered){
       const manager=game.ShipState.SpaceshipManager;scoreDetails.replaceChildren();
       game.Pilots.slice(0,game.PlayState.Constants.Players).forEach(function(pilot,index){
