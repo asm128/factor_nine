@@ -1,3 +1,19 @@
+#if defined(LLC_PLANETARY_SKY_VERTEX) || defined(LLC_PLANETARY_SKY_FRAGMENT)
+precision highp int;
+uint starNoiseHash(ivec2 pixel, uint seed, uint tick) {
+    uint value = uint(pixel.x) * 1973u + uint(pixel.y) * 9277u + seed * 26699u + tick * 31847u;
+    value ^= value >> 16;
+    value *= 2246822519u;
+    value ^= value >> 13;
+    value *= 3266489917u;
+    value ^= value >> 16;
+    return value;
+}
+float starNoiseValue(ivec2 pixel, uint seed, uint tick) {
+    return float(starNoiseHash(pixel, seed, tick) & 0x00ffffffu) * (1.0 / 16777216.0);
+}
+#endif
+
 #if defined(LLC_PLANETARY_SKY_VERTEX)
 precision highp float;
 
@@ -6,7 +22,7 @@ precision highp float;
       uniform highp float skyTime;
       out mediump vec4 skyColor;
       out mediump float cloudTile;
-      out mediump float starSeed;
+      out highp float starSeed;
       flat out int starPixelWidth;
 
       void main() {
@@ -22,8 +38,13 @@ precision highp float;
           : tint < 2.0 ? vec3(1.0, 0.80, 0.67)
           : tint < 3.0 ? vec3(0.72, 0.84, 1.0)
           : vec3(0.86, 0.88, 0.92);
-        float flicker = rand(vec2(seed + floor(style) * 1.37, floor(skyTime * 32.0)));
-        float colorFlicker = rand(vec2(seed + floor(style) * 2.11 + 17.0, floor(skyTime * 32.0)));
+        float flicker = 0.5, colorFlicker = 0.5;
+        if(!cloud) {
+          uint tick = uint(floor(skyTime * 240.0));
+          uint seedBits = uint(seed * 65535.0) + uint(floor(style)) * 65599u;
+          flicker = starNoiseValue(ivec2(0), seedBits, tick);
+          colorFlicker = starNoiseValue(ivec2(1), seedBits, tick);
+        }
         vec3 flickerHue = mix(vec3(0.78, 0.86, 1.0), vec3(1.0, 0.85, 0.72), colorFlicker);
         hue = cloud ? hue : mix(hue, flickerHue, 0.16);
         float shine = seed < 0.90 ? mix(0.02, 0.18, seed / 0.90) * mix(0.75, 1.25, flicker) : mix(0.18, 0.42, flicker);
@@ -41,19 +62,10 @@ precision highp float;
       uniform vec2 skyNoiseStrength;
       in mediump vec4 skyColor;
       in mediump float cloudTile;
-      in mediump float starSeed;
+      in highp float starSeed;
       flat in int starPixelWidth;
 
       out vec4 fragmentColor;
-      uint starNoiseHash(ivec2 pixel, uint seed, uint tick) {
-          uint value = uint(pixel.x) * 1973u + uint(pixel.y) * 9277u + seed * 26699u + tick * 31847u;
-          value ^= value >> 16;
-          value *= 2246822519u;
-          value ^= value >> 13;
-          value *= 3266489917u;
-          value ^= value >> 16;
-          return value;
-      }
       void main() {
           float opacity = skyColor.a;
         if(cloudTile >= 0.0) {
@@ -72,11 +84,10 @@ precision highp float;
             ivec2 localPixel = min(ivec2(gl_PointCoord * float(starPixelWidth)), ivec2(starPixelWidth - 1));
             int pixelIndex = localPixel.x + localPixel.y * starPixelWidth;
             float pixelNumber = float((pixelIndex * 5) % (starPixelWidth * starPixelWidth));
-            uint tick = uint(floor(skyTime * 120.0));
+            uint tick = uint(floor(skyTime * 240.0));
             uint seed = uint(starSeed * 65535.0);
-            uint pixelHash = starNoiseHash(screenPixel, seed, tick);
-            float pixelNoise = float(pixelHash & 0x00ffffffu) * (1.0 / 16777216.0);
-            float starFlicker = 0.55 + 0.90 * float(starNoiseHash(ivec2(0), seed, tick) & 0x00ffffffu) * (1.0 / 16777216.0);
+            float pixelNoise = starNoiseValue(screenPixel, seed, tick);
+            float starFlicker = 0.55 + 0.90 * starNoiseValue(ivec2(0), seed, tick);
             float pixelBrightness = 0.45 + pixelNumber * 0.025 + pixelNoise * 0.018;
             vec3 starColor = skyColor.rgb * pixelBrightness * starFlicker;
             opacity *= (1.0 - 0.5 * corner) * mix(1.0, 0.5 + pixelNoise, border);
