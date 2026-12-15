@@ -59,16 +59,16 @@ const galaxyHellHUD = (() => {
       benchmarkDisplay = metrics.style.display;
       metrics.style.display = "none";
       gameMetrics = element("div", "metrics");
-      const addMetric = (name, compact) => {
+      const addMetric = name => {
         const metric = element("div", "metric"), value = element("strong", "", "0"), label = element("span", "", name);
-        metric.title = name; metric.style.minHeight = "24px"; label.dataset.compactDescription = compact; metric.append(value, label);
+        metric.title = name; metric.style.minHeight = "24px"; metric.append(value, label);
         gameMetrics.append(metric);
         return value;
       };
-      const timeValue = addMetric("Time played", "Time"), scoreValue = addMetric("Score", "Score");
-      const shotValue = addMetric("Shots fired", "Shots"), bulletValue = addMetric("Bullets fired", "Bullets");
-      const hitValue = addMetric("Shots hit", "Hits"), shipValue = addMetric("Ships killed", "Ships");
-      const moduleValue = addMetric("Modules killed", "Modules"), nitroValue = addMetric("Player 1 nitro charge", "P1 Nitro");
+      const timeValue = addMetric("Time"), scoreValue = addMetric("Score");
+      const shotValue = addMetric("Shots"), bulletValue = addMetric("Bullets");
+      const hitValue = addMetric("Hits"), shipValue = addMetric("Ships");
+      const moduleValue = addMetric("Modules"), nitroValue = addMetric("Nitro");
       site.append(gameMetrics);
       gameValues = {time: timeValue, score: scoreValue, shots: shotValue, bullets: bulletValue, hits: hitValue, ships: shipValue, modules: moduleValue, nitro: nitroValue};
       siteHeight = site.style.height; siteOverflow = site.style.overflow;
