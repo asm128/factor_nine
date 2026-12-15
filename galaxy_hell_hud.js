@@ -23,17 +23,16 @@ const galaxyHellHUD = (() => {
     const gaugeRect = gaugeCanvas.getBoundingClientRect(), panelRect = gamePanel.getBoundingClientRect();
     const offsetX = (gaugeRect.left - panelRect.left) * pixelRatio, offsetY = (gaugeRect.top - panelRect.top) * pixelRatio;
     const players = game.PlayState.Constants.Players, manager = game.ShipState.SpaceshipManager;
-    const font = game.DecoState.FontManager.Fonts[1];
+    const font = game.DecoState.FontManager.Fonts[7];
     game.ShipControllers.slice(0, players).forEach((_controller, player) => {
       const parts = manager.ShipParts[player], compact = players === 1;
       const scale = Math.min(pixelRatio, gaugeWidth / (players > 2 ? parts.length * 149 + 24 : compact ? 170 : 350), gaugeHeight / (compact ? parts.length * 52 + 40 : 480));
       const bottom = Math.max(100 * scale, 110 * pixelRatio);
-      const color = new llc.SColorBGRA(game.Pilots[player].Color);
-      context.fillStyle = `rgb(${color.r},${color.g},${color.b})`;
+      context.fillStyle = "white";
       parts.forEach((part, slot) => {
         const orbiter = manager.Orbiters[part], weapon = game.ShipState.WeaponManager.Weapons[orbiter.Weapon];
-        const labels = [Object.keys(llc.WEAPON_TYPE).find(name => llc.WEAPON_TYPE[name] === weapon.Type) || "Weapon",
-          Object.keys(llc.WEAPON_LOAD).find(name => llc.WEAPON_LOAD[name] === weapon.Shot.Type) || "Projectile"];
+        const labels = [Object.keys(llc.WEAPON_LOAD).find(name => llc.WEAPON_LOAD[name] === weapon.Shot.Type) || "Projectile",
+          Object.keys(llc.WEAPON_TYPE).find(name => llc.WEAPON_TYPE[name] === weapon.Type) || "Weapon"];
         const x = player < 2 ? (player ? gaugeWidth - 157 * scale : 12 * scale) : (gaugeWidth - parts.length * 149 * scale) * .5 + slot * 149 * scale;
         const y = player < 2 ? (gaugeHeight - parts.length * 52 * scale) * .5 + slot * 52 * scale : player === 2 ? gaugeHeight - bottom : 12 * scale;
         labels.forEach((label, index) => {
