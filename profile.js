@@ -703,7 +703,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   const gaugeCanvas=document.getElementById('game-gauges');
   const gameViewport=document.querySelector('[data-window-id="game-controls"]'),gameMenu=document.getElementById('game-menu'),gameControls=gameViewport.querySelector('.game-viewport-controls'),gameScore=gameViewport.querySelector('.game-score'),gameTaskbar=element('div','game-taskbar');
   document.querySelector('.desktop-taskbar').append(gameTaskbar);
-  function showGameControls(){const playing=cameraSelect.value==='game';document.body.classList.toggle('galaxy-hell-mode',playing);if(playing)gameTaskbar.append(quickPause,gameScore);else gameControls.prepend(quickPause,gameScore);if(playing)galaxyHellHUD.enter(game,site,metrics,element,gaugeCanvas);else galaxyHellHUD.exit();Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);}
+  function showGameControls(){const playing=cameraSelect.value==='game';document.body.classList.toggle('galaxy-hell-mode',playing);if(playing)gameTaskbar.append(quickPause,gameScore);else gameControls.prepend(quickPause,gameScore);if(playing)galaxyHellHUD.enter(game,document.querySelector('.site-diagnostics'),document.querySelector('.site-diagnostics > .metrics'),element,gaugeCanvas);else galaxyHellHUD.exit();Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);}
   cameraSelect.addEventListener("change",showGameControls);
   const pauseButton=document.getElementById("pause-game");
   const quickPause=document.createElement("button");quickPause.id="scene-pause";quickPause.type="button";document.getElementById("game-menu").before(quickPause);
