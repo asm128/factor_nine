@@ -27,7 +27,7 @@ precision highp float;
         hue = cloud ? hue : mix(hue, flickerHue, 0.16);
         float shine = seed < 0.90 ? mix(0.02, 0.18, seed / 0.90) * mix(0.75, 1.25, flicker) : mix(0.18, 0.42, flicker);
         skyColor = vec4(hue, cloud ? mix(0.25, 0.40, seed) : shine);
-          gl_PointSize = cloud ? mix(145.0, 245.0, seed) : max(3.0, ((seed < 0.90 ? 1.0 : seed < 0.99 ? 2.0 : 3.0) + float(style >= 4.0 && seed > 0.997)) * 0.25);
+          gl_PointSize = cloud ? mix(145.0, 245.0, seed) : (seed < 0.90 ? 1.0 : seed < 0.99 ? 2.0 : 3.0) + float(style >= 4.0 && seed > 0.997);
       }
     
 #elif defined(LLC_PLANETARY_SKY_FRAGMENT)
