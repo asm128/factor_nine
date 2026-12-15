@@ -704,6 +704,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   document.querySelector('.desktop-taskbar').append(gameTaskbar);
   function showGameControls(){const playing=cameraSelect.value==='game';document.body.classList.toggle('galaxy-hell-mode',playing);if(playing)gameTaskbar.append(quickPause,gameScore);else gameControls.prepend(quickPause,gameScore);Object.assign(controller,new ghg.SShipController());gameInput.KeyboardCurrent.KeyState.fill(0);}
   cameraSelect.addEventListener("change",showGameControls);
+  cameraSelect.addEventListener("change",()=>{if(cameraSelect.value==='game')galaxyHellHUD.enter(game,site,metrics,element,gaugeCanvas);else galaxyHellHUD.exit();});
   const pauseButton=document.getElementById("pause-game");
   const quickPause=document.createElement("button");quickPause.id="scene-pause";quickPause.type="button";document.getElementById("game-menu").before(quickPause);
   function showPauseState(){const paused=Boolean(game.PlayState.GlobalState.Paused);pauseButton.textContent=paused?"Resume":"Pause";quickPause.textContent=paused?"▶":"Ⅱ";quickPause.title=paused?"Resume game":"Pause game";quickPause.setAttribute("aria-label",quickPause.title);quickPause.setAttribute("aria-pressed",String(paused));}
@@ -1044,6 +1045,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     ++meterFrames;
     if (now - meterStart >= 500) {
      scoreStage.textContent=String(game.PlayState.GlobalState.Stage);scoreOutput.textContent=game.ShipState.SpaceshipManager.ShipScores.slice(0,game.PlayState.Constants.Players).reduce((total,score)=>total+score.Score,0n).toLocaleString();
+     if(cameraSelect.value==='game')galaxyHellHUD.update(game);
      if(document.getElementById('game-menu').open&&scoreDetails.parentElement.open&&!scoreDetails.dataset.rendered){
       const manager=game.ShipState.SpaceshipManager;scoreDetails.replaceChildren();
       game.Pilots.slice(0,game.PlayState.Constants.Players).forEach(function(pilot,index){
