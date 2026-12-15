@@ -6,6 +6,7 @@ precision highp float;
       uniform highp float skyTime;
       out mediump vec4 skyColor;
       out mediump float cloudTile;
+      out mediump float starSeed;
 
       void main() {
         gl_Position = skyProjection * vec4(mat3(skyView) * star.xyz, 1.0);
@@ -15,11 +16,16 @@ precision highp float;
         cloudTile = cloud ? floor(style) - 1.0 : -1.0;
         float tint = cloud ? mod(cloudTile, 3.0) + 1.0 : mod(floor(style), 4.0);
         float seed = fract(style);
+        starSeed = seed;
         vec3 hue = tint < 1.0 ? vec3(0.86, 0.92, 1.0)
           : tint < 2.0 ? vec3(1.0, 0.80, 0.67)
           : tint < 3.0 ? vec3(0.72, 0.84, 1.0)
           : vec3(0.86, 0.88, 0.92);
-          float shine = seed < 0.90 ? mix(0.02, 0.18, seed / 0.90) : mix(0.18, 0.42, 0.5 + 0.5 * sin(skyTime * (1.1 + seed) + seed * 67.0));
+        float flicker = rand(vec2(seed + floor(style) * 1.37, floor(skyTime * 32.0)));
+        float colorFlicker = rand(vec2(seed + floor(style) * 2.11 + 17.0, floor(skyTime * 32.0)));
+        vec3 flickerHue = mix(vec3(0.78, 0.86, 1.0), vec3(1.0, 0.85, 0.72), colorFlicker);
+        hue = cloud ? hue : mix(hue, flickerHue, 0.16);
+        float shine = seed < 0.90 ? mix(0.02, 0.18, seed / 0.90) * mix(0.75, 1.25, flicker) : mix(0.18, 0.42, flicker);
         skyColor = vec4(hue, cloud ? mix(0.25, 0.40, seed) : shine);
           gl_PointSize = cloud ? mix(145.0, 245.0, seed) : max(3.0, ((seed < 0.90 ? 1.0 : seed < 0.99 ? 2.0 : 3.0) + float(style >= 4.0 && seed > 0.997)) * 0.25);
       }
@@ -32,6 +38,7 @@ precision highp float;
       uniform vec2 skyNoiseStrength;
       in mediump vec4 skyColor;
       in mediump float cloudTile;
+      in mediump float starSeed;
 
       out vec4 fragmentColor;
       void main() {
@@ -46,7 +53,10 @@ precision highp float;
           opacity *= smoothNoise * (skyNoiseStrength.x + skyNoiseStrength.y * radioNoise);
           } else {
             vec2 offset = gl_PointCoord - vec2(0.5);
-            opacity *= exp(-18.0 * dot(offset, offset));
+            float border = smoothstep(0.0, 0.707, length(offset));
+            float borderFade = 1.0 - 0.5 * border;
+            float borderFlicker = rand(vec2(starSeed + gl_PointCoord.x * 17.0, mod(floor(skyTime * 32.0), 1024.0) + gl_PointCoord.y * 31.0));
+            opacity *= borderFade * mix(1.0, 0.65 + 0.7 * borderFlicker, border);
         }
         fragmentColor = vec4(skyColor.rgb, opacity);
       }
