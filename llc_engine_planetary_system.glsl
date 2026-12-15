@@ -53,10 +53,10 @@ precision highp float;
           opacity *= smoothNoise * (skyNoiseStrength.x + skyNoiseStrength.y * radioNoise);
           } else {
             vec2 offset = gl_PointCoord - vec2(0.5);
-            float border = smoothstep(0.0, 0.707, length(offset));
-            float borderFade = 1.0 - 0.5 * border;
+            float border = step(0.001, max(abs(offset.x), abs(offset.y)));
+            float corner = step(0.2, abs(offset.x)) * step(0.2, abs(offset.y));
             float borderFlicker = rand(vec2(starSeed + gl_PointCoord.x * 17.0, mod(floor(skyTime * 32.0), 1024.0) + gl_PointCoord.y * 31.0));
-            opacity *= borderFade * mix(1.0, 0.65 + 0.7 * borderFlicker, border);
+            opacity *= (1.0 - 0.5 * corner) * mix(1.0, 0.5 + borderFlicker, border);
         }
         fragmentColor = vec4(skyColor.rgb, opacity);
       }
