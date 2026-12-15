@@ -1034,7 +1034,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     device.bindFramebuffer(device.READ_FRAMEBUFFER,sceneTarget.Target); device.bindFramebuffer(device.DRAW_FRAMEBUFFER,null); device.blitFramebuffer(0,0,width,height,0,0,width,height,device.COLOR_BUFFER_BIT,device.NEAREST); device.bindFramebuffer(device.FRAMEBUFFER,null); canvas.dataset.gpuTarget = "RGBA8/D32F";
     canvas.dataset.frame = String(++frameCount); canvas.dataset.camera = cameraSelect.value; canvas.dataset.seconds = String(secondsTotal);
     if(cameraSelect.value==='game'&&getComputedStyle(gaugeCanvas).visibility!=='hidden'){
-      if(!gaugeRenderer){gaugeRenderer=new llc.Sample3DSceneRenderer();const gaugeDevice=gaugeCanvas.getContext('webgl2',{alpha:true,antialias:false});if(!gaugeDevice||gaugeRenderer.Initialize(gaugeDevice)<0)throw new Error('Gauge viewport initialization failed');gaugeRenderer.WebGaugesOnly=true;}
+      if(!gaugeRenderer){gaugeRenderer=new llc.Sample3DSceneRenderer();const gaugeDevice=gaugeCanvas.getContext('webgl2',{alpha:true,antialias:false});if(!gaugeDevice||gaugeRenderer.Initialize(gaugeDevice)<0)throw new Error('Gauge viewport initialization failed');gaugeRenderer.WebGaugesOnly=true;gaugeRenderer.WebShowGauges=true;}
       const gaugeWidth=Math.max(1,Math.round(gaugeCanvas.clientWidth*devicePixelRatio)),gaugeHeight=Math.max(1,Math.round(gaugeCanvas.clientHeight*devicePixelRatio));
       if(gaugeCanvas.width!==gaugeWidth||gaugeCanvas.height!==gaugeHeight){gaugeCanvas.width=gaugeWidth;gaugeCanvas.height=gaugeHeight;}
       const gaugeDevice=gaugeRenderer.DeviceResources,gaugeMetrics=new llc.n2(gaugeWidth,gaugeHeight,llc.u1_t);gaugeDevice.clearColor(0,0,0,0);gaugeDevice.clear(gaugeDevice.COLOR_BUFFER_BIT);

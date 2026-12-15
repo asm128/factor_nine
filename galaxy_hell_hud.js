@@ -2,7 +2,7 @@
 
 const galaxyHellHUD = (() => {
   let active = false, gameMetrics = null, gameValues = null, benchmarkMetrics = null, gameCanvas = null, gaugeCanvas = null, gamePanel = null;
-  let benchmarkDisplay = "", panelPosition = "", gaugeAriaLabel = "", siteHeight = "", siteOverflow = "";
+  let benchmarkDisplay = "", gaugeAriaLabel = "", siteHeight = "", siteOverflow = "";
   const labelPixels = new Map();
 
   const drawLabels = game => {
@@ -46,7 +46,7 @@ const galaxyHellHUD = (() => {
           }
           const barWidth = 96 * scale, barHeight = 16 * scale, textScale = Math.min(scale, barWidth / (font.CharSize.x * label.length), barHeight / font.CharSize.y);
           const textX = offsetX + x + 49 * scale + (barWidth - font.CharSize.x * label.length * textScale) * .5;
-          const textY = offsetY + y + (index ? 25 : 7) * scale + (barHeight - font.CharSize.y * textScale) * .5;
+          const textY = offsetY + y + (index ? 27 : 1) * scale + (barHeight - font.CharSize.y * textScale) * .5;
           pixels.forEach(point => context.fillRect(textX + point.x * textScale, textY + point.y * textScale, textScale, textScale));
         });
       });
@@ -59,24 +59,22 @@ const galaxyHellHUD = (() => {
       benchmarkDisplay = metrics.style.display;
       metrics.style.display = "none";
       gameMetrics = element("div", "metrics");
-      const addMetric = (name, compact) => {
+      const addMetric = name => {
         const metric = element("div", "metric"), value = element("strong", "", "0"), label = element("span", "", name);
-        metric.title = name; metric.style.minHeight = "24px"; label.dataset.compactDescription = compact; metric.append(value, label);
+        metric.title = name; metric.style.minHeight = "24px"; metric.append(value, label);
         gameMetrics.append(metric);
         return value;
       };
-      const timeValue = addMetric("Time played", "Time"), scoreValue = addMetric("Score", "Score");
-      const shotValue = addMetric("Shots fired", "Shots"), bulletValue = addMetric("Bullets fired", "Bullets");
-      const hitValue = addMetric("Shots hit", "Hits"), shipValue = addMetric("Ships killed", "Ships");
-      const moduleValue = addMetric("Modules killed", "Modules"), nitroValue = addMetric("Player 1 nitro charge", "P1 Nitro");
+      const timeValue = addMetric("Time"), scoreValue = addMetric("Score");
+      const shotValue = addMetric("Shots"), bulletValue = addMetric("Bullets");
+      const hitValue = addMetric("Hits"), shipValue = addMetric("Ships");
+      const moduleValue = addMetric("Modules"), nitroValue = addMetric("Nitro");
       site.append(gameMetrics);
       gameValues = {time: timeValue, score: scoreValue, shots: shotValue, bullets: bulletValue, hits: hitValue, ships: shipValue, modules: moduleValue, nitro: nitroValue};
       siteHeight = site.style.height; siteOverflow = site.style.overflow;
       site.style.height = "auto"; site.style.overflow = "visible"; gameMetrics.style.height = "auto";
       gaugeCanvas = canvas;
       gamePanel = canvas.parentElement;
-      panelPosition = gamePanel.style.position;
-      gamePanel.style.position = "relative";
       gaugeAriaLabel = gaugeCanvas.getAttribute("aria-label");
       gaugeCanvas.setAttribute("aria-label", "Player life, weapon type, projectile load, delay, and heat gauges");
       active = true;
@@ -103,7 +101,6 @@ const galaxyHellHUD = (() => {
     benchmarkMetrics.style.display = benchmarkDisplay;
     gameMetrics.remove();
     benchmarkMetrics.parentElement.style.height = siteHeight; benchmarkMetrics.parentElement.style.overflow = siteOverflow;
-    gamePanel.style.position = panelPosition;
     gameCanvas.remove();
     if(gaugeAriaLabel === null) gaugeCanvas.removeAttribute("aria-label");
     else gaugeCanvas.setAttribute("aria-label", gaugeAriaLabel);
