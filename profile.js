@@ -2,7 +2,7 @@
 
 const profileJSON = `{
   "name": "Factor Nine",
-  "email": "rgbvillain@gmail.com",
+  "email": "gontrill@gmail.com",
   "navigation": {
     "Services": "#services",
     "Studies": "#studies"
