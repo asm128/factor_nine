@@ -23,7 +23,7 @@
 				next.ColorView = next.Color; next.DepthView = next.Depth; this.ReleaseDeviceResources(); Object.assign(this,next);
 				} finally { device.bindTexture(device.TEXTURE_2D,texture && device.isTexture(texture) ? texture : null); device.activeTexture(active); }
 			}
-			device.bindFramebuffer(device.FRAMEBUFFER,this.Target); device.viewport(0,0,size.x,size.y); const colorMask = device.getParameter(device.COLOR_WRITEMASK), depthMask = device.getParameter(device.DEPTH_WRITEMASK), scissor = device.isEnabled(device.SCISSOR_TEST); device.disable(device.SCISSOR_TEST); device.colorMask(true,true,true,true); device.depthMask(true); device.clearColor(clearColor.r,clearColor.g,clearColor.b,clearColor.a); device.clearDepth(1); device.clear(device.COLOR_BUFFER_BIT|device.DEPTH_BUFFER_BIT); device.colorMask(...colorMask); device.depthMask(depthMask); if (scissor) device.enable(device.SCISSOR_TEST); return 0;
+			device.bindFramebuffer(device.FRAMEBUFFER,this.Target); device.viewport(0,0,size.x,size.y); device.disable(device.SCISSOR_TEST); device.colorMask(true,true,true,true); device.depthMask(true); device.clearColor(clearColor.r,clearColor.g,clearColor.b,clearColor.a); device.clearDepth(1); device.clear(device.COLOR_BUFFER_BIT|device.DEPTH_BUFFER_BIT); return 0;
 		}
 		Read(device,colors,depth) {
 			if (!this.Color || !colors.metrics().operatorEquals(depth.metrics()) || colors.metrics().x !== this.Metrics.x || colors.metrics().y !== this.Metrics.y) return -1;
