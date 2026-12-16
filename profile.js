@@ -663,7 +663,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   await new Promise((resolve,reject)=>{
    const frame=document.createElement("iframe");frame.hidden=true;frame.title="Scene resources";
    frame.onload=()=>{try{const files=frame.contentDocument.querySelectorAll("script[data-llc-file]");if(!files.length)throw new Error("Scene resources could not be loaded");document.head.append(...files);resolve();}catch(error){reject(error);}finally{frame.remove();}};
-   frame.srcdoc='<script src="./scene-files.js?v=reference-trails-1"><\/script>';document.body.append(frame);
+   frame.srcdoc='<script src="./scene-files.js?v=phone-trial-749dcd8"><\/script>';document.body.append(frame);
   });
   canvas.width = Math.round(innerWidth * devicePixelRatio); canvas.height = Math.round(innerHeight * devicePixelRatio);
   const device = canvas.getContext("webgl2", {alpha:false, antialias:false});
