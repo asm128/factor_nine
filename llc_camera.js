@@ -26,7 +26,7 @@
         const earthRadius=nodes.BaseTransforms[earth].NodeSize.x*.5,earthRadiusKm=earthRadius/world.Engine.KilometersToScene;
         const approachRadius=3,eyeHeight=.00002,atmosphereRadius=1.16,radians=Math.PI/180;
         const smoothUnit=value=>{const t=Math.max(0,Math.min(1,value));return t*t*(3-2*t);};
-        let surface=null,bodyIndex=-1,bodyNode=-1,bodyRadius=0,bodyModel=null;
+        let surface=null,bodyIndex=-1,bodyNode=-1,bodyRadius=0,bodyModel=null,planetCoordinates=null,planetCoordinateTarget=null,planetCoordinateRevision=0,appliedPlanetCoordinateRevision=-1;
         let up=new llc.n3(0,1,0),right=new llc.n3(1,0,0);
     // Ceilings in km above the terrain: 30,000 ft, 100,000 ft, and the edge of space.
     const earthFlightBands = [[9.144, 2], [30.48, 5], [100, 15], [Infinity, Infinity]];
@@ -228,13 +228,20 @@ position.AddScaled(toTarget,1-distance/range);
 				position=pose.target.operatorSubtract(front.operatorMultiply(distance));
 				const saved=distances.get(selection);if(saved.orbitOffset){tracking=saved.tracking;front=saved.Front.f3();up=saved.Up.f3();position=pose.target.operatorAdd(saved.orbitOffset);updateMode();}
 			}
-			if(resetSelection===selection){const camera=distances.get(selection);position=targetCenter.operatorAdd(camera.creationOffset);front=targetCenter.operatorSubtract(position).Normalized();distance=camera.creationOffset.Length();camera.distance=distance;surface=null;held.clear();fast=false;resetSelection=null;updateMode();}
+			if(resetSelection===selection){const camera=distances.get(selection);position=targetCenter.operatorAdd(camera.creationOffset);front=targetCenter.operatorSubtract(position).Normalized();distance=camera.creationOffset.Length();camera.distance=distance;surface=null;appliedPlanetCoordinateRevision=-1;held.clear();fast=false;resetSelection=null;updateMode();}
+			let coordinateView=!!planetCoordinates&&bodyRadius>0&&world.SolarSystem.PlanetarySystem.Type[bodyIndex]===llc.CELESTIAL_BODY.Planet;
+			if(coordinateView){
+				const latitude=planetCoordinates.latitude*radians,longitude=planetCoordinates.longitude*radians,cosLatitude=Math.cos(latitude),radialLocal=new llc.n3(-cosLatitude*Math.cos(longitude),Math.sin(latitude),cosLatitude*Math.sin(longitude)),northLocal=new llc.n3(Math.sin(latitude)*Math.cos(longitude),Math.cos(latitude),-Math.sin(latitude)*Math.sin(longitude)),radial=bodyModel.TransformDirection(radialLocal).Normalized(),north=bodyModel.TransformDirection(northLocal).Normalized(),point=pose.target.operatorAdd(radial.operatorMultiply(bodyRadius));
+				if(appliedPlanetCoordinateRevision!==planetCoordinateRevision){const altitude=Math.max(bodyRadius*.01,pose.target.operatorSubtract(position).Length()-bodyRadius);position=point.operatorAdd(radial.operatorMultiply(altitude));distance=altitude;front=radial.operatorMultiply(-1);up=north;tracking=true;surface=null;appliedPlanetCoordinateRevision=planetCoordinateRevision;updateMode();}
+				else if(planetCoordinateTarget)position.operatorAddAssign(point.operatorSubtract(planetCoordinateTarget));
+				planetCoordinateTarget=point;targetCenter=point;pose={...pose,target:point};
+			}else{planetCoordinateTarget=null;appliedPlanetCoordinateRevision=-1;}
 			            const forward=Number(held.has("KeyW"))-Number(held.has("KeyS")),sideways=Number(held.has("KeyD"))-Number(held.has("KeyA")),vertical=Number(held.has("Space")||held.has("KeyQ"))-Number(held.has("KeyC")||held.has("KeyZ"));
             const inputRate=.25*(fast?10:1);let movementTime=Math.min(duration,.05)*inputRate*(forward||sideways?.2:1);
             const step=Math.max(minimum,distance*.25)*movementTime,planarStep=step*.5;
-            if(!surface&&forward>0){const radius=landingBodyRadius();distance=targetCenter.operatorSubtract(position).Length();if(radius&&distance-planarStep<=radius*approachRadius){if(distance>radius*approachRadius){const inbound=distance-radius*approachRadius;position.AddScaled(targetCenter.operatorSubtract(position),inbound/distance);movementTime*=1-inbound/planarStep;distance=radius*approachRadius;}enterApproach(radius);}}
+            if(!coordinateView&&!surface&&forward>0){const radius=landingBodyRadius();distance=targetCenter.operatorSubtract(position).Length();if(radius&&distance-planarStep<=radius*approachRadius){if(distance>radius*approachRadius){const inbound=distance-radius*approachRadius;position.AddScaled(targetCenter.operatorSubtract(position),inbound/distance);movementTime*=1-inbound/planarStep;distance=radius*approachRadius;}enterApproach(radius);}}
             if(surface)updateSurface(movementTime,forward,sideways,vertical,inputRate);
-            else{right=(Math.abs(front.y)<.98?worldUp:new llc.n3(1,0,0)).Cross(front).Normalized();position.AddScaled(front,planarStep*forward);position.AddScaled(right,planarStep*sideways);position.AddScaled(worldUp,step*vertical);const toTarget=pose.target.operatorSubtract(position);distance=toTarget.Length();if(tracking&&distance>1e-12)front=toTarget.Normalized();right=(Math.abs(front.y)<.98?worldUp:new llc.n3(1,0,0)).Cross(front).Normalized();up=front.Cross(right).Normalized();}
+			else{right=(coordinateView?front.Cross(up):(Math.abs(front.y)<.98?worldUp:new llc.n3(1,0,0)).Cross(front)).Normalized();position.AddScaled(front,planarStep*forward);position.AddScaled(right,planarStep*sideways);position.AddScaled(coordinateView?up:worldUp,step*vertical);const toTarget=pose.target.operatorSubtract(position);distance=toTarget.Length();if(tracking&&distance>1e-12)front=toTarget.Normalized();right=(coordinateView?front.Cross(up):(Math.abs(front.y)<.98?worldUp:new llc.n3(1,0,0)).Cross(front)).Normalized();if(coordinateView)up=right.Cross(front).Normalized();else up=front.Cross(right).Normalized();}
             canvas.dataset.cameraSurface=surface?(surface.height===eyeHeight?"Landed":"Approach"):"";canvas.dataset.cameraAltitude=surface?String(surface.height*surface.radius/world.Engine.KilometersToScene):"";
             canvas.dataset.cameraMode=tracking?"Orbit":"Free";canvas.dataset.cameraPosition=JSON.stringify([position.x,position.y,position.z]);canvas.dataset.cameraFront=JSON.stringify([front.x,front.y,front.z]);
 			const target=position.operatorAdd(front.operatorMultiply(distance)),nearFar=new llc.minmax(surface?Math.max(1e-14,Math.min(distance*.005,surface.height*surface.radius*.25)):Math.max(1e-14,Math.min(.1,distance*.005)),pose.nearFar.Max,llc.f2_t);
@@ -242,6 +249,7 @@ position.AddScaled(toTarget,1-distance/range);
 			return {position,target,up,nearFar};
 		};
 		updateCamera.focus=function(read,camera){if(selection!==null&&distances.has(selection))distances.get(selection).distance=distance;entityFocus=read;entityCamera=camera;entityFocusReady=false;selection=null;surface=null;held.clear();fast=false;tracking=camera.tracking??true;if(camera.creationOffset)distances.set("entity",camera);else distances.delete("entity");select.value="entity";select.dispatchEvent(new Event("change"));updateMode();};
+		updateCamera.setPlanetCoordinates=function(latitude,longitude){if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude< -90||latitude>90||longitude< -180||longitude>180)return false;planetCoordinates={latitude,longitude};planetCoordinateTarget=null;++planetCoordinateRevision;return true;};
 		// Recover test_gpk_solarsystem's float time control; body motion remains engine-owned.
 		updateCamera.updateTimeScale=function(duration){
 			const previous=timeScale,seconds=llc.f2_t(duration),directions=[...heldTimeKeys.values()];

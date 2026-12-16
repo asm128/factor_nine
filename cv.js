@@ -14,7 +14,7 @@ const articleJSON = `{
         {
           "type": "links",
           "items": {
-            "rgbvillain@gmail.com": "mailto:rgbvillain@gmail.com"
+            "gontrill@gmail.com": "mailto:gontrill@gmail.com"
           }
         }
       ]
