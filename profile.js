@@ -838,6 +838,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   gameRenderer.WebProjectilePresentation=true;
   gameRenderer.WebHullScale=world.WebHullScale;gameRenderer.WebReuseHullModels=true;
   const sceneTarget = new llc.SD3DRenderTarget();
+  const orbitRenderNodes=new Set(world.SolarSystem.EntityMap.Orbits.map(entity=>world.Engine.GetRenderNode(entity)));
   const spaceChases=llc.createSpaceChases(game.ShipState,world,new llc.n2(canvas.width,canvas.height,llc.u1_t),game.DecoState.FontManager);
   const graphics = world.Engine.Scene.Graphics;
   const updateSpaceshipPresentation=llc.createSpaceshipPresentation(renderer,world);
@@ -966,6 +967,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     // The fleet domain already converts native hull sizes to the reference scene scale.
     gameRenderer.WebHullScale=world.WebHullScale;
     renderer.WebClipNearFar=new llc.minmax(nearFar.Min,Math.min(nearFar.Max,5000*gameScale),llc.f3_t);renderer.WebPresentation.DetailFar=renderer.WebClipNearFar.Max;updateSpaceshipPresentation(secondsTotal,game.ShipState.SpaceshipManager.ShipParts[0].map(part=>game.ShipState.SpaceshipManager.Orbiters[part]),frameCount);
+    if(renderer.WebPresentation.Nodes?.length!==world.Engine.Scene.RenderNodes.size-orbitRenderNodes.size)renderer.WebPresentation.Nodes=Array.from(world.Engine.Scene.RenderNodes.RenderNodes.keys()).filter(node=>!orbitRenderNodes.has(node));
     if (llc.d3dDrawEngineScene(renderer, world.Engine.Scene, new llc.n2(width, height, llc.u1_t), renderSun, renderPosition, renderTarget, nearFar, secondsTotal) < 0) throw new Error("Scene draw failed");
     canvas.dataset.sky=String(renderer.PlanetarySky.count);
     canvas.dataset.planetTextures=String(renderer.PlanetaryTextureCount);canvas.dataset.planetTexturesExpected=String(renderer.PlanetaryTextureExpected);
