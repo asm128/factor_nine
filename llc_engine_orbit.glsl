@@ -130,10 +130,10 @@ layout(location=1) in vec3 normal;
     
 #else
 precision mediump float;
-uniform vec4 color;uniform float orbitOpacity,orbitGlow,orbitGlowStrength;uniform vec3 orbitParameters;uniform highp float orbitWaveFrequency,orbitBodyRadius,linkWaveFrequency;uniform highp vec4 orbitWaveReference;uniform highp vec3 orbitWavePhase;uniform mediump float time;in highp vec3 orbitPosition;in highp vec2 orbitBodyOffset;in highp vec2 uv;in mediump vec3 viewNormal;in mediump vec3 hullToEye;out vec4 fragmentColor;
+uniform vec4 color;uniform mediump vec3 orbitBase,orbitFineTint,orbitBroadTint;uniform float orbitOpacity,orbitGlow,orbitGlowStrength;uniform vec3 orbitParameters;uniform highp float orbitWaveFrequency,orbitBodyRadius,linkWaveFrequency;uniform highp vec4 orbitWaveReference;uniform highp vec3 orbitWavePhase;uniform mediump float time;in highp vec3 orbitPosition;in highp vec2 orbitBodyOffset;in highp vec2 uv;in mediump vec3 viewNormal;in mediump vec3 hullToEye;out vec4 fragmentColor;
       vec4 shadeOrbit() {
         bool link = uv.y >= 2.0;
-        vec3 base = clamp(color.rgb * 2.0, 0.0, 1.0);
+        vec3 base = orbitBase;
         if(orbitGlow > .5) {
           float facing = max(0.0, dot(normalize(viewNormal), normalize(hullToEye)));
           return vec4(base, .14 * orbitGlowStrength * facing * facing);
@@ -146,10 +146,7 @@ uniform vec4 color;uniform float orbitOpacity,orbitGlow,orbitGlowStrength;unifor
         vec3 contrast = vec3(1.0) - smoothstep(vec3(1.570796327), vec3(6.283185307), fwidth(phase));
         vec3 waves = mix(vec3(.5), .5 + .5 * sin(phase), contrast) * vec3(.2, .35, .45);
         float diffuseFactor = waves.x + waves.y + waves.z, randFactor = diffuseFactor;
-        float neutral = 1.0 - (max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b)));
-        vec3 fineTint = mix(base, mix(base.gbr, vec3(1.0, .84, .55), neutral), .28);
-        vec3 broadTint = mix(base, mix(base.brg, vec3(.5, .75, 1.0), neutral), .28);
-        vec3 rgb = (fineTint * waves.x + base * waves.y + broadTint * waves.z) / max(waves.x + waves.y + waves.z, 1e-5);
+        vec3 rgb = (orbitFineTint * waves.x + base * waves.y + orbitBroadTint * waves.z) / max(waves.x + waves.y + waves.z, 1e-5);
         float across = abs(uv.y - (link ? 2.5 : .5)) * 2.0;
         float edge = exp(-4.33217 * across * across) * (1.0 - smoothstep(.8, 1.0, across));
         if(link) return vec4(rgb * .8, min(.50, mix(color.a * .42, .48, orbitGlowStrength) * diffuseFactor * edge) * orbitParameters.y);
