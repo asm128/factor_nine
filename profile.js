@@ -681,6 +681,11 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   const kilometersPerAU=1/(llc.ASTRONOMICAL_UNIT_SCALE*1000),distanceUnits=new Map([["AU",kilometersPerAU],["km",1],["Mkm",1e6],["ly",299792.458*31557600],["pc",kilometersPerAU*648000/Math.PI]]),distanceFormat=new Intl.NumberFormat(undefined,{maximumSignificantDigits:6});
   distanceUnits.forEach((scale,unit)=>{const option=element("option","",unit);option.value=unit;distanceUnit.append(option);});
   distanceControl.append(distanceLabel,distanceOutput,distanceUnit);document.querySelector(".solar-camera-controls").prepend(distanceControl);
+  const coordinateControl=element("span","camera-coordinates"),latitudeLabel=element("label","","Lat"),latitudeInput=element("input"),longitudeLabel=element("label","","Lon"),longitudeInput=element("input");
+  latitudeInput.type=longitudeInput.type="number";latitudeInput.step=longitudeInput.step="any";latitudeInput.min="-90";latitudeInput.max="90";longitudeInput.min="-180";longitudeInput.max="180";latitudeInput.value=longitudeInput.value="0";
+  latitudeInput.id="camera-latitude";longitudeInput.id="camera-longitude";latitudeLabel.htmlFor=latitudeInput.id;longitudeLabel.htmlFor=longitudeInput.id;
+  latitudeInput.title="Latitude in degrees, from -90 to 90";longitudeInput.title="East-positive longitude in degrees, from -180 to 180";latitudeInput.setAttribute("aria-label","Planet latitude in degrees");longitudeInput.setAttribute("aria-label","Planet east longitude in degrees");
+  coordinateControl.hidden=true;coordinateControl.append(latitudeLabel,latitudeInput,longitudeLabel,longitudeInput);distanceControl.before(coordinateControl);
   world.SolarSystem.PlanetarySystem.Body.Keys.forEach((name,index)=>{if(name==="Earth")return;const option=document.createElement("option");option.value="body-"+index;option.textContent=name;cameraSelect.insertBefore(option,cameraSelect.querySelector('[value="game"]'));});
   let game = new ghg.SGalaxyHell(); game.PilotsReset();
   if (ghg.solarSystemSetup(game,new llc.n2(canvas.width,canvas.height,llc.u1_t),true) < 0) throw new Error("Galaxy Hell setup failed");
@@ -862,6 +867,9 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
   spaceChases.forEach(chase=>{const ambient=chase.Game,cache=ambient.DrawCache;cache.LightPointsWorld.clear();cache.LightColorsWorld.clear();ghg.getLightArrays(ambient.ShipState,ambient.DecoState,cache.LightPointsWorld,cache.LightColorsWorld,ghg.DEBRIS_COLORS);chase.AreaRadius=cache.LightPointsWorld.reduce((radius,point)=>Math.max(radius,point.Length()),0)+.01554/chase.HullUnit;});
   const updateCelestial=llc.createPlanetaryMotion(world.Engine,world.SolarSystem.PlanetarySystem,world.SolarSystem.EntityMap,renderer.PlanetaryFacts);
   const updateCamera=llc.createCameraControls(canvas,world,cameraSelect,renderer.PlanetaryFacts,renderer.PlanetaryReadoutLabels);
+  const updateCoordinateVisibility=()=>{const value=cameraSelect.value,index=value==="earth"?3:value.startsWith("body-")?Number(value.slice(5)):-1;coordinateControl.hidden=index<0||world.SolarSystem.PlanetarySystem.Type[index]!==llc.CELESTIAL_BODY.Planet;};
+  const applyPlanetCoordinates=()=>{if(!coordinateControl.hidden)updateCamera.setPlanetCoordinates(Number(latitudeInput.value),Number(longitudeInput.value));};
+  latitudeInput.addEventListener("change",applyPlanetCoordinates);longitudeInput.addEventListener("change",applyPlanetCoordinates);cameraSelect.addEventListener("change",()=>{updateCoordinateVisibility();applyPlanetCoordinates();});updateCoordinateVisibility();
   world.ReadoutRenderer=renderer;
   const entityManagers=new Map([['Solar system',()=>world],['Galaxy Hell',()=>game.ShipState],['Civilian traffic',()=>spaceTraffic],...spaceChases.flatMap((chase,index)=>[['Chase '+(index+1),()=>chase.Game.ShipState],['Chase '+(index+1)+' SsiegE',()=>chase.Player]])]);
   let focusedEntityTarget=null;
