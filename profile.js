@@ -962,6 +962,7 @@ window[typeof window.requestIdleCallback==="function"?"requestIdleCallback":"set
     }
     if(cameraSelect.value==="game"||cameraSelect.value==="ship")nearFar=new llc.minmax(Math.max(1e-14,position.operatorSubtract(target).Length()*.005),world.Camera.NearFar.Max,llc.f2_t);
     const cameraPose=updateCamera(actualSeconds,{position,target,nearFar,fieldOfView:renderer.WebPresentation.FieldOfView});({position,target,nearFar}=cameraPose);renderer.WebPresentation.CameraUp=cameraPose.up;
+    if(!coordinateControl.hidden&&document.activeElement!==latitudeInput&&document.activeElement!==longitudeInput){const coordinates=updateCamera.getPlanetCoordinates();if(coordinates){const latitude=coordinates.latitude.toFixed(5),longitude=coordinates.longitude.toFixed(5);if(Number(latitudeInput.value).toFixed(5)!==latitude)latitudeInput.value=latitude;if(Number(longitudeInput.value).toFixed(5)!==longitude)longitudeInput.value=longitude;}}
     const sunPosition=world.Engine.Scene.RenderNodes.Transforms[world.Engine.GetRenderNode(world.SolarSystem.EntityMap.Bodies[0])].Model.GetTranslation(),distanceKm=position.operatorSubtract(sunPosition).Length()/world.Engine.KilometersToScene,distanceValue=distanceKm/distanceUnits.get(distanceUnit.value);
     distanceOutput.value=distanceValue>0&&distanceValue<.0001?distanceValue.toExponential(3):distanceFormat.format(distanceValue);distanceOutput.dataset.kilometers=String(distanceKm);
     if(!cameraReadoutViewport.classList.contains("is-closed")&&!cameraReadoutViewport.classList.contains("is-minimized")){
