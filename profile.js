@@ -11,7 +11,8 @@ const profileJSON = `{
     "groups": [
       {"id":"services", "title":"Services", "icon":"\u2699", "priority":1, "important_children":[0]},
       {"id":"codebases", "title":"Codebases", "icon":"\u25a6", "priority":2, "important_children":[0]},
-      {"id":"studies", "title":"Studies", "icon":"\u2637", "priority":3, "important_children":[0]}
+      {"id":"studies", "title":"Studies", "icon":"\u2637", "priority":3, "important_children":[0]},
+      {"id":"contact", "title":"Contact", "icon":"\u2709", "priority":4}
     ]
   },
   "site": {
@@ -237,13 +238,14 @@ document.addEventListener("DOMContentLoaded", () => {
   studies.append(articleColumns);
   main.append(studies);
 
-  const identity = element("div", "taskbar-identity");
-  identity.append(link(profile.name, "./index.html", "name"), " · ", link(profile.email, "mailto:" + profile.email));
+  const contact = element("section");
+  contact.id = "contact";
+  contact.append(link(profile.email, "mailto:" + profile.email));
   document.getElementById("site-footer").remove();
 
   const information=element("div","information-view"),filters=element("form","information-filters"),search=element("input"),category=element("select"),overview=element("div","information-overview"),results=element("div","information-results"),reader=element("article","information-reader"),readerBack=element("button","information-back","All information");
   search.type="search";search.id="site-search";search.placeholder="Search all information";search.setAttribute("aria-label","Search all information");category.id="site-category";category.setAttribute("aria-label","Content category");category.append(element("option","","All categories"));category.firstChild.value="";filters.append(search,category);
-  const groupContents={codebases:evidence,services,studies},importantChildren=[];
+  const groupContents={codebases:evidence,services,studies,contact},importantChildren=[];
   profile.display.groups.slice().sort((a,b)=>a.priority-b.priority).forEach(data=>{const content=groupContents[data.id],group=element("details","information-group"),summary=element("summary"),icon=element("span","information-icon",data.icon);group.dataset.informationId=data.id;summary.title=data.title;summary.setAttribute("aria-label",data.title);icon.setAttribute("aria-hidden","true");summary.append(icon,element("span","",data.title));group.append(summary,content);overview.append(group);(data.important_children||[]).forEach(index=>{const child=content.querySelectorAll("details")[index];if(child)importantChildren.push(child);});});
   readerBack.type="button";readerBack.hidden=reader.hidden=results.hidden=true;information.append(filters,readerBack,overview,results,reader);
   const browser=element("div","browser-view"),browserBar=element("form","browser-address"),browserAddress=element("input"),browserGo=element("button","","Go"),browserExternal=link("Open in tab","about:blank"),browserFrame=element("iframe");
@@ -269,7 +271,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const group=element('details','taskbar-group'),summary=element('summary'),items=element('div','taskbar-group-items');
     group.name='viewport-groups';group.append(summary,items);group.hidden=true;viewportButtons.append(group);return [kind,{group,summary,items,title}];
   }));
-  launchers.append(viewportButtons);taskbar.append(launchers,identity);
+  launchers.append(viewportButtons);taskbar.append(launchers);
   let attachViewport,attachTaskbar;
   const addViewport=(id,title,content)=>{
     const viewport=element("section","sgui-window"),titlebar=element("header","window-titlebar"),tools=element("span","window-tools"),client=element("div","window-client");
