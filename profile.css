@@ -545,7 +545,7 @@ html:has(.profile-home),body.profile-home { width:100%; height:100%; overflow:hi
 .profile-home .camera-distance select { width:56px; }
 .profile-home .camera-coordinates { display:inline-flex; align-items:center; gap:3px; white-space:nowrap; }
 .profile-home .camera-coordinates[hidden] { display:none; }
-.profile-home .camera-coordinates input { box-sizing:border-box; width:6ch; min-width:0; padding:2px; color:var(--text); background:var(--panel); border:1px solid var(--line); font:inherit; font-variant-numeric:tabular-nums; }
+.profile-home .camera-coordinates input { box-sizing:border-box; width:10ch; min-width:0; padding:2px; color:var(--text); background:var(--panel); border:1px solid var(--line); font:inherit; font-variant-numeric:tabular-nums; }
 .profile-home .information-group { border-bottom:1px solid var(--line); }
 .profile-home .information-group > summary { min-height:42px; padding:8px 4px; color:var(--accent); font-weight:600; cursor:pointer; }
 .profile-home .information-group > summary .information-icon { display:inline-block; width:26px; margin-right:6px; color:var(--accent); font:20px/1 "Segoe UI Symbol",sans-serif; text-align:center; }
