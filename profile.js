@@ -31,7 +31,8 @@ const profileJSON = `{
     "items": {
       "Architecture assessment": "Map ownership, dependencies, failure paths and development costs, then produce a practical improvement plan.",
       "Incremental refactoring": "Extract portable mechanisms and remove duplication without requiring a wholesale rewrite or framework replacement.",
-      "Systems implementation": "Build libraries, graphics and simulation systems, firmware, websites and backend services, plus the diagnostics and configuration tools that support them."
+      "Systems implementation": "Build libraries, graphics and simulation systems, firmware, and the diagnostics and configuration tools that support them.",
+      "Web development": "Design, build and maintain responsive websites and web applications. Work spans interface and content design, browser graphics, mobile and keyboard interaction, APIs and backend integration, accessibility, loading and rendering performance, deployment and diagnostics."
     }
   },
   "evidence": {
